@@ -17,8 +17,6 @@ public class SimpleProjectile : MonoBehaviour
     private bool hasResolvedArrival;
     private Zombie deferredTarget;
     private float deferredDamage;
-    private GameObject deferredHitVfxPrefab;
-    private Vector3 deferredHitPoint;
 
     // Backward-compatible overload: damage now stays projectile-owned.
     public void Initialize(Vector3 direction, float _unusedDamageAmount, float travelDistance)
@@ -32,8 +30,6 @@ public class SimpleProjectile : MonoBehaviour
         destinationPoint = transform.position + moveDirection * maxTravelDistance;
         deferredTarget = null;
         deferredDamage = 0f;
-        deferredHitVfxPrefab = null;
-        deferredHitPoint = destinationPoint;
     }
 
     public void InitializeDeferred(
@@ -41,16 +37,12 @@ public class SimpleProjectile : MonoBehaviour
         float travelDistance,
         Vector3 destination,
         Zombie resolvedTarget,
-        float damageAmount,
-        GameObject hitVfxPrefab,
-        Vector3 hitPoint)
+        float damageAmount)
     {
         InitializeMovement(direction, travelDistance);
         destinationPoint = destination;
         deferredTarget = resolvedTarget;
         deferredDamage = Mathf.Max(0f, damageAmount);
-        deferredHitVfxPrefab = hitVfxPrefab;
-        deferredHitPoint = hitPoint;
     }
 
     private void InitializeMovement(Vector3 direction, float travelDistance)
@@ -104,11 +96,7 @@ public class SimpleProjectile : MonoBehaviour
 
         if (canApplyDamage)
         {
-            deferredTarget.TakeDamage(deferredDamage, moveDirection);
-            if (deferredHitVfxPrefab != null)
-            {
-                Instantiate(deferredHitVfxPrefab, deferredHitPoint, Quaternion.LookRotation(moveDirection));
-            }
+            deferredTarget.TakeDamage(deferredDamage, moveDirection, transform.position);
         }
 
         if (trail != null)

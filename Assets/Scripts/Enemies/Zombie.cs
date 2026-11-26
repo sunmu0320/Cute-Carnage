@@ -1310,11 +1310,12 @@ public class Zombie : MonoBehaviour
 
     public void TakeDamage(float amount)
     {
-        TakeDamage(amount, Vector3.zero);
+        TakeDamage(amount, Vector3.zero, transform.position);
     }
 
-    /// <summary>knockDirection (flattened) pushes the zombie back knockbackDistance; zero = no knockback.</summary>
-    public void TakeDamage(float amount, Vector3 knockDirection)
+    /// <summary>knockDirection (flattened) pushes the zombie back knockbackDistance; zero = no knockback.
+    /// A directional hit also bursts blood at hitPoint and stains the ground.</summary>
+    public void TakeDamage(float amount, Vector3 knockDirection, Vector3 hitPoint)
     {
         if (amount <= 0f || IsDead)
         {
@@ -1326,6 +1327,16 @@ public class Zombie : MonoBehaviour
         if (zombieData != null)
         {
             SfxPlayer.Play(zombieData.hitSound, transform.position, zombieData.hitVolume, 0.05f);
+        }
+
+        if (knockDirection != Vector3.zero)
+        {
+            bool killed = currentHp <= 0f;
+            if (killed)
+                BloodHitFX.PlayDeath(hitPoint, knockDirection);
+            else
+                BloodHitFX.Play(hitPoint, knockDirection);
+            BloodGroundStains.Spray(transform.position, knockDirection, killed);
         }
 
         if (currentHp <= 0f)

@@ -20,7 +20,6 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
     [SerializeField] private Transform aimYawPivot;
     [SerializeField] private Transform firePoint;
     [SerializeField] private GameObject projectileVisualPrefab;
-    [SerializeField] private GameObject hitVfxPrefab;
     [SerializeField] private LayerMask targetLayerMask;
 
     [Header("Destroyed State Visuals")]
@@ -388,15 +387,11 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
         Vector3 projectileEndPoint = missEndPoint;
         Zombie deferredTarget = null;
         float deferredDamage = 0f;
-        GameObject deferredHitVfxPrefab = null;
-        Vector3 deferredHitPoint = projectileEndPoint;
         if (hasHit && hitZombie != null && !hitZombie.IsDead)
         {
             projectileEndPoint = hitPoint;
             deferredTarget = hitZombie;
             deferredDamage = Damage;
-            deferredHitVfxPrefab = hitVfxPrefab;
-            deferredHitPoint = hitPoint;
         }
 
         GameObject projectileObject = Instantiate(
@@ -429,9 +424,7 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
             projectileDistance,
             projectileEndPoint,
             deferredTarget,
-            deferredDamage,
-            deferredHitVfxPrefab,
-            deferredHitPoint);
+            deferredDamage);
     }
 
     private bool TryResolveHitAtFireTime(

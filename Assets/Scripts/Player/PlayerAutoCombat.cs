@@ -8,7 +8,6 @@ public class PlayerAutoCombat : MonoBehaviour
     [SerializeField] private Transform combatLookRoot;
     [SerializeField] private SimpleProjectile projectileVisualPrefab;
     [SerializeField] private Transform projectileSpawnPoint;
-    [SerializeField] private GameObject hitVfxPrefab;
     [SerializeField] private LayerMask targetLayerMask = ~0;
 
     [Header("Targeting")]
@@ -253,15 +252,11 @@ private float targetRefreshTimer;
         Vector3 projectileEndPoint = missEndPoint;
         Zombie deferredTarget = null;
         float deferredDamage = 0f;
-GameObject deferredHitVfxPrefab = null;
-        Vector3 deferredHitPoint = projectileEndPoint;
         if (hasHit && hitZombie != null && !hitZombie.IsDead)
         {
             projectileEndPoint = resolvedHitPoint;
             deferredTarget = hitZombie;
             deferredDamage = Mathf.Max(0f, weaponData.damage);
-            deferredHitVfxPrefab = hitVfxPrefab;
-            deferredHitPoint = resolvedHitPoint;
         }
 
         Vector3 projectileTravel = projectileEndPoint - spawnPosition;
@@ -292,9 +287,7 @@ GameObject deferredHitVfxPrefab = null;
             projectileDistance,
             projectileEndPoint,
             deferredTarget,
-            deferredDamage,
-            deferredHitVfxPrefab,
-            deferredHitPoint);
+            deferredDamage);
         return true;
     }
 

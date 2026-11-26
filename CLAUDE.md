@@ -139,8 +139,20 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   좀비는 데미지마다 `hitFlashSeconds`(0.1) 동안 머티리얼 배열 끝에 `Zombie.hitFlashMaterial`(`Art/VFX/Hit/HitFlash.mat`,
   투명 흰 Unlit)을 덧그림 — 세기 = 그 머티리얼 Base Color 알파(0.38, 사용자 조정; Linear 색공간이라 숫자보다 진해 보임). 플래시 중엔
   틴트 블록을 끄고 `ApplyLook`으로 재적용, 모든 데미지 소스 공통. 피 튀김은
-  `PlayerAutoCombat.hitVfxPrefab` = `BloodHit`(투사체 진행 방향, 끝나면 자동 삭제) — 2026-11-06 세 겹으로 교체: 루트 = 흩뿌려지는 핏방울(`BloodDrops.png` 2×2 시트, Stretched Billboard, 28~38개), 자식 `Burst` = 피 덩어리(`BloodBurst.png`, 사용자 제공 `blood-png-7163.png` 기반 — 라이선스 확인 필요), 자식 `Mist` = 붉은 안개. Burst/Mist는 쏜 쪽으로 0.15m 앞. — Reported implemented (사용자 확인 전).
+  `Resources/BloodHit` — 2026-11-10부터 무기별 hitVfxPrefab 칸 삭제, `Zombie.TakeDamage(amount, knockDirection, hitPoint)`(방향 있는 모든 타격 = 새총·타워 화살)에서 `BloodHitFX.Play`가 공유 인스턴스 1개를 옮겨 Emit(생성/삭제 없음, 매번 크기 ×0.8~1.25 랜덤). 구성: 루트 = 핏방울(`BloodDrops.png` 2×2, Stretched Billboard), 자식 `Burst` = 피 덩어리(`BloodBurst.png`, 사용자 제공 `blood-png-7163.png` 기반 — 라이선스 확인 필요, `BloodBurstAim`이 날아온 방향으로 돌림), 자식 `Mist` = 붉은 안개. Burst/Mist는 쏜 쪽으로 0.15m 앞. — Reported implemented (사용자 확인 전).
+  **죽는 타격 (2026-11-26):** `BloodHitFX.PlayDeath` — 같은 인스턴스로 크기 ×1.5·개수 ×2.5 + 루트 핏방울 40개를 위(4~8m/s)·사방(1.5~5m/s)으로
+  분수처럼 뿜음(EmitParams velocity, 수명 0.8~1.2초). 수치는 `BloodHitFX` 상단 const. — Reported implemented (컴파일만 확인, 사용자 확인 전).
   — **Verified** (Play Mode 캡처 + 사용자 확인; 반투명 덧그리기는 2026-11-02 캡처 확인).
+- **바닥 핏자국 (2026-11-10):** `BloodGroundStains`(첫 사용 시 자동 생성, 타일별 월드 파티클 4개 — startFrame을 emit마다 바꾸면 기존 파티클 전부 타일이 바뀌어 깜빡이므로 분리)가 방향 있는 타격마다
+  (`Zombie.TakeDamage(amount, knockDirection)`) 좀비 발밑→투사체 방향으로 자국 3~4개(죽으면 큰 스프레이 + 4개)를 0.04초 간격으로 순서대로
+  바닥에 붙임(레이캐스트, 경사 맞춤, 반투명 0.6이라 겹치면 진해짐). 아틀라스 `Resources/BloodGroundStains.png`(3×2, 위 줄부터: 가까운 자국/줄기/
+  잔방울/처치 스프레이/죽음 웅덩이/죽음 사방 튀김. 앞 4칸 원본 `Art/VFX/Hit/BloodSpray/` — 사용자가 받은 무료 PNG, 상업 라이선스 미확인;
+  뒤 2칸은 Texture Ninja CC0 `Texture/Blood/BloodFabric01`·`BloodFabricSpatter04`. 6칸 모두 RGB 흰색 + 알파만(색은 전부 스크립트
+  startColor — 타일 밝기가 다르면 줄기 타일처럼 검붉게 나와 색이 안 맞음). 3072×2048 → Unity가 4096×2048로 늘려 DXT5,
+  maxTextureSize 4096. 2026-11-26: 죽으면 몸 밑에 무작위 회전 사방 튀김(3~4m) → 0.1초 뒤 웅덩이(2.2~2.8m) 추가. ⚠️ 스크립트의 `startFrame`은 0~1 비율 — 예전엔 정수로 넣어 줄기/잔방울이 전부 마지막 타일로
+  나왔음, 2026-11-26 `(tile+0.5)/Tiles`로 수정), 머티리얼
+  `Resources/BloodGroundStains.mat`(Particles/Lit, 밤엔 어두워짐). 상한 타일당 1000개(넘으면 오래된 100개 삭제). 시스템은 Pause 상태로 둠(시뮬레이션 0, Emit/렌더만) — 순서는 startLifetime을 조금씩 줄여 표시. 다음 밤 시작·GameOver 재시도 때
+  지움, 저장 안 함. 크기/거리/색 값은 스크립트 `Queue()`/`Add()` 안 상수. — **Reported implemented** (컴파일만 확인, 사용자 확인 전).
 - **구조물 피격 화면 흔들림 (2026-11-05):** `CameraFollow`가 `StructureDamageEvents.Damaged`를 구독해 trauma를 더함
   (BaseCore 0.6 / ArrowTower 0.45 / 펜스 0.35, 최대 1). 구조물마다 0.5초에 1번만, 플레이어에서 10m 안은 100% → 30m에서 0.
   흔들림 = trauma² × 0.25m 위치만(회전 없음), 초당 3씩 감소. 흔들리는 동안만 계산(규칙 6 장식 예외), timeScale 0·자유 카메라(F8)에선 없음.

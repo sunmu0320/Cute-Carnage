@@ -224,8 +224,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.45, g: 0, b: 0, a: 1}
-      maxColor: {r: 0.75, g: 0.03, b: 0.03, a: 1}
+      minColor: {r: 0.3301887, g: 0, b: 0, a: 1}
+      maxColor: {r: 0.5849056, g: 0, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -289,8 +289,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.5
-      minScalar: 0.12
+      scalar: 0.1
+      minScalar: 0.05
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -667,7 +667,7 @@ ParticleSystem:
     serializedVersion: 6
     enabled: 1
     type: 4
-    angle: 50
+    angle: 30
     length: 5
     boxThickness: {x: 0, y: 0, z: 0}
     radiusThickness: 1
@@ -4871,8 +4871,8 @@ ParticleSystemRenderer:
   m_MinParticleSize: 0
   m_MaxParticleSize: 0.5
   m_CameraVelocityScale: 0
-  m_VelocityScale: 0.04
-  m_LengthScale: 1.5
+  m_VelocityScale: 0.05
+  m_LengthScale: 2
   m_SortingFudge: -10
   m_NormalDirection: 1
   m_ShadowBias: 0
@@ -4923,7 +4923,7 @@ Transform:
   m_GameObject: {fileID: 3774338616056910332}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.35}
+  m_LocalPosition: {x: 0, y: 0, z: -0.29}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -5118,8 +5118,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.7, g: 0.02, b: 0.02, a: 0.45}
-      maxColor: {r: 0.85, g: 0.08, b: 0.08, a: 0.46666667}
+      minColor: {r: 0.4811321, g: 0, b: 0, a: 0.45}
+      maxColor: {r: 0.5943396, g: 0, b: 0, a: 0.46666667}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -5183,8 +5183,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.88
-      minScalar: 0.33
+      scalar: 0.65
+      minScalar: 0.28
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -9801,6 +9801,7 @@ GameObject:
   - component: {fileID: 8076125740001470756}
   - component: {fileID: 3415365062419081915}
   - component: {fileID: 1931220605899009180}
+  - component: {fileID: 6813116731532492091}
   m_Layer: 0
   m_Name: Burst
   m_TagString: Untagged
@@ -9958,8 +9959,8 @@ ParticleSystem:
         m_RotationOrder: 4
     startSpeed:
       serializedVersion: 2
-      minMaxState: 3
-      scalar: 0.8
+      minMaxState: 0
+      scalar: 0
       minScalar: 0.3
       maxCurve:
         serializedVersion: 2
@@ -10012,8 +10013,8 @@ ParticleSystem:
     startColor:
       serializedVersion: 2
       minMaxState: 2
-      minColor: {r: 0.5, g: 0, b: 0, a: 1}
-      maxColor: {r: 0.8, g: 0.05, b: 0.05, a: 1}
+      minColor: {r: 0.4245283, g: 0, b: 0, a: 1}
+      maxColor: {r: 0.49056602, g: 0, b: 0, a: 1}
       maxGradient:
         serializedVersion: 2
         key0: {r: 1, g: 1, b: 1, a: 1}
@@ -10077,8 +10078,8 @@ ParticleSystem:
     startSize:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 0.64
-      minScalar: 0.5
+      scalar: 1.2
+      minScalar: 0.8
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10342,8 +10343,8 @@ ParticleSystem:
     startRotation:
       serializedVersion: 2
       minMaxState: 3
-      scalar: 6.283
-      minScalar: 0
+      scalar: 0.26
+      minScalar: -0.26
       maxCurve:
         serializedVersion: 2
         m_Curve:
@@ -10453,7 +10454,7 @@ ParticleSystem:
         m_RotationOrder: 4
   ShapeModule:
     serializedVersion: 6
-    enabled: 1
+    enabled: 0
     type: 0
     angle: 25
     length: 5
@@ -10769,8 +10770,8 @@ ParticleSystem:
       time: 0
       countCurve:
         serializedVersion: 2
-        minMaxState: 3
-        scalar: 3
+        minMaxState: 0
+        scalar: 1
         minScalar: 2
         maxCurve:
           serializedVersion: 2
@@ -10843,14 +10844,14 @@ ParticleSystem:
           inWeight: 0
           outWeight: 0
         - serializedVersion: 3
-          time: 0.25
-          value: 1
-          inSlope: 0
-          outSlope: 0
+          time: 0.4172361
+          value: 0.9264709
+          inSlope: 0.81843674
+          outSlope: 0.81843674
           tangentMode: 0
           weightedMode: 0
           inWeight: 0
-          outWeight: 0
+          outWeight: 0.2667652
         - serializedVersion: 3
           time: 1
           value: 1.2
@@ -14693,3 +14694,17 @@ ParticleSystemRenderer:
   m_MeshWeighting1: 1
   m_MeshWeighting2: 1
   m_MeshWeighting3: 1
+--- !u!114 &6813116731532492091
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8116384126750652992}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88f59bbd5cacc46439c144006f3cc6bb, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BloodBurstAim
+  textureAngle: 38
+  jitter: 15
