@@ -174,8 +174,30 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   35% 확률로 불꽃 2~4줄, 회색 먼지. 마지막: 노드는 기존대로 즉시 소진, `ScrapFX.PlayCollect`가 메시 복사본을 0.08초 부풀렸다 0.25초에 쪼그라뜨려 삭제 +
   조각 10·불꽃 5·연기 6 (플레이어로 날아가는 건 아래 자원 획득 연출이 담당). 이펙트 `Resources/ScrapRummage`
   (Bits/Sparks/Dust, 공유 인스턴스), 머티리얼 `Art/VFX/Scrap/`(ScrapBits Particles/Lit 금속, ScrapSparks Unlit 가산 + `SparkParticle.tif` Particle Pack 복사본),
-  먼지는 나무와 같은 `TreeDust.mat`. 수치는 `ScrapFX` 상단 const. 소리 칸 `scrapPullSounds`/`scrapCollectSounds`(파일 없음). 음식은 기존 3초 게이지 그대로.
+  먼지는 나무와 같은 `TreeDust.mat`. 수치는 `ScrapFX` 상단 const. 소리 칸 `scrapPullSounds`/`scrapCollectSounds`(파일 없음).
   — **Reported implemented** (컴파일 + 프리팹 생성 확인만, Play Mode 미확인, 사용자 확인 전).
+- **음식 줍기 (2026-12-02):** 고철과 같은 코루틴 `PlayerInteractor.RummageNode`(Logging 외 모든 노드; 예전 3초 게이지 `GatherResourceOverTime`/
+  `gatherDurationSeconds`는 삭제). 음식은 `foodPullInterval`(0.5초)마다 "덜그럭" × `foodPullsToCollect`(2) = 1초. 덜그럭마다 캔이
+  `SimpleShake.Wobble`(무작위 방향 `foodWobbleAngle` 10°) + `FoodFX.PlayPull`(캔 밑 갈색 연기 마스크 먼지 2~3). 마지막: 노드 즉시 소진,
+  `FoodFX.PlayCollect`가 캔 복사본을 찌그러뜨렸다(0.08초) 늘어나며 0.7m 튀어오르고(0.3초, 회전) 꼭대기에서 반짝이 별 8 + 흰 연기 4와 함께 0.1초에 사라짐
+  → `ResourcePickupFX` 빨간 구 토큰. 평소엔 캔 프리팹(BeanCan_WUI/TunaCan_WUI) 자식 `Glint` 파티클(로컬, 초당 0.3~0.8개, 최대 3)이 반짝임 —
+  `FoodGlint`가 `OnPhaseChanged`로 Day에만 재생(폴링 없음), 소진되면 노드와 함께 숨음. 이펙트 `Resources/FoodPickup`(Dust/Stars),
+  `Art/VFX/Food/Twinkle.png`(Particle Pack 복사본) + `FoodStars.mat`(Unlit 가산). 수치는 `FoodFX` 상단 const, 반짝임 빈도는 프리팹 `Glint` Emission.
+  소리 칸 `foodPullSounds`/`foodCollectSounds`(파일 없음). 먹을 때(`PlayerConsume`) 이펙트는 **Planned**.
+  — **Reported implemented** (컴파일 + 프리팹 생성 확인만, Play Mode 미확인, 사용자 확인 전).
+- **펜스·타워 망치질 (2026-12-02, 사용자 요청으로 "즉시 설치" 설계 변경):** Day 패널 Upgrade/INSTALL·Repair와 밤 수리 패널 Repair는
+  패널을 닫고 `PlayerInteractor.StartStructureWork(slot, isRepair, finish)` 코루틴으로 시간 동안 망치질 → 마지막 타격에 기존
+  `TryUpgradeFence/TryUpgradeTower/TryRepairFence/TryRepairTower`를 그대로 호출(자원은 이때 소모, 시작 땐 패널 버튼 활성 조건만).
+  수치는 `PlayerInteractor` 인스펙터: 펜스 `fenceBuildSeconds`(2)/`fenceBuildHits`(3), 타워 `towerBuildSeconds`(3)/`towerBuildHits`(4),
+  수리 `repairSeconds`(1.5)/`repairHits`(2) — 간격 = 시간÷횟수, 망치 업그레이드는 횟수 줄이기(**Planned**). 이동 잠금 + 슬롯 바라보기,
+  슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니는 임시로 도끼질(GatherTypeLogging) — 망치 클립은 **Planned**. 타격마다
+  `ScrapFX.PlayHammer`(불꽃 3~6·연기 2~3·조각 1~2), 마지막엔 `ScrapFX.PlayBuildDone`(바닥 연기 링 12·불꽃·조각 + 새 구조물 0.7→1.12→1
+  스케일 팝 0.3초, 수리는 팝 없음). 단계(phase)가 바뀌거나(낮 끝·게임오버) 인터랙터가 꺼지면 취소, 아무것도 안 씀. 망치질 중 E로 패널 안 열림.
+  `EndGatherState`는 인터랙터가 비활성(GameOver)이면 이동 잠금을 풀지 않음. 소리 칸 `hammerSounds`/`buildCompleteSounds`(파일 없음).
+  `DayTimeTester` B키 일괄 설치는 그대로 즉시. — **Reported implemented** (컴파일만 확인, Play Mode 미확인).
+- **채집 시 자원 바라보기 (2026-12-02):** `BeginGatherState`가 `PlayerMovement.SetMovementLocked(true, 노드 방향)`을 넘기면 잠긴 동안
+  몸이 그 방향(XZ)으로 `rotationSpeed`(10)로 부드럽게 돔 (나무/고철/음식 공통). 방향 없이 잠그면(GameOver 등) 지금 방향 유지.
+  — **Reported implemented** (컴파일만 확인, Play Mode 미확인).
 - **자원 획득 연출 (2026-12-01, 3D 토큰 → 2D 아이콘 혼합):** `ResourceNode.OnInteract`가 자원을 더한 직후 `ResourcePickupFX.Play`
   (모든 자원 공통 — 나무/고철/음식). 토큰은 획득량 1개당 1개(최대 8, 넘으면 마지막 토큰이 나머지), 크기 ×5(`TokenSizeMultiplier`),
   0.08초 간격으로 노드에서 튀어올라 한 번 튕기고(0.55초) 플레이어 가슴으로 빨려든 뒤(0.3초),
@@ -254,8 +276,8 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 - Fence UI가 Damaged/Destroyed를 구분하지 못함 (`needsRepair`만 존재).
 - `StructureActionPanelUI` (Day 패널) — Fence/Tower 둘 다 단일 Upgrade
   버튼(Empty면 INSTALL)으로 설치/업그레이드, Repair 버튼, 핫키 E=Upgrade,
-  R=Repair (패널 연 프레임은 무시) — **Verified.** Tower 설치(Empty→T1)는
-  즉시 실행. Tower T1→T2+는 `TowerUpgradeConfirmPanel` 확인 팝업을 거쳐야
+  R=Repair (패널 연 프레임은 무시) — **Verified.** (2026-12-02부터 설치/업그레이드/수리는 즉시가 아니라 망치질 —
+  아래 "펜스·타워 망치질" 참고.) Tower T1→T2+는 `TowerUpgradeConfirmPanel` 확인 팝업을 거쳐야
   함 — **Approved design, 미구현** (T2 `TowerData`도 아직 없음, 지금은
   T1이 Max Tier라 Upgrade 비활성). `DayTimeTester.resetKey`는 R 충돌을
   피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **B**: 빈(잠기지 않은) 펜스/타워 칸

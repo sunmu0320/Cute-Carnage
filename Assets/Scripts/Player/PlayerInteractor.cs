@@ -46,8 +46,6 @@ public class PlayerInteractor : MonoBehaviour
     PlayerMovement playerMovement;
 
     [Header("Gather Timing")]
-    [SerializeField, Tooltip("Time in seconds required to finish gathering a resource node.")]
-    float gatherDurationSeconds = 3f;
     [SerializeField, Tooltip("Temporary gather bar UI prefab shown while gathering a resource.")]
     WorldGatherBar worldGatherBarPrefab;
     [SerializeField, Tooltip("Screen Space Overlay canvas RectTransform used to convert gather bar screen positions.")]
@@ -79,6 +77,38 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] AudioClip[] scrapCollectSounds;
     [SerializeField, Range(0f, 1f)] float scrapCollectVolume = 0.9f;
 
+    [Header("Food Pickup (Food nodes)")]
+    [SerializeField, Min(1), Tooltip("Rattles needed to pick up a food can. Upgrades could lower this later.")]
+    int foodPullsToCollect = 2;
+    [SerializeField, Min(0.1f), Tooltip("Seconds between rattles.")]
+    float foodPullInterval = 0.5f;
+    [SerializeField, Tooltip("Can tilt (degrees) on each rattle.")]
+    float foodWobbleAngle = 10f;
+    [SerializeField] AudioClip[] foodPullSounds;
+    [SerializeField, Range(0f, 1f)] float foodPullVolume = 0.6f;
+    [SerializeField] AudioClip[] foodCollectSounds;
+    [SerializeField, Range(0f, 1f)] float foodCollectVolume = 0.8f;
+
+    [Header("Building (Fence/Tower install, upgrade, repair)")]
+    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a fence. Hammer hits are spread evenly over this time.")]
+    float fenceBuildSeconds = 2f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a fence. Hammer upgrades can lower this later.")]
+    int fenceBuildHits = 3;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a tower.")]
+    float towerBuildSeconds = 3f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a tower.")]
+    int towerBuildHits = 4;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair).")]
+    float repairSeconds = 1.5f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to repair a fence or tower.")]
+    int repairHits = 2;
+    [SerializeField, Tooltip("Height (m) above the slot where the progress bar floats.")]
+    float buildBarHeight = 2.2f;
+    [SerializeField] AudioClip[] hammerSounds;
+    [SerializeField, Range(0f, 1f)] float hammerVolume = 0.7f;
+    [SerializeField] AudioClip[] buildCompleteSounds;
+    [SerializeField, Range(0f, 1f)] float buildCompleteVolume = 0.9f;
+
     [Header("Debug")]
     [SerializeField, Tooltip("Log blocked interaction attempts to the Console.")]
     bool logRepairState = true;
@@ -88,6 +118,7 @@ public class PlayerInteractor : MonoBehaviour
     bool isChopping;
     int pendingChopHits;
     WorldGatherBar activeGatherBar;
+    Transform buildBarAnchor;
     Collider[] overlapBuffer;
 
     public IInteractable CurrentInteractable => currentInteractable;
@@ -293,9 +324,14 @@ public class PlayerInteractor : MonoBehaviour
         EndGatherState();
     }
 
-    // Scrap: a pull every scrapPullInterval (bits/sparks/dust + pile jolt); the last pull pops the pile away.
-    IEnumerator RummageScrap(ResourceNode pile)
+    // Scrap and food: a pull every interval (scrap: bits/sparks/dust + pile jolt; food: the can tips + a little dust);
+    // the last pull pops the pile away / makes the can jump and vanish.
+    IEnumerator RummageNode(ResourceNode pile)
     {
+        bool food = pile.ResourceType == ResourceType.Food;
+        int pullsNeeded = food ? foodPullsToCollect : scrapPullsToCollect;
+        float interval = food ? foodPullInterval : scrapPullInterval;
+
         isGathering = true;
         BeginGatherState(pile);
         CreateGatherBar(pile);
@@ -305,7 +341,7 @@ public class PlayerInteractor : MonoBehaviour
         SimpleShake shake = pile.GetComponentInChildren<SimpleShake>();
         int pulls = 0;
         float timer = 0f;
-        while (pulls < scrapPullsToCollect)
+        while (pulls < pullsNeeded)
         {
             if (!StillGathering(pile))
             {
@@ -314,18 +350,30 @@ public class PlayerInteractor : MonoBehaviour
             }
 
             timer += Time.deltaTime;
-            if (timer >= scrapPullInterval)
+            if (timer >= interval)
             {
-                timer -= scrapPullInterval;
+                timer -= interval;
                 pulls++;
                 if (activeGatherBar != null)
-                    activeGatherBar.SetProgress((float)pulls / scrapPullsToCollect);
+                    activeGatherBar.SetProgress((float)pulls / pullsNeeded);
 
                 Bounds bounds = ScrapFX.BoundsOf(pile);
-                if (shake != null && pulls < scrapPullsToCollect)
-                    shake.Shake(0.2f, 0.06f);
-                ScrapFX.PlayPull(bounds, transform.position - bounds.center);
-                SfxPlayer.Play(scrapPullSounds, bounds.center, scrapPullVolume);
+                Vector3 toPlayer = transform.position - bounds.center;
+                bool last = pulls >= pullsNeeded;
+                if (food)
+                {
+                    if (shake != null && !last)
+                        shake.Wobble(Random.insideUnitSphere, foodWobbleAngle, 0.4f);
+                    FoodFX.PlayPull(bounds);
+                    SfxPlayer.Play(foodPullSounds, bounds.center, foodPullVolume);
+                }
+                else
+                {
+                    if (shake != null && !last)
+                        shake.Shake(0.2f, 0.06f);
+                    ScrapFX.PlayPull(bounds, toPlayer);
+                    SfxPlayer.Play(scrapPullSounds, bounds.center, scrapPullVolume);
+                }
             }
 
             yield return null;
@@ -333,59 +381,97 @@ public class PlayerInteractor : MonoBehaviour
 
         if (pile.CanInteract(this))
         {
-            ScrapFX.PlayCollect(pile, scrapCollectSounds, scrapCollectVolume);
+            if (food)
+                FoodFX.PlayCollect(pile, foodCollectSounds, foodCollectVolume);
+            else
+                ScrapFX.PlayCollect(pile, scrapCollectSounds, scrapCollectVolume);
             pile.Interact(this);
         }
 
         EndGatherState();
     }
 
-    IEnumerator GatherResourceOverTime(ResourceNode resourceNode)
+    /// <summary>
+    /// Hammers on a fence/tower slot (install, upgrade or repair): movement locked facing the slot, a progress bar,
+    /// evenly spaced hammer hits with sparks/smoke, then <paramref name="finish"/> runs the real action (which spends
+    /// the resources) on the last hit. Cancelled with nothing spent if the phase changes or the player is disabled.
+    /// Returns false if already busy.
+    /// </summary>
+    public bool StartStructureWork(Component slot, bool isRepair, System.Func<bool> finish)
     {
+        if (isGathering || slot == null || finish == null || !isActiveAndEnabled)
+            return false;
+        StartCoroutine(HammerStructure(slot, isRepair, finish));
+        return true;
+    }
+
+    IEnumerator HammerStructure(Component slot, bool isRepair, System.Func<bool> finish)
+    {
+        bool tower = slot is TowerSlot;
+        float seconds = isRepair ? repairSeconds : tower ? towerBuildSeconds : fenceBuildSeconds;
+        int hitsNeeded = isRepair ? repairHits : tower ? towerBuildHits : fenceBuildHits;
+        float interval = seconds / hitsNeeded;
+        GameManager gm = GameManager.Instance;
+        GameManager.GamePhase startPhase = gm != null ? gm.CurrentPhase : default;
+
         isGathering = true;
-        BeginGatherState(resourceNode);
-        CreateGatherBar(resourceNode);
+        BeginGatherState(slot.transform.position - transform.position, GatherTypeLogging);
+        buildBarAnchor = new GameObject("BuildBarAnchor").transform;
+        buildBarAnchor.position = slot.transform.position + Vector3.up * buildBarHeight;
+        CreateGatherBar(buildBarAnchor);
 
-        SimpleShake shake = resourceNode.GetComponentInChildren<SimpleShake>();
-        float shakeTimer = 0f;
-
-        float elapsed = 0f;
-        while (elapsed < gatherDurationSeconds)
+        int hits = 0;
+        float timer = 0f;
+        while (hits < hitsNeeded)
         {
-            if (!StillGathering(resourceNode))
+            if (slot == null || !isActiveAndEnabled || (gm != null && gm.CurrentPhase != startPhase))
             {
                 EndGatherState();
                 yield break;
             }
 
-            elapsed += Time.deltaTime;
-            float progress = gatherDurationSeconds > 0f ? elapsed / gatherDurationSeconds : 1f;
-            if (activeGatherBar != null)
-                activeGatherBar.SetProgress(progress);
-
-            shakeTimer -= Time.deltaTime;
-            if (shake != null && shakeTimer <= 0f)
+            timer += Time.deltaTime;
+            if (timer >= interval)
             {
-                shake.Shake(0.1f, 0.05f);
-                shakeTimer = 0.15f;
+                timer -= interval;
+                hits++;
+                if (activeGatherBar != null)
+                    activeGatherBar.SetProgress((float)hits / hitsNeeded);
+                if (hits < hitsNeeded) // the last hit's effects come with the finish burst below
+                {
+                    Vector3 at = ScrapFX.PlayHammer(ScrapFX.BoundsOf(slot), transform.position);
+                    SfxPlayer.Play(hammerSounds, at, hammerVolume);
+                }
             }
-
 
             yield return null;
         }
-        
 
-        if (resourceNode != null && resourceNode.CanInteract(this))
-            resourceNode.Interact(this);
+        Bounds before = ScrapFX.BoundsOf(slot);
+        if (finish())
+        {
+            Component built = isRepair ? null
+                : tower ? ((TowerSlot)slot).CurrentTower
+                : ((FenceSlot)slot).CurrentFence;
+            ScrapFX.PlayBuildDone(built != null ? ScrapFX.BoundsOf(built) : before, transform.position,
+                built != null ? built.transform : null);
+            SfxPlayer.Play(buildCompleteSounds, before.center, buildCompleteVolume);
+        }
 
         EndGatherState();
     }
 
     void CreateGatherBar(ResourceNode resourceNode)
     {
+        if (resourceNode != null)
+            CreateGatherBar(resourceNode.GatherBarAnchor != null ? resourceNode.GatherBarAnchor : resourceNode.transform);
+    }
+
+    void CreateGatherBar(Transform anchor)
+    {
         CleanupGatherBar();
 
-        if (worldGatherBarPrefab == null || resourceNode == null)
+        if (worldGatherBarPrefab == null || anchor == null)
             return;
 
         if (gatherOverlayCanvasRect == null || gatherProgressUIRoot == null)
@@ -394,7 +480,6 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
-        Transform anchor = resourceNode.GatherBarAnchor != null ? resourceNode.GatherBarAnchor : resourceNode.transform;
         activeGatherBar = Instantiate(worldGatherBarPrefab, gatherProgressUIRoot);
         if (activeGatherBar == null)
             return;
@@ -406,6 +491,12 @@ public class PlayerInteractor : MonoBehaviour
 
     void CleanupGatherBar()
     {
+        if (buildBarAnchor != null)
+        {
+            Destroy(buildBarAnchor.gameObject);
+            buildBarAnchor = null;
+        }
+
         if (activeGatherBar == null)
             return;
 
@@ -415,12 +506,6 @@ public class PlayerInteractor : MonoBehaviour
 
     void BeginGatherState(ResourceNode resourceNode)
     {
-        if (playerMovement != null)
-            playerMovement.SetMovementLocked(true);
-
-        if (playerAnimator == null)
-            return;
-
         int gatherType = GatherTypeNone;
         if (resourceNode != null)
         {
@@ -428,6 +513,18 @@ public class PlayerInteractor : MonoBehaviour
                 ? GatherTypeLogging
                 : GatherTypePickup;
         }
+        BeginGatherState(
+            resourceNode != null ? resourceNode.transform.position - transform.position : Vector3.zero, gatherType);
+    }
+
+    // Hammering reuses the logging swing (GatherTypeLogging) until a real hammer clip exists.
+    void BeginGatherState(Vector3 face, int gatherType)
+    {
+        if (playerMovement != null)
+            playerMovement.SetMovementLocked(true, face);
+
+        if (playerAnimator == null)
+            return;
 
         playerAnimator.SetInteger(GatherTypeParameter, gatherType);
         playerAnimator.SetBool(IsGatheringParameter, true);
@@ -435,7 +532,8 @@ public class PlayerInteractor : MonoBehaviour
 
     void EndGatherState()
     {
-        if (playerMovement != null)
+        // When GameManager disabled us (GameOver) it also locked movement - don't undo that lock.
+        if (playerMovement != null && enabled)
             playerMovement.SetMovementLocked(false);
 
         if (playerAnimator != null)
@@ -553,13 +651,13 @@ public class PlayerInteractor : MonoBehaviour
             if (!isGathering)
             {
                 StartCoroutine(resourceNode.GatherAnimationType == GatherAnimationType.Logging ? ChopTree(resourceNode)
-                    : resourceNode.ResourceType == ResourceType.Scrap ? RummageScrap(resourceNode)
-                    : GatherResourceOverTime(resourceNode));
+                    : RummageNode(resourceNode));
             }
             return;
         }
 
-        currentInteractable.Interact(this);
+        if (!isGathering) // no panels while hammering
+            currentInteractable.Interact(this);
     }
 
     IInteractable ResolveInteractable(Collider candidateCollider)

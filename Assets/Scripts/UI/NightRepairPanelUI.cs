@@ -124,22 +124,15 @@ public class NightRepairPanelUI : MonoBehaviour
             return;
         }
 
-        bool repaired = selectedTowerSlot != null
-            ? selectedTowerSlot.TryRepairTower(selectedInteractor)
-            : selectedFenceSlot != null && selectedFenceSlot.TryRepairFence(selectedInteractor);
-        if (repaired)
+        // Hammered over time (PlayerInteractor.StartStructureWork); the repair itself runs on the last hit.
+        TowerSlot tower = selectedTowerSlot;
+        FenceSlot fence = selectedFenceSlot;
+        PlayerInteractor who = selectedInteractor;
+        Component slot = tower != null ? tower : fence;
+        if (who.StartStructureWork(slot, true,
+                () => tower != null ? tower.TryRepairTower(who) : fence.TryRepairFence(who)))
         {
-            bool isFull = selectedTowerSlot != null
-                ? selectedTowerSlot.CurrentTower == null
-                    || selectedTowerSlot.CurrentTower.CurrentHp >= selectedTowerSlot.CurrentTower.MaxHp - 0.01f
-                : selectedFenceSlot.CurrentFence == null || !selectedFenceSlot.CurrentFence.CanRepair();
-            if (isFull)
-            {
-                Close();
-                return;
-            }
-
-            Refresh();
+            Close();
         }
     }
 

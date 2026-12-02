@@ -246,12 +246,23 @@ public class StructureActionPanelUI : MonoBehaviour
             return;
         }
 
-        bool upgraded = selectedTowerSlot != null
-            ? selectedTowerSlot.TryUpgradeTower(selectedInteractor)
-            : selectedFenceSlot != null && selectedFenceSlot.TryUpgradeFence(selectedInteractor);
-        if (upgraded)
+        StartWork(false);
+    }
+
+    // Install/upgrade/repair is hammered over time by the player; the real Try* call (which spends resources)
+    // runs on the last hit. The panel closes while hammering.
+    private void StartWork(bool repair)
+    {
+        TowerSlot tower = selectedTowerSlot;
+        FenceSlot fence = selectedFenceSlot;
+        PlayerInteractor who = selectedInteractor;
+        Component slot = tower != null ? tower : fence;
+        System.Func<bool> finish = repair
+            ? () => tower != null ? tower.TryRepairTower(who) : fence.TryRepairFence(who)
+            : () => tower != null ? tower.TryUpgradeTower(who) : fence.TryUpgradeFence(who);
+        if (who.StartStructureWork(slot, repair, finish))
         {
-            Refresh();
+            Close();
         }
     }
 
@@ -263,17 +274,7 @@ public class StructureActionPanelUI : MonoBehaviour
             return;
         }
 
-        bool repaired = selectedTowerSlot != null
-            ? selectedTowerSlot.TryRepairTower(selectedInteractor)
-            : selectedFenceSlot != null && selectedFenceSlot.TryRepairFence(selectedInteractor);
-
-        Debug.Log($"[TEMP-DEBUG][HandleRepairClicked] repaired={repaired}, " +
-            $"IsSelectionValid={IsSelectionValid()}");
-
-        if (repaired)
-        {
-            Refresh();
-        }
+        StartWork(true);
     }
 
     private void HandleEvolveClicked()

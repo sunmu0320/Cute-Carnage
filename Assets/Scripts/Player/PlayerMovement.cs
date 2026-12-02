@@ -68,6 +68,7 @@ public class PlayerMovement : MonoBehaviour
             UpdateAnimation(Vector2.zero, false, false, false);
             movementInput = Vector3.zero;
             hasMovementInput = false;
+            Rotate(lockedFacing); // e.g. turn toward the resource being gathered (zero = keep facing)
             return;
         }
 
@@ -117,10 +118,15 @@ public class PlayerMovement : MonoBehaviour
         }
     }
 
-    public void SetMovementLocked(bool locked)
+    /// <summary>Locks movement. faceDirection (XZ) makes the body turn toward it while locked; zero keeps the current facing.</summary>
+    public void SetMovementLocked(bool locked, Vector3 faceDirection = default)
     {
         isMovementLocked = locked;
+        faceDirection.y = 0f;
+        lockedFacing = locked ? faceDirection : Vector3.zero;
     }
+
+    Vector3 lockedFacing;
 
     void UpdateAnimation(Vector2 input, bool isMoving, bool keyboardMovePressed, bool runPressed)
     {
