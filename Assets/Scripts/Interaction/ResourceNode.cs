@@ -25,7 +25,17 @@ public class ResourceNode : BaseInteractable
     [SerializeField, Tooltip("Max distance the player can be to gather this node.")]
     float gatherDistance = 1.0f;
 
+    [Header("Tree Effects (Logging only)")]
+    [SerializeField, Tooltip("Leaves fall from the crown on each chop and burst out when the tree lands.")]
+    bool dropsLeaves = true;
+
+    [SerializeField, Tooltip("Base color of the falling leaves (each leaf varies its brightness).")]
+    Color leafColor = new Color(0.36f, 0.62f, 0.22f);
+
+    public ResourceType ResourceType => resourceType;
     public GatherAnimationType GatherAnimationType => gatherAnimationType;
+    public bool DropsLeaves => dropsLeaves;
+    public Color LeafColor => leafColor;
     public Transform GatherBarAnchor => gatherBarAnchor;
     public float GatherDistance => gatherDistance;
 
@@ -132,6 +142,7 @@ public class ResourceNode : BaseInteractable
 
         resourceManager.AddResource(resourceType, amount);
         int newTotal = resourceManager.GetAmount(resourceType);
+        ResourcePickupFX.Play(resourceType, amount, transform.position + Vector3.up * 0.6f, interactor.transform);
 
         Debug.Log($"[ResourceNode] {gameObject.name} gathered {amount} {resourceType}. New total: {newTotal}");
 

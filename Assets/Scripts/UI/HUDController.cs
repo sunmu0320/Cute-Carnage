@@ -155,6 +155,16 @@ public class HUDController : MonoBehaviour
         RefreshCurrentValues();
     }
 
+    /// <summary>The slot icon (sibling "Icon" of the count text) that pickup icons fly into.</summary>
+    public RectTransform GetResourceIcon(ResourceType type)
+    {
+        TextMeshProUGUI text = type == ResourceType.Food ? foodText : type == ResourceType.Scrap ? scrapText : woodText;
+        if (text == null)
+            return null;
+        Transform icon = text.transform.parent != null ? text.transform.parent.Find("Icon") : null;
+        return icon != null ? (RectTransform)icon : text.rectTransform;
+    }
+
     public void UpdateHP(int current, int max)
     {
         if (hpCacheValid && lastHpCurrent == current && lastHpMax == max)
@@ -193,9 +203,10 @@ public class HUDController : MonoBehaviour
         // Resources
         if (resourceManager != null)
         {
-            int food = resourceManager.GetAmount(ResourceType.Food);
-            int scrap = resourceManager.GetAmount(ResourceType.Scrap);
-            int wood = resourceManager.GetAmount(ResourceType.Wood);
+            // Pickup icons still flying to the HUD: their amount is shown when they land.
+            int food = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Food) - ResourcePickupFX.PendingDisplay(ResourceType.Food));
+            int scrap = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Scrap) - ResourcePickupFX.PendingDisplay(ResourceType.Scrap));
+            int wood = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Wood) - ResourcePickupFX.PendingDisplay(ResourceType.Wood));
 
             if (!resourceCacheValid || lastFood != food)
                 SetTextOrIgnore(foodText, food.ToString());

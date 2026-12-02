@@ -153,6 +153,39 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   나왔음, 2026-11-26 `(tile+0.5)/Tiles`로 수정), 머티리얼
   `Resources/BloodGroundStains.mat`(Particles/Lit, 밤엔 어두워짐). 상한 타일당 1000개(넘으면 오래된 100개 삭제). 시스템은 Pause 상태로 둠(시뮬레이션 0, Emit/렌더만) — 순서는 startLifetime을 조금씩 줄여 표시. 다음 밤 시작·GameOver 재시도 때
   지움, 저장 안 함. 크기/거리/색 값은 스크립트 `Queue()`/`Add()` 안 상수. — **Reported implemented** (컴파일만 확인, 사용자 확인 전).
+- **나무 베기 (2026-11-30):** `Logging` 타입 노드(나무 6종)는 3초 게이지 대신 도끼질 횟수로 채집 — `PlayerInteractor.ChopTree`.
+  `logging.fbx`(임시 Mixamo 클립, 나중에 교체 예정) 23/50프레임에 `AnimationEvent_ChopHit` → `CharacterVisual`의 `PlayerChopEventRelay`
+  → `PlayerInteractor.OnChopHit()`. `GatherLogging` 상태 속도 1.5 (3번 ≈ 2.7초). 횟수 `chopsToFell`(3, 도끼 업그레이드로 줄이는 건 **Planned**).
+  이벤트가 `chopFallbackSeconds`(2.5초) 안 오면 1타로 셈(이동 잠금 상태로 멈추지 않게). 클립을 바꾸면 새 클립에도 이벤트를 넣을 것.
+  타격마다: `SimpleShake.Wobble`(밑동 기준 플레이어 반대쪽으로 3° 흔들림, 비활성화 시 원위치) + `TreeChopFX.PlayChop` — 나뭇조각(큐브 메시
+  파티클, 지면 튕김)·가끔 나뭇가지·수관에서 나뭇잎(양면 Quad, 노이즈로 팔랑임, 땅에 붙음)·작은 갈색 먼지. 마지막 타격: 진짜 노드는 기존대로
+  즉시 소진(`DepleteResourceNode`, 저장/재생성 경로 그대로)하고 `TreeChopFX.PlayFall`이 메시 복사본을 만들어 플레이어 반대쪽으로 1초간 쓰러뜨림
+  → 쿵(줄기 따라 먼지 16개, 나뭇잎 36장, 화면 흔들림 0.3 = 새 `CameraFollow.Shake`) → 0.5초 뒤 1.2초간 땅으로 가라앉고 삭제.
+  이펙트는 `Resources/TreeChop`(자식 Chips/Twigs/Leaves/Dust, 공유 인스턴스 1개에 Emit, BloodHitFX 방식). 텍스처 `Art/VFX/Tree/Leaf.png`는
+  스크립트로 생성한 흰색+알파(색은 파티클 startColor). 먼지(Dust)는 2026-12-01부터 `Art/VFX/Tree/SmokeySteam.tif`(Particle Pack에서 복사,
+  Unity Companion License, 1024) 8×8 시트에서 입자마다 무작위 1칸(플립북 재생 없음); 예전 `Puff.png`는 미사용, 머티리얼 3개 모두 URP Particles/Lit. 나뭇잎 색은 `ResourceNode.leafColor`
+  (프리팹별로 텍스처 윗부분 초록 평균에서 뽑음), `dropsLeaves`는 NoLeafTree만 꺼짐. 수량/타이밍 상수는 `TreeChopFX` 상단, 입자 모양은 프리팹.
+  소리 칸 `chopSounds`/`treeFallSounds`(PlayerInteractor, 파일 없음). 도끼 모델 없음(맨손 모션) — **Planned**.
+  — **Reported implemented** (컴파일 + 에셋/이벤트/속도 확인만, Play Mode 미확인, 사용자 확인 전).
+- **고철 뒤지기 (2026-12-01):** `Scrap` 타입 노드는 3초 게이지 대신 뒤지기 횟수로 채집 — `PlayerInteractor.RummageScrap`.
+  `scrapPullInterval`(0.6초 고정)마다 1회 "철컥", `scrapPullsToCollect`(5회 = 3초; 고철 도구 업그레이드로 횟수를 줄이는 건 **Planned**, 간격은 그대로).
+  애니메이션 이벤트 없음(`PickUp.fbx`는 반복 안 되는 7초 Mixamo 클립) — 반복되는 뒤지기 애니로 바꾸면 나무처럼 이벤트로 맞출 것.
+  철컥마다: `SimpleShake.Shake(0.2, 0.06)` + `ScrapFX.PlayPull` — 금속 조각(큐브 메시, 판/막대/알갱이 모양, 강철·검은 철·녹·주석 색, 지면 튕김) 3~5개,
+  35% 확률로 불꽃 2~4줄, 회색 먼지. 마지막: 노드는 기존대로 즉시 소진, `ScrapFX.PlayCollect`가 메시 복사본을 0.08초 부풀렸다 0.25초에 쪼그라뜨려 삭제 +
+  조각 10·불꽃 5·연기 6 (플레이어로 날아가는 건 아래 자원 획득 연출이 담당). 이펙트 `Resources/ScrapRummage`
+  (Bits/Sparks/Dust, 공유 인스턴스), 머티리얼 `Art/VFX/Scrap/`(ScrapBits Particles/Lit 금속, ScrapSparks Unlit 가산 + `SparkParticle.tif` Particle Pack 복사본),
+  먼지는 나무와 같은 `TreeDust.mat`. 수치는 `ScrapFX` 상단 const. 소리 칸 `scrapPullSounds`/`scrapCollectSounds`(파일 없음). 음식은 기존 3초 게이지 그대로.
+  — **Reported implemented** (컴파일 + 프리팹 생성 확인만, Play Mode 미확인, 사용자 확인 전).
+- **자원 획득 연출 (2026-12-01, 3D 토큰 → 2D 아이콘 혼합):** `ResourceNode.OnInteract`가 자원을 더한 직후 `ResourcePickupFX.Play`
+  (모든 자원 공통 — 나무/고철/음식). 토큰은 획득량 1개당 1개(최대 8, 넘으면 마지막 토큰이 나머지), 크기 ×5(`TokenSizeMultiplier`),
+  0.08초 간격으로 노드에서 튀어올라 한 번 튕기고(0.55초) 플레이어 가슴으로 빨려든 뒤(0.3초),
+  그 화면 위치에서 HUD 슬롯 아이콘 스프라이트가 생겨 해당 슬롯 `Icon`으로 포물선 비행(0.5초) → 슬롯 아이콘 튕김. 토큰은 임시 기본 도형:
+  나무 = 밝은 갈색 원기둥, 고철 = 회색 원판(금속), 음식 = 빨간 구 (런타임 URP Lit 머티리얼; 진짜 모델은 **Planned**).
+  자원 데이터는 즉시 더해지고 HUD 숫자만 늦게 오름 — `HUDController`가 `ResourcePickupFX.PendingDisplay(type)`를 빼서 표시, 아이콘이 도착할 때마다
+  토큰 몫만큼 줄어듦(인스턴스가 사라지면 0). HUD 슬롯 아이콘은 `HUDController.GetResourceIcon`(CountText 형제 `Icon`).
+  획득량 = 각 노드 프리팹 `ResourceNode.amount`(2026-12-01 현재 전부 1, 씬 오버라이드 없음). 도구 업그레이드로 획득량 늘리기는 **Planned**
+  (`OnInteract`에서 amount에 보너스를 더하면 토큰·HUD가 자동으로 따라감).
+  수치는 `ResourcePickupFX` 상단 const. — **Reported implemented** (컴파일 + 아이콘 조회 확인만, Play Mode 미확인, 사용자 확인 전).
 - **구조물 피격 화면 흔들림 (2026-11-05):** `CameraFollow`가 `StructureDamageEvents.Damaged`를 구독해 trauma를 더함
   (BaseCore 0.6 / ArrowTower 0.45 / 펜스 0.35, 최대 1). 구조물마다 0.5초에 1번만, 플레이어에서 10m 안은 100% → 30m에서 0.
   흔들림 = trauma² × 0.25m 위치만(회전 없음), 초당 3씩 감소. 흔들리는 동안만 계산(규칙 6 장식 예외), timeScale 0·자유 카메라(F8)에선 없음.
@@ -228,6 +261,33 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **B**: 빈(잠기지 않은) 펜스/타워 칸
   전부에 T1을 무료·풀 HP로 설치 (복원 경로 사용, 다음 Day 시작 전 재시도하면 되돌아감).
 
+**절벽/언덕 툴 (2026-11-19, 에디터 전용):** `GameObject > Cute Carnage > Cliff Shape`로 만들고 Splines 패키지(2.8.4)의
+Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌, `Edit Points` = Spline 컨텍스트 + Move). 닫힌 스플라인 = 고원, 열린 스플라인 = `thickness` 폭 능선. `CliffShape`는 수치만 보관(런타임 코드 없음),
+`CliffMeshBuilder`(Editor)가 윗면(잔디/자갈, `Cute Carnage/Cliff Top` 셰이더, 월드 XZ)+벽(URP Lit, `Texture/Seamless Faceted Cliff Rock Wall.png` + 그레이스케일에서 만든 `_Normal` 사본, Tiling 0.1 = 10m, UV는 미터 단위; 사용자가 GPT로 생성)
+메시와 노이즈 없는 기둥 콜라이더를 만들어 `Assets/Generated/Cliffs/Cliff_<guid>.asset` 하나에 저장. 스플라인/수치/Undo 변경 0.3초 뒤
+1회 재생성(`CliffRebuild`), `Tools/Cute Carnage/Rebuild All Cliffs`. 머티리얼 `Assets/Art/Materials/Cliff/`. 절벽 삭제 시 메시 asset은
+남으므로 직접 지울 것. ⚠️ 좀비와 돌멩이 탄환은 transform 이동이라 절벽을 통과함 — 플레이어만 막힘 (NavMesh는 지역 좀비 작업 때 Planned).
+점은 항상 지형에 붙음(추가/이동 시 카메라 광선이 지형과 만나는 곳, 멀면 수직 낙하). 윗면 가장자리는 바위 띠(`rimWidth`/`rimDrop`,
+좁은 도형이면 자동 축소), 잔디는 그 안쪽만. Inspector `Add Lower Tier`(Drop/Spread) = 복제 후 높이↓·외곽 확장(열린 능선은 두께↑), 새 seed/새 asset.
+돌 메시 자동 배치(C 단계)는 Planned. — **Reported implemented** (컴파일 + 테스트 고원/능선 생성·캡처 확인 후 삭제; 사용자 직접 사용 전).
+
+**외곽 지형 자동 생성 (2026-11-24, 에디터 전용 1회성 툴):** `Tools/Cute Carnage/Build Perimeter Cliffs` (`Assets/Editor/PerimeterCliffBuilder.cs`).
+1차(CliffShape 능선 띠)는 사용자가 "밋밋하다"고 해서 폐기 → **지형 heightmap 방식(A안)**으로 교체. 외곽선 = `MapTerrainMask.png` 외곽 경계를 HomeBase 중심
+극좌표 720개 광선으로 읽고 옥타브 펄린으로 안 15m/밖 10m 흔들기 + 서쪽(Mall 쪽) 최대 40m 확장, 보호 구역(남쪽 마을 중 `Resources` 제외 전부,
+`Map_Blockout/Roads`, HomeBase의 XZ 박스 + 8m) 안으로는 clamp. 외곽선 바깥 = 폴오프 경사(30m) × 2D 옥타브 노이즈 언덕(최대 16m, 남쪽은 카메라 때문에 5m)
+× 계단형 높이 곡선(단 4m, 경사면 35%) — 영상(밥따뚜 절차적 맵 생성)의 펄린/옥타브/폴오프/높이 곡선 그대로. 발치 선도 노이즈로 ±7m 흔듦(보호 구역 쪽은
+바깥으로만). 80~110m 밖에서 원래 지형으로 복귀. 물이 외곽에 닿는 곳(폭포·남쪽 호수·동쪽 강 끝)은 원래 테두리 유지(12광선에 걸쳐 섞음).
+페인트: 경사 28°↑ 새 레이어 `TL_CliffRock`(절벽 바위 텍스처, 지형에 레이어 추가됨), 14~28° 자갈/흙, 평지는 풀 섞기. 급경사엔 풀 디테일 제거.
+넓어진 땅은 옛 테두리 10m 안쪽 페인트·풀 복사(구조물 바닥 아래는 풀 복사 안 함). 바위/나무 자동 배치는 2026-11-25 사용자 요청으로 삭제
+(외부 에셋이라 게임과 안 맞음 — 사용자가 자기 나무로 직접 꾸밈). 스크립트의 `BigRocks`/`SmallRocks`/`Trees` 경로 목록은 비어 있고, 비면 배치 안 함
+(경로를 넣으면 급경사/발치/평평한 단에 다시 뿌림). `BoundaryWall`(외곽선 6m 밖 투명 양면 MeshCollider, 높이 -10~50m) = 실제 경계.
+`RimRocks`(투명 박스 146개) + `RimRock_*_Visual` 비활성화. 수치는 스크립트 상단 const, 다시 실행하면 원래 지형에서 새로 생성(약 7초).
+되돌리기 = `Tools/Cute Carnage/Remove Perimeter Cliffs` — 지형 원본(높이·페인트·풀)은 첫 실행 때 `EditorBackups/PerimeterTerrainOriginal.bytes`(Assets 밖)에 저장.
+⚠️ Ctrl+Z는 믿지 말 것 — UIRoot의 "Driving RectTransform" Undo 기록이 끼어들어 한 번에 안 돌아감. 편집 영역(x -380~350, z -320~380)을 바꾸면
+백업과 크기가 안 맞으므로 먼저 Remove → 백업 파일 삭제 → 수정 → Build. 작업 중 에디터에서 Mall(`Zone_West_MallStore` 자식들)이 x -29m / z +19m 옮겨져 있었음(툴이 한 것 아님, 미저장).
+— **Reported implemented** (자동 확인: 남쪽 마을/HomeBase 아래 지형 높이·페인트 변경 0, 보호 콜라이더와 생성 콜라이더 겹침 0, 위/게임 각도 캡처;
+사용자 직접 확인 전. Day.unity 저장 안 함).
+
 **다음 작업 상태 (2026-11-05):** 좀비 종류 추가(Runner/Boss 등)는 나중에 — Planned. 타워(T2+ 등)는 사용자가 제작 중.
 
 ## 참고 문서 (우선순위 순)
@@ -235,6 +295,8 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 1. `Cute_Carnage_GDD_2.0V.md` — 게임 디자인 문서, 확정 기준 문서
 2. `Cute_Carnage_Game_Structure_Guide2.0V.md` — 기술 아키텍처 기준 문서, 확정
 3. `CLAUDE.md` (이 문서) — 작업 규칙, 확정
+- `VFX_Catalog.md` — 프로젝트의 모든 이펙트/파티클 팩 재료(텍스처·메시·머티리얼)와 조립 레시피. 이펙트 작업 시
+   팩을 다시 조사하지 말고 이 문서부터 볼 것. 팩을 추가/삭제하면 갱신.
 4. `PROJECT_HANDOFF.md`, `Single_Scene_Migration_Proposal.md` — **참조용
    과거 작업물.** 우선 문서 아님. 필요한 내용은 이미 위 세 문서에
    반영되어 있으므로, 위 세 문서와 내용이 충돌하면 위 세 문서를 따를 것.

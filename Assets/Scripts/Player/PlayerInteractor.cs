@@ -55,12 +55,38 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField, Tooltip("Container under the overlay canvas where the temporary gather progress bar is instantiated.")]
     RectTransform gatherProgressUIRoot;
 
+    [Header("Tree Chopping (Logging nodes)")]
+    [SerializeField, Min(1), Tooltip("Axe hits needed to fell a tree (one per AnimationEvent_ChopHit in the logging clip). Axe upgrades lower this later.")]
+    int chopsToFell = 3;
+    [SerializeField, Tooltip("If no axe-contact event arrives for this long (clip missing its event), a hit is counted anyway so gathering can't hang.")]
+    float chopFallbackSeconds = 2.5f;
+    [SerializeField, Tooltip("Height (m) above the tree base where the axe meets the trunk.")]
+    float chopHeight = 0.9f;
+    [SerializeField, Tooltip("Tree tilt (degrees) on a normal chop / on the last chop.")]
+    Vector2 chopWobbleAngle = new Vector2(3f, 6f);
+    [SerializeField] AudioClip[] chopSounds;
+    [SerializeField, Range(0f, 1f)] float chopVolume = 0.7f;
+    [SerializeField] AudioClip[] treeFallSounds;
+    [SerializeField, Range(0f, 1f)] float treeFallVolume = 0.9f;
+
+    [Header("Scrap Rummaging (Scrap nodes)")]
+    [SerializeField, Min(1), Tooltip("Rummage pulls ('clanks') needed to collect a scrap pile. Scrap tool upgrades lower this later.")]
+    int scrapPullsToCollect = 5;
+    [SerializeField, Min(0.1f), Tooltip("Seconds between pulls (fixed, so upgrades only change the count).")]
+    float scrapPullInterval = 0.6f;
+    [SerializeField] AudioClip[] scrapPullSounds;
+    [SerializeField, Range(0f, 1f)] float scrapPullVolume = 0.7f;
+    [SerializeField] AudioClip[] scrapCollectSounds;
+    [SerializeField, Range(0f, 1f)] float scrapCollectVolume = 0.9f;
+
     [Header("Debug")]
     [SerializeField, Tooltip("Log blocked interaction attempts to the Console.")]
     bool logRepairState = true;
 
     IInteractable currentInteractable;
     bool isGathering;
+    bool isChopping;
+    int pendingChopHits;
     WorldGatherBar activeGatherBar;
     Collider[] overlapBuffer;
 
@@ -182,6 +208,138 @@ public class PlayerInteractor : MonoBehaviour
         HandleInteractInput();
     }
 
+    /// <summary>Called by PlayerChopEventRelay when the axe meets the trunk in the logging clip.</summary>
+    public void OnChopHit()
+    {
+        if (isChopping)
+            pendingChopHits++;
+    }
+
+    bool StillGathering(ResourceNode resourceNode)
+    {
+        if (resourceNode == null || !resourceNode.CanInteract(this))
+            return false;
+
+        Vector3 pPos = transform.position;
+        Vector3 nPos = resourceNode.transform.position;
+        pPos.y = 0f;
+        nPos.y = 0f;
+        return Vector3.Distance(pPos, nPos) <= resourceNode.GatherDistance + 0.5f;
+    }
+
+    // Trees: each axe-contact event is one chop (shake + chips/leaves/dust); the last one fells the tree.
+    IEnumerator ChopTree(ResourceNode tree)
+    {
+        isGathering = true;
+        isChopping = true;
+        pendingChopHits = 0;
+        BeginGatherState(tree);
+        CreateGatherBar(tree);
+        if (activeGatherBar != null)
+            activeGatherBar.SetProgress(0f);
+
+        SimpleShake wobble = tree.GetComponentInChildren<SimpleShake>();
+        Renderer treeRenderer = tree.GetComponentInChildren<Renderer>();
+        Collider trunk = wobble != null ? wobble.GetComponent<Collider>() : null;
+
+        int hits = 0;
+        float sinceLastHit = 0f;
+        while (hits < chopsToFell)
+        {
+            if (!StillGathering(tree))
+            {
+                EndGatherState();
+                yield break;
+            }
+
+            sinceLastHit += Time.deltaTime;
+            if (sinceLastHit >= chopFallbackSeconds)
+                pendingChopHits++;
+
+            while (pendingChopHits > 0 && hits < chopsToFell)
+            {
+                pendingChopHits--;
+                hits++;
+                sinceLastHit = 0f;
+                if (activeGatherBar != null)
+                    activeGatherBar.SetProgress((float)hits / chopsToFell);
+
+                Vector3 basePos = tree.transform.position;
+                Vector3 toPlayer = transform.position - basePos;
+                toPlayer.y = 0f;
+                Vector3 aimFrom = basePos + toPlayer + Vector3.up * chopHeight;
+                Vector3 impact = trunk != null ? trunk.ClosestPoint(aimFrom) : basePos + Vector3.up * chopHeight;
+                impact.y = basePos.y + chopHeight;
+
+                bool last = hits >= chopsToFell;
+                if (wobble != null && !last)
+                    wobble.Wobble(-toPlayer, chopWobbleAngle.x, 0.6f);
+                TreeChopFX.PlayChop(impact, toPlayer,
+                    treeRenderer != null ? treeRenderer.bounds : new Bounds(basePos, Vector3.one),
+                    tree.DropsLeaves, tree.LeafColor);
+                SfxPlayer.Play(chopSounds, impact, chopVolume);
+            }
+
+            yield return null;
+        }
+
+        if (tree.CanInteract(this))
+        {
+            Vector3 fallDirection = tree.transform.position - transform.position;
+            TreeChopFX.PlayFall(tree, fallDirection, treeFallSounds, treeFallVolume);
+            tree.Interact(this);
+        }
+
+        EndGatherState();
+    }
+
+    // Scrap: a pull every scrapPullInterval (bits/sparks/dust + pile jolt); the last pull pops the pile away.
+    IEnumerator RummageScrap(ResourceNode pile)
+    {
+        isGathering = true;
+        BeginGatherState(pile);
+        CreateGatherBar(pile);
+        if (activeGatherBar != null)
+            activeGatherBar.SetProgress(0f);
+
+        SimpleShake shake = pile.GetComponentInChildren<SimpleShake>();
+        int pulls = 0;
+        float timer = 0f;
+        while (pulls < scrapPullsToCollect)
+        {
+            if (!StillGathering(pile))
+            {
+                EndGatherState();
+                yield break;
+            }
+
+            timer += Time.deltaTime;
+            if (timer >= scrapPullInterval)
+            {
+                timer -= scrapPullInterval;
+                pulls++;
+                if (activeGatherBar != null)
+                    activeGatherBar.SetProgress((float)pulls / scrapPullsToCollect);
+
+                Bounds bounds = ScrapFX.BoundsOf(pile);
+                if (shake != null && pulls < scrapPullsToCollect)
+                    shake.Shake(0.2f, 0.06f);
+                ScrapFX.PlayPull(bounds, transform.position - bounds.center);
+                SfxPlayer.Play(scrapPullSounds, bounds.center, scrapPullVolume);
+            }
+
+            yield return null;
+        }
+
+        if (pile.CanInteract(this))
+        {
+            ScrapFX.PlayCollect(pile, scrapCollectSounds, scrapCollectVolume);
+            pile.Interact(this);
+        }
+
+        EndGatherState();
+    }
+
     IEnumerator GatherResourceOverTime(ResourceNode resourceNode)
     {
         isGathering = true;
@@ -194,17 +352,7 @@ public class PlayerInteractor : MonoBehaviour
         float elapsed = 0f;
         while (elapsed < gatherDurationSeconds)
         {
-            if (resourceNode == null || !resourceNode.CanInteract(this))
-            {
-                EndGatherState();
-                yield break;
-            }
-
-            Vector3 pPos = transform.position;
-            Vector3 nPos = resourceNode.transform.position;
-            pPos.y = 0f;
-            nPos.y = 0f;
-            if (Vector3.Distance(pPos, nPos) > resourceNode.GatherDistance + 0.5f)
+            if (!StillGathering(resourceNode))
             {
                 EndGatherState();
                 yield break;
@@ -298,6 +446,7 @@ public class PlayerInteractor : MonoBehaviour
 
         CleanupGatherBar();
         isGathering = false;
+        isChopping = false;
     }
 
     void RefreshCurrentInteractable()
@@ -402,7 +551,11 @@ public class PlayerInteractor : MonoBehaviour
             }
 
             if (!isGathering)
-                StartCoroutine(GatherResourceOverTime(resourceNode));
+            {
+                StartCoroutine(resourceNode.GatherAnimationType == GatherAnimationType.Logging ? ChopTree(resourceNode)
+                    : resourceNode.ResourceType == ResourceType.Scrap ? RummageScrap(resourceNode)
+                    : GatherResourceOverTime(resourceNode));
+            }
             return;
         }
 

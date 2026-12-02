@@ -143,6 +143,8 @@ MonoBehaviour:
   gatherBarAnchor: {fileID: 8769907549097347823}
   promptUIAnchor: {fileID: 4515594087626302228}
   gatherDistance: 2.4
+  dropsLeaves: 1
+  leafColor: {r: 0.33725536, g: 0.41960678, b: 0.19215679, a: 1}
 --- !u!1 &7734123356589509234
 GameObject:
   m_ObjectHideFlags: 0

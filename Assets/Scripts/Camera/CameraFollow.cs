@@ -59,8 +59,31 @@ public class CameraFollow : MonoBehaviour
         ShakeEnabled = SettingsPanelUI.SavedScreenShake;
     }
 
-    void OnEnable() => StructureDamageEvents.Damaged += OnStructureDamaged;
-    void OnDisable() => StructureDamageEvents.Damaged -= OnStructureDamaged;
+    private static CameraFollow active;
+
+    void OnEnable()
+    {
+        active = this;
+        StructureDamageEvents.Damaged += OnStructureDamaged;
+    }
+
+    void OnDisable()
+    {
+        if (active == this)
+            active = null;
+        StructureDamageEvents.Damaged -= OnStructureDamaged;
+    }
+
+    /// <summary>One-off shake from a world event (e.g. a tree hitting the ground), faded by distance like structure hits.</summary>
+    public static void Shake(Vector3 worldPosition, float strength)
+    {
+        if (active == null || !ShakeEnabled || active.target == null)
+            return;
+
+        float distance = Vector3.Distance(worldPosition, active.target.position);
+        strength *= 1f - Mathf.InverseLerp(active.shakeDistance.x, active.shakeDistance.y, distance);
+        active.trauma = Mathf.Min(1f, active.trauma + strength);
+    }
 
     private void OnStructureDamaged(Component structure)
     {

@@ -124,6 +124,14 @@ MonoBehaviour:
   worldGatherBarPrefab: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   gatherOverlayCanvasRect: {fileID: 0}
   gatherProgressUIRoot: {fileID: 0}
+  chopsToFell: 3
+  chopFallbackSeconds: 2.5
+  chopHeight: 0.9
+  chopWobbleAngle: {x: 3, y: 6}
+  chopSounds: []
+  chopVolume: 0.7
+  treeFallSounds: []
+  treeFallVolume: 0.9
   logRepairState: 1
 --- !u!114 &7661280659911657259
 MonoBehaviour:
@@ -269,7 +277,6 @@ MonoBehaviour:
   combatLookRoot: {fileID: 0}
   projectileVisualPrefab: {fileID: 1657205161027453845, guid: 402acb4aa3e57904da756f95e728ef55, type: 3}
   projectileSpawnPoint: {fileID: 3586155208670315295}
-  hitVfxPrefab: {fileID: 952439576694787011, guid: bbc4007d5bc3c624990f1df0ef12b825, type: 3}
   targetLayerMask:
     serializedVersion: 2
     m_Bits: 128
@@ -368,6 +375,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1bb9d22c1dbf5b849b7b90cae574d780, type: 3}
       insertIndex: -1
       addedObject: {fileID: 7682461243106444803}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 1bb9d22c1dbf5b849b7b90cae574d780, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4241993533101768518}
   m_SourcePrefab: {fileID: 100100000, guid: 1bb9d22c1dbf5b849b7b90cae574d780, type: 3}
 --- !u!95 &902382456698424084 stripped
 Animator:
@@ -417,6 +427,18 @@ MonoBehaviour:
   shootLayerName: UpperBodyShoot
   maxTwist: 120
   followSpeed: 12
+--- !u!114 &4241993533101768518
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5849635403593698260}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 78990948cbea82245881b975b89bb5a2, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerChopEventRelay
 --- !u!4 &6513828785147613550 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: 1bb9d22c1dbf5b849b7b90cae574d780, type: 3}
