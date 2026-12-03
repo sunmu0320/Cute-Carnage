@@ -61,6 +61,15 @@ public class TreeChopFX : MonoBehaviour
             instance.EmitCanopyLeaves(treeBounds, leafColor, Random.Range(ChopLeaves.x, ChopLeaves.y + 1));
     }
 
+    /// <summary>Just wood chips (used by fence/tower hammering). toward = main direction (zero = straight up).</summary>
+    public static void PlayChips(Vector3 at, Vector3 toward, int count)
+    {
+        if (!EnsureInstance())
+            return;
+        instance.Aim(instance.chips, at, toward + Vector3.up * 0.8f);
+        instance.chips.Emit(count);
+    }
+
     /// <summary>The last hit: the tree falls away from the player. Call before the node is deactivated.</summary>
     public static void PlayFall(ResourceNode node, Vector3 fallDirection, AudioClip[] thudSounds, float thudVolume)
     {

@@ -103,8 +103,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField, Min(1), Tooltip("Hammer hits to repair a fence or tower.")]
     int repairHits = 2;
     [SerializeField, Tooltip("Height (m) above the slot where the progress bar floats.")]
-    float buildBarHeight = 2.2f;
-    [SerializeField] AudioClip[] hammerSounds;
+    float buildBarHeight = 2.2f;    [SerializeField] AudioClip[] hammerSounds;
     [SerializeField, Range(0f, 1f)] float hammerVolume = 0.7f;
     [SerializeField] AudioClip[] buildCompleteSounds;
     [SerializeField, Range(0f, 1f)] float buildCompleteVolume = 0.9f;
@@ -420,6 +419,9 @@ public class PlayerInteractor : MonoBehaviour
         buildBarAnchor.position = slot.transform.position + Vector3.up * buildBarHeight;
         CreateGatherBar(buildBarAnchor);
 
+        Component existing = tower ? ((TowerSlot)slot).CurrentTower : ((FenceSlot)slot).CurrentFence;
+        BuildFX.Volume cover = SmokeVolume(slot, tower, isRepair, existing);
+
         int hits = 0;
         float timer = 0f;
         while (hits < hitsNeeded)
@@ -430,6 +432,7 @@ public class PlayerInteractor : MonoBehaviour
                 yield break;
             }
 
+            BuildFX.Tick(cover, Time.deltaTime); // decorative: keeps the cloud boiling only while hammering
             timer += Time.deltaTime;
             if (timer >= interval)
             {
@@ -439,26 +442,49 @@ public class PlayerInteractor : MonoBehaviour
                     activeGatherBar.SetProgress((float)hits / hitsNeeded);
                 if (hits < hitsNeeded) // the last hit's effects come with the finish burst below
                 {
-                    Vector3 at = ScrapFX.PlayHammer(ScrapFX.BoundsOf(slot), transform.position);
-                    SfxPlayer.Play(hammerSounds, at, hammerVolume);
+                    BuildFX.PlayHit(cover, existing != null ? existing.transform : null);
+                    SfxPlayer.Play(hammerSounds, cover.Center, hammerVolume);
                 }
             }
 
             yield return null;
         }
 
-        Bounds before = ScrapFX.BoundsOf(slot);
         if (finish())
         {
             Component built = isRepair ? null
                 : tower ? ((TowerSlot)slot).CurrentTower
                 : ((FenceSlot)slot).CurrentFence;
-            ScrapFX.PlayBuildDone(built != null ? ScrapFX.BoundsOf(built) : before, transform.position,
-                built != null ? built.transform : null);
-            SfxPlayer.Play(buildCompleteSounds, before.center, buildCompleteVolume);
+            BuildFX.PlayFinish(cover, built != null ? built.transform : null);
+            SfxPlayer.Play(buildCompleteSounds, cover.Center, buildCompleteVolume);
         }
 
         EndGatherState();
+    }
+
+    // Smoke volume fitted to what stands (or will stand) on the slot: the prefab being built/upgraded to and the
+    // current structure, at the slot's spawn point and facing - so it follows each slot's size, direction and height.
+    BuildFX.Volume SmokeVolume(Component slot, bool tower, bool isRepair, Component existing)
+    {
+        GameObject next = null;
+        Transform origin;
+        if (tower)
+        {
+            TowerSlot t = (TowerSlot)slot;
+            origin = t.SpawnOrigin;
+            if (!isRepair)
+                next = existing == null ? t.StartingTowerPrefab : t.NextTierData != null ? t.NextTierData.TowerPrefab : null;
+        }
+        else
+        {
+            FenceSlot f = (FenceSlot)slot;
+            origin = f.SpawnPoint;
+            if (!isRepair && f.NextTierData != null)
+                next = f.NextTierData.FencePrefab;
+        }
+        BuildFX.Volume v = BuildFX.Measure(origin, next, existing != null ? existing.gameObject : null);
+        v.isTower = tower;
+        return v;
     }
 
     void CreateGatherBar(ResourceNode resourceNode)

@@ -190,11 +190,22 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   `TryUpgradeFence/TryUpgradeTower/TryRepairFence/TryRepairTower`를 그대로 호출(자원은 이때 소모, 시작 땐 패널 버튼 활성 조건만).
   수치는 `PlayerInteractor` 인스펙터: 펜스 `fenceBuildSeconds`(2)/`fenceBuildHits`(3), 타워 `towerBuildSeconds`(3)/`towerBuildHits`(4),
   수리 `repairSeconds`(1.5)/`repairHits`(2) — 간격 = 시간÷횟수, 망치 업그레이드는 횟수 줄이기(**Planned**). 이동 잠금 + 슬롯 바라보기,
-  슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니는 임시로 도끼질(GatherTypeLogging) — 망치 클립은 **Planned**. 타격마다
-  `ScrapFX.PlayHammer`(불꽃 3~6·연기 2~3·조각 1~2), 마지막엔 `ScrapFX.PlayBuildDone`(바닥 연기 링 12·불꽃·조각 + 새 구조물 0.7→1.12→1
-  스케일 팝 0.3초, 수리는 팝 없음). 단계(phase)가 바뀌거나(낮 끝·게임오버) 인터랙터가 꺼지면 취소, 아무것도 안 씀. 망치질 중 E로 패널 안 열림.
+  슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니는 임시로 도끼질(GatherTypeLogging) — 망치 클립은 **Planned**.
+  이펙트는 `BuildFX`(동물의 숲 DIY 제작 구름 참고, `Resources/BuildCloud` 자식 Cloud/Pops, 머티리얼 `Art/VFX/Build/BuildCloud.mat` =
+  TreeDust.mat 사본(SmokeySteam 그대로, Base Color 알파 0.75 — 사용자 요청으로 조금 옅게; 알파 올린 텍스처 사본 시도는 되돌림)).
+  2026-12-02 "구름 사이 빈틈 줄이기": 퍼프를 크게(min(짧은 폭+0.8, 높이) → 펜스 1.41m, 타워 2.35m), 많이(`PuffDensity` 0.35→0.12 →
+  펜스 17·타워 12개), 모아서(`PuffSpreadRadius` 0.75 = 타원 안쪽 75%, `PuffSpreadHeight` 0.5 = 아래쪽 절반), 크기 곡선 시작 0.25→0.6.
+  이어서 크기만 -20%(개수는 안 바뀜 — 개수는 배율 전 크기로 계산): 펜스 완성 터짐 `FenceBurstScale` 0.8(2.54→2.02m), 타워는
+  `TowerPuffScale` 0.64(-20% 두 번)로 짓는 중(2.35→1.5m)·완성 터짐(4.23→2.71m) 둘 다. `Volume.isTower`는 `PlayerInteractor.SmokeVolume`이 세팅. 연기 영역 =
+  세워질 구조물에 맞춘 타원 기둥(`BuildFX.Measure`: 슬롯 spawn point 위치·방향 + 지을 프리팹(설치/업그레이드)과 기존 구조물의 메시 바운드,
+  프리팹 루트 스케일 유지, 옆 여유 0.25m, 높이 ×1.1 — 펜스 ≈ 6.5×0.8×1.4m 슬롯 방향, 타워 ≈ 3.4×3.1×2.35m). 망치질 동안 매 프레임
+  `BuildFX.Tick`이 그 안을 제자리에서 부글부글 끓는 흰색·갈색(40%) 퍼프로 채움(수명 0.6초, 퍼프 크기 = min(짧은 폭+0.6, 높이×0.7),
+  동시 10~30개 — 장식이라 규칙 6 예외, 짓는 동안만). 타격마다 `PlayHit` = 가장자리 큰 퍼프 5개 부풂 + 작은 퍼프 2~3개 옆으로 튐 +
+  무작위 위치 나무칩 1~3(`TreeChopFX.PlayChips`) + 50% 노란 불꽃 1~3(`ScrapFX.PlaySparks`) + 업그레이드/수리면 기존 구조물 움찔.
+  마지막 `PlayFinish` = 큰 퍼프 ×1.8 크기·×1.5 개수로 한 번 크게 터짐 + 노란 밝은 불꽃 18개 사방 + 칩 8 + 새 구조물 스케일 팝
+  (수리는 팝 없음). 수치는 `BuildFX` 상단 const, 퍼프 모양(크기·알파 곡선)은 프리팹. 예전 `fenceSmokeHeight`/`towerSmokeHeight`는 삭제(자동). 단계(phase)가 바뀌거나(낮 끝·게임오버) 인터랙터가 꺼지면 취소, 아무것도 안 씀. 망치질 중 E로 패널 안 열림.
   `EndGatherState`는 인터랙터가 비활성(GameOver)이면 이동 잠금을 풀지 않음. 소리 칸 `hammerSounds`/`buildCompleteSounds`(파일 없음).
-  `DayTimeTester` B키 일괄 설치는 그대로 즉시. — **Reported implemented** (컴파일만 확인, Play Mode 미확인).
+  `DayTimeTester` B키 일괄 설치는 그대로 즉시. — **Verified** (2026-12-02 사용자 Play Mode 확인 — 연기 모양·크기 "합격"; 망치 타이밍·취소 경로는 따로 확인 안 됨).
 - **채집 시 자원 바라보기 (2026-12-02):** `BeginGatherState`가 `PlayerMovement.SetMovementLocked(true, 노드 방향)`을 넘기면 잠긴 동안
   몸이 그 방향(XZ)으로 `rotationSpeed`(10)로 부드럽게 돔 (나무/고철/음식 공통). 방향 없이 잠그면(GameOver 등) 지금 방향 유지.
   — **Reported implemented** (컴파일만 확인, Play Mode 미확인).

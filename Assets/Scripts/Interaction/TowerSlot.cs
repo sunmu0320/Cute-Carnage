@@ -57,6 +57,10 @@ public class TowerSlot : MonoBehaviour, IInteractable
     private const float TowerHpProgressEpsilon = 0.0001f;
 
     public bool HasTower => hasTower;
+    /// <summary>Prefab an empty slot installs (used to size the build smoke).</summary>
+    public GameObject StartingTowerPrefab => startingTowerData != null ? startingTowerData.TowerPrefab : null;
+    /// <summary>Where towers are placed (spawnPoint, or the slot itself).</summary>
+    public Transform SpawnOrigin => spawnPoint != null ? spawnPoint : transform;
     public ArrowTower CurrentTower
     {
         get

@@ -27,16 +27,6 @@ public class ScrapFX : MonoBehaviour
     private const int CollectDust = 6;
     private static readonly Vector2 CollectDustSize = new Vector2(0.5f, 0.9f);
 
-    // Hammering fences/towers (PlayerInteractor.HammerStructure)
-    private const float HammerHeight = 0.7f;
-    private static readonly Vector2Int HammerSparks = new Vector2Int(3, 6);
-    private static readonly Vector2Int HammerDust = new Vector2Int(2, 3);
-    private static readonly Vector2Int HammerBits = new Vector2Int(1, 2);
-    private const int BuildDoneDust = 12;
-    private const int BuildDoneSparks = 8;
-    private const int BuildDoneBits = 8;
-    private const float BuildPopSeconds = 0.3f;
-
     private static readonly Color[] MetalColors =
     {
         new Color(0.58f, 0.60f, 0.63f), // steel
@@ -83,59 +73,21 @@ public class ScrapFX : MonoBehaviour
         instance.EmitDust(top, Random.Range(PullDust.x, PullDust.y + 1), 0.35f, 0.6f);
     }
 
-    /// <summary>One hammer hit on a fence/tower slot: sparks every time, smoke, a couple of bits. Returns the hit point.</summary>
-    public static Vector3 PlayHammer(Bounds target, Vector3 playerPosition)
-    {
-        Vector3 at = HammerPoint(target, playerPosition, out Vector3 toPlayer);
-        if (!EnsureInstance())
-            return at;
-
-        instance.EmitSparks(at, Random.Range(HammerSparks.x, HammerSparks.y + 1));
-        instance.EmitDust(at, Random.Range(HammerDust.x, HammerDust.y + 1), 0.4f, 0.7f);
-        instance.EmitBits(at, toPlayer, Random.Range(HammerBits.x, HammerBits.y + 1), 1.2f, 2f, 3.5f);
-        return at;
-    }
-
-    /// <summary>Build/upgrade/repair finished: smoke ring around the base, sparks, bits, and the new structure
-    /// (if given) pops in - squashed small, overshoots, settles.</summary>
-    public static void PlayBuildDone(Bounds target, Vector3 playerPosition, Transform built)
+    /// <summary>Sparks shooting out (mostly) along <paramref name="toward"/>, tinted by <paramref name="color"/>
+    /// (used by BuildFX for fence/tower hammering).</summary>
+    public static void PlaySparks(Vector3 at, Vector3 toward, int count, Color color)
     {
         if (!EnsureInstance())
             return;
-
-        Vector3 baseCenter = new Vector3(target.center.x, target.min.y + 0.2f, target.center.z);
-        instance.EmitDust(baseCenter, BuildDoneDust, 0.6f, 1.1f, Mathf.Max(target.extents.x, target.extents.z));
-        instance.EmitSparks(HammerPoint(target, playerPosition, out _), BuildDoneSparks);
-        instance.EmitBits(baseCenter + Vector3.up * 0.5f, Vector3.zero, BuildDoneBits, 2f, 2.5f, 4.5f);
-        if (built != null)
-            instance.StartCoroutine(instance.BuildPopRoutine(built));
-    }
-
-    // Where the hammer meets the structure: its side facing the player, at about knee-to-waist height.
-    private static Vector3 HammerPoint(Bounds target, Vector3 playerPosition, out Vector3 toPlayer)
-    {
-        toPlayer = playerPosition - target.center;
-        toPlayer.y = 0f;
-        toPlayer = toPlayer.sqrMagnitude > 0.0001f ? toPlayer.normalized : Vector3.forward;
-        return new Vector3(target.center.x, target.min.y + Mathf.Min(HammerHeight, target.size.y * 0.5f), target.center.z)
-            + toPlayer * Mathf.Min(target.extents.x, target.extents.z) * 0.8f;
-    }
-
-    private IEnumerator BuildPopRoutine(Transform built)
-    {
-        Vector3 baseScale = built.localScale;
-        for (float t = 0f; t < BuildPopSeconds; t += Time.deltaTime)
+        var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false, startColor = color };
+        for (int i = 0; i < count; i++)
         {
-            if (built == null)
-                yield break;
-            float k = t / BuildPopSeconds;
-            // 0.7 -> 1.12 at 40% -> 1.0
-            float s = k < 0.4f ? Mathf.Lerp(0.7f, 1.12f, k / 0.4f) : Mathf.Lerp(1.12f, 1f, (k - 0.4f) / 0.6f);
-            built.localScale = baseScale * s;
-            yield return null;
+            Vector3 dir = toward + Random.onUnitSphere * 0.6f;
+            dir.y = Mathf.Abs(dir.y) + 0.4f;
+            emit.position = at;
+            emit.velocity = dir.normalized * Random.Range(4f, 7f);
+            instance.sparks.Emit(emit, 1);
         }
-        if (built != null)
-            built.localScale = baseScale;
     }
 
     /// <summary>The last pull. Call before the node is deactivated.</summary>
