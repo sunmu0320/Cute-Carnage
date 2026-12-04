@@ -1,0 +1,35 @@
+{
+  "name": "CC_Prop_Old_Bicycle",
+  "category": "Prop",
+  "fbx": "CC_Prop_Old_Bicycle.fbx",
+  "triangles": 5102,
+  "source_triangles": 5102,
+  "size": {
+    "x": 0.7708,
+    "y": 1.0,
+    "z": 1.5333
+  },
+  "textures": {
+    "albedo": "Textures/CC_Prop_Old_Bicycle_old_bicycle_3d_model_basecolor.jpg"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_Prop_Old_Bicycle_LOD0",
+      "triangles": 5102
+    },
+    {
+      "name": "CC_Prop_Old_Bicycle_LOD1",
+      "triangles": 2548
+    },
+    {
+      "name": "CC_Prop_Old_Bicycle_LOD2",
+      "triangles": 1273
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": [
+    "fixed 38 inverted faces",
+    "59 separate parts remain"
+  ]
+}

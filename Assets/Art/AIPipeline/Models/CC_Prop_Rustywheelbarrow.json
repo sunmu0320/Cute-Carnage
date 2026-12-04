@@ -1,0 +1,32 @@
+{
+  "name": "CC_Prop_Rustywheelbarrow",
+  "category": "Prop",
+  "fbx": "CC_Prop_Rustywheelbarrow.fbx",
+  "triangles": 5160,
+  "source_triangles": 5160,
+  "size": {
+    "x": 0.8603,
+    "y": 0.8,
+    "z": 1.6693
+  },
+  "textures": {
+    "albedo": "Textures/CC_Prop_Rustywheelbarrow_rusty_wheelbarrow_3d_model_basecolor.jpg"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_Prop_Rustywheelbarrow_LOD0",
+      "triangles": 5160
+    },
+    {
+      "name": "CC_Prop_Rustywheelbarrow_LOD1",
+      "triangles": 2579
+    },
+    {
+      "name": "CC_Prop_Rustywheelbarrow_LOD2",
+      "triangles": 1290
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": []
+}

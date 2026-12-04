@@ -1,0 +1,35 @@
+{
+  "name": "CC_Prop_park_bench",
+  "category": "Prop",
+  "fbx": "CC_Prop_park_bench.fbx",
+  "triangles": 2216,
+  "source_triangles": 2216,
+  "size": {
+    "x": 1.37,
+    "y": 1.0,
+    "z": 0.7426
+  },
+  "textures": {
+    "albedo": "Textures/CC_Prop_park_bench_wooden_park_bench_3d_model_basecolor.jpg",
+    "normal": "Textures/wooden_park_bench_3d_model_normal.png"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_Prop_park_bench_LOD0",
+      "triangles": 2216
+    },
+    {
+      "name": "CC_Prop_park_bench_LOD1",
+      "triangles": 1108
+    },
+    {
+      "name": "CC_Prop_park_bench_LOD2",
+      "triangles": 554
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": [
+    "fixed 3 inverted faces"
+  ]
+}

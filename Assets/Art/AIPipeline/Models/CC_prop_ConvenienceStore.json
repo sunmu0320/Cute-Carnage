@@ -1,0 +1,35 @@
+{
+  "name": "CC_prop_ConvenienceStore",
+  "category": "prop",
+  "fbx": "CC_prop_ConvenienceStore.fbx",
+  "triangles": 3000,
+  "source_triangles": 9496,
+  "size": {
+    "x": 15.4143,
+    "y": 3.9865,
+    "z": 15.4141
+  },
+  "textures": {
+    "albedo": "Textures/CC_prop_ConvenienceStore_Image_0.jpg",
+    "normal": "Textures/normal.png"
+  },
+  "collider": "box",
+  "lods": [
+    {
+      "name": "CC_prop_ConvenienceStore_LOD0",
+      "triangles": 3000
+    },
+    {
+      "name": "CC_prop_ConvenienceStore_LOD1",
+      "triangles": 1500
+    },
+    {
+      "name": "CC_prop_ConvenienceStore_LOD2",
+      "triangles": 749
+    }
+  ],
+  "removed_loose_parts": 1,
+  "warnings": [
+    "fixed 33 inverted faces"
+  ]
+}

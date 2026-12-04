@@ -1,0 +1,33 @@
+{
+  "name": "CC_Prop_WoodenWager",
+  "category": "Prop",
+  "fbx": "CC_Prop_WoodenWager.fbx",
+  "triangles": 4999,
+  "source_triangles": 18505,
+  "size": {
+    "x": 1.7609,
+    "y": 1.6031,
+    "z": 4.1045
+  },
+  "textures": {
+    "albedo": "Textures/CC_Prop_WoodenWager_wooden_cart_3d_model_basecolor.jpg",
+    "normal": "Textures/wooden_cart_3d_model_normal.png"
+  },
+  "collider": "box",
+  "lods": [
+    {
+      "name": "CC_Prop_WoodenWager_LOD0",
+      "triangles": 4999
+    },
+    {
+      "name": "CC_Prop_WoodenWager_LOD1",
+      "triangles": 2499
+    },
+    {
+      "name": "CC_Prop_WoodenWager_LOD2",
+      "triangles": 1249
+    }
+  ],
+  "removed_loose_parts": 3,
+  "warnings": []
+}

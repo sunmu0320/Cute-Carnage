@@ -1,0 +1,33 @@
+{
+  "name": "CC_prop_StreetLight",
+  "category": "prop",
+  "fbx": "CC_prop_StreetLight.fbx",
+  "triangles": 1713,
+  "source_triangles": 1713,
+  "size": {
+    "x": 1.8395,
+    "y": 4.0,
+    "z": 0.8063
+  },
+  "textures": {
+    "albedo": "Textures/3b35c7e4-0fea-451f-b13f-35001b190713_basecolor.jpg",
+    "normal": "Textures/3b35c7e4-0fea-451f-b13f-35001b190713_normal.png"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_prop_StreetLight_LOD0",
+      "triangles": 1713
+    },
+    {
+      "name": "CC_prop_StreetLight_LOD1",
+      "triangles": 855
+    },
+    {
+      "name": "CC_prop_StreetLight_LOD2",
+      "triangles": 427
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": []
+}
