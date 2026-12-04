@@ -237,6 +237,7 @@ public class FenceSlot : MonoBehaviour, IInteractable
             return new InteractablePromptData
             {
                 actionText = "Press E to repair Fence",
+                isRepair = true,
                 woodCost = nightFence.GetRequiredWood(),
                 scrapCost = nightFence.GetRequiredScrap(),
                 canAfford = nightFence.HasEnoughResources(nightManager)
@@ -272,7 +273,7 @@ public class FenceSlot : MonoBehaviour, IInteractable
         }
         else
         {
-            interactor.OpenNightRepairPanel(this);
+            interactor.StartNightRepair(this, () => TryRepairFence(interactor));
         }
     }
 

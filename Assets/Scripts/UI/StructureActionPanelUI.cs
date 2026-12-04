@@ -27,6 +27,7 @@ public class StructureActionPanelUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI repairScrapCountText;
 
     [Header("Tower Panel (Stats/Evolve)")]
+    [SerializeField] private GameObject statsCard; // holds hpSection + statsSection; hidden when both are
     [SerializeField] private GameObject statsSection;
     [SerializeField] private TextMeshProUGUI damageValueText;
     [SerializeField] private TextMeshProUGUI attackSpeedValueText;
@@ -39,16 +40,13 @@ public class StructureActionPanelUI : MonoBehaviour
     [SerializeField] private RectTransform background;
     [SerializeField] private RectTransform backgroundBorder;
 
-    // Extra height reserved below ContentRoot's computed content height
-    // when resizing Background - keeps a visible margin instead of the
-    // background hugging the last row exactly.
-    private const float BackgroundHeightMargin = 16f;
+    // Extra height added to ContentRoot's computed height when resizing Background. 0: ContentRoot's own
+    // padding is the margin (anything here is split above the header band too, leaving a gap over it).
+    private const float BackgroundHeightMargin = 0f;
 
-    // Matches StructureActionPanelUIBuilder.BorderThickness*2 (the amount
-    // EnsureAccentBorder grows BackgroundBorder past Background on each
-    // axis) - duplicated here because that constant lives in an Editor-only
-    // assembly this runtime script can't reference.
-    private const float BackgroundBorderExtraHeight = 4f;
+    // StructureActionPanelUIBuilder.Frame * 2 (how far BackgroundBorder sticks out past Background) -
+    // duplicated because the builder is Editor-only.
+    private const float BackgroundBorderExtraHeight = 20f;
 
     [Header("Input")]
     [SerializeField] private KeyCode closeKey = KeyCode.Escape;
@@ -374,7 +372,7 @@ public class StructureActionPanelUI : MonoBehaviour
             evolveButton.interactable = canEvolve;
             if (evolveButtonText != null)
             {
-                evolveButtonText.text = canEvolve ? "EVOLVE" : "EVOLVE (T3 필요)";
+                evolveButtonText.text = canEvolve ? "EVOLVE" : "EVOLVE · REQUIRES T3";
             }
         }
 
@@ -437,6 +435,11 @@ public class StructureActionPanelUI : MonoBehaviour
     // text) then stretches Background/BackgroundBorder to match.
     private void SyncBackgroundSize()
     {
+        if (statsCard != null)
+        {
+            statsCard.SetActive((hpSection != null && hpSection.activeSelf) || (statsSection != null && statsSection.activeSelf));
+        }
+
         if (contentRoot == null || background == null)
         {
             return;
@@ -499,20 +502,11 @@ public class StructureActionPanelUI : MonoBehaviour
 
         if (hpSection != null) hpSection.SetActive(hasValidFence);
 
-        Debug.Log($"[TEMP-DEBUG][RefreshFence] called. hasValidFence={hasValidFence}, " +
-            $"fence.CurrentHp={fence?.CurrentHp}, fence.MaxHp={fence?.MaxHp}, " +
-            $"hpFill.fillAmount(before)={hpFill?.fillAmount}, hpText.text(before)={hpText?.text}");
-
         if (hasValidFence)
         {
             if (hpFill != null) hpFill.fillAmount = fence.MaxHp > 0f ? Mathf.Clamp01(fence.CurrentHp / fence.MaxHp) : 0f;
             if (hpText != null) hpText.text = $"{Mathf.RoundToInt(fence.CurrentHp)} / {Mathf.RoundToInt(fence.MaxHp)}";
         }
-
-        Debug.Log($"[TEMP-DEBUG][RefreshFence] after set. " +
-            $"hpFill.fillAmount(after)={hpFill?.fillAmount}, hpText.text(after)={hpText?.text}, " +
-            $"hpFill.gameObject.activeInHierarchy={hpFill?.gameObject.activeInHierarchy}, " +
-            $"hpFill.canvasRenderer null={hpFill?.canvas == null}");
 
         if (dayActionsRoot != null) dayActionsRoot.SetActive(true);
 

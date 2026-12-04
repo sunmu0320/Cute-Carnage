@@ -70,8 +70,6 @@ public class PauseMenuUI : MonoBehaviour
     {
         foreach (StructureActionPanelUI p in FindObjectsByType<StructureActionPanelUI>(FindObjectsSortMode.None))
             if (p.IsOpen) return true;
-        foreach (NightRepairPanelUI p in FindObjectsByType<NightRepairPanelUI>(FindObjectsSortMode.None))
-            if (p.IsOpen) return true;
         return false;
     }
 

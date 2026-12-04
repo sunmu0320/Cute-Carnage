@@ -33,9 +33,6 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField, Tooltip("Shared structure action panel opened by structure slots.")]
     StructureActionPanelUI structureActionPanelUI;
 
-    [SerializeField, Tooltip("Night-only repair panel opened for damaged towers.")]
-    NightRepairPanelUI nightRepairPanelUI;
-
     [SerializeField, Tooltip("Max colliders scanned each frame by NonAlloc overlap.")]
     int overlapBufferSize = 32;
 
@@ -98,10 +95,10 @@ public class PlayerInteractor : MonoBehaviour
     float towerBuildSeconds = 3f;
     [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a tower.")]
     int towerBuildHits = 4;
-    [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair).")]
-    float repairSeconds = 1.5f;
-    [SerializeField, Min(1), Tooltip("Hammer hits to repair a fence or tower.")]
-    int repairHits = 2;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair). HP fills gradually over this time.")]
+    float repairSeconds = 3f;
+    [SerializeField, Min(1), Tooltip("Hammer sounds during a repair (repairs have no per-hit smoke bursts, just steady smoke).")]
+    int repairHits = 4;
     [SerializeField, Tooltip("Height (m) above the slot where the progress bar floats.")]
     float buildBarHeight = 2.2f;    [SerializeField] AudioClip[] hammerSounds;
     [SerializeField, Range(0f, 1f)] float hammerVolume = 0.7f;
@@ -125,9 +122,6 @@ public class PlayerInteractor : MonoBehaviour
 
     public void OpenStructureActionPanel(TowerSlot towerSlot)
     {
-        if (nightRepairPanelUI != null)
-            nightRepairPanelUI.Close();
-
         if (structureActionPanelUI != null)
         {
             structureActionPanelUI.Open(towerSlot, this);
@@ -138,9 +132,6 @@ public class PlayerInteractor : MonoBehaviour
 
     public void OpenStructureActionPanel(FenceSlot fenceSlot)
     {
-        if (nightRepairPanelUI != null)
-            nightRepairPanelUI.Close();
-
         if (structureActionPanelUI != null)
         {
             structureActionPanelUI.Open(fenceSlot, this);
@@ -149,30 +140,12 @@ public class PlayerInteractor : MonoBehaviour
         }
     }
 
-    public void OpenNightRepairPanel(TowerSlot towerSlot)
+    // Night: E on a damaged fence/tower hammers the repair right away (no panel). The slot's prompt already says
+    // whether the repair is affordable; resources are spent by repair() on the last hit.
+    public void StartNightRepair(Component slot, System.Func<bool> repair)
     {
-        if (structureActionPanelUI != null)
-            structureActionPanelUI.Close();
-
-        if (nightRepairPanelUI != null)
-        {
-            nightRepairPanelUI.Open(towerSlot, this);
-            if (nightRepairPanelUI.IsOpen && interactionPromptUI != null)
-                interactionPromptUI.Hide();
-        }
-    }
-
-    public void OpenNightRepairPanel(FenceSlot fenceSlot)
-    {
-        if (structureActionPanelUI != null)
-            structureActionPanelUI.Close();
-
-        if (nightRepairPanelUI != null)
-        {
-            nightRepairPanelUI.Open(fenceSlot, this);
-            if (nightRepairPanelUI.IsOpen && interactionPromptUI != null)
-                interactionPromptUI.Hide();
-        }
+        if (slot is IInteractable target && target.GetInteractionPromptData(this).canAfford)
+            StartStructureWork(slot, true, repair);
     }
 
     public bool IsInteractableInRange(IInteractable target)
@@ -393,7 +366,9 @@ public class PlayerInteractor : MonoBehaviour
     /// <summary>
     /// Hammers on a fence/tower slot (install, upgrade or repair): movement locked facing the slot, a progress bar,
     /// evenly spaced hammer hits with sparks/smoke, then <paramref name="finish"/> runs the real action (which spends
-    /// the resources) on the last hit. Cancelled with nothing spent if the phase changes or the player is disabled.
+    /// the resources) on the last hit. Repairs instead pay up front and fill HP over the repair time (steady smoke,
+    /// one burst at the end). Cancelled if the phase changes or the player is disabled (builds spend nothing;
+    /// a cancelled repair keeps the HP healed so far).
     /// Returns false if already busy.
     /// </summary>
     public bool StartStructureWork(Component slot, bool isRepair, System.Func<bool> finish)
@@ -422,6 +397,22 @@ public class PlayerInteractor : MonoBehaviour
         Component existing = tower ? ((TowerSlot)slot).CurrentTower : ((FenceSlot)slot).CurrentFence;
         BuildFX.Volume cover = SmokeVolume(slot, tower, isRepair, existing);
 
+        // Repair: pay and heal up front through the normal repair call, then roll HP back and hand the healed
+        // amount out over the repair time, so the HP bar fills while hammering.
+        float healLeft = 0f;
+        if (isRepair)
+        {
+            float before = StructureHp(existing);
+            if (!finish())
+            {
+                EndGatherState();
+                yield break;
+            }
+            healLeft = StructureHp(existing) - before;
+            SetStructureHp(existing, before);
+        }
+        float healPerSecond = healLeft / seconds;
+
         int hits = 0;
         float timer = 0f;
         while (hits < hitsNeeded)
@@ -433,24 +424,36 @@ public class PlayerInteractor : MonoBehaviour
             }
 
             BuildFX.Tick(cover, Time.deltaTime); // decorative: keeps the cloud boiling only while hammering
+            if (healLeft > 0f && existing != null)
+            {
+                float step = Mathf.Min(healLeft, healPerSecond * Time.deltaTime);
+                healLeft -= step;
+                SetStructureHp(existing, StructureHp(existing) + step);
+            }
             timer += Time.deltaTime;
             if (timer >= interval)
             {
                 timer -= interval;
                 hits++;
-                if (activeGatherBar != null)
+                if (activeGatherBar != null && !isRepair)
                     activeGatherBar.SetProgress((float)hits / hitsNeeded);
                 if (hits < hitsNeeded) // the last hit's effects come with the finish burst below
                 {
-                    BuildFX.PlayHit(cover, existing != null ? existing.transform : null);
+                    if (!isRepair) // repair smoke stays steady; only the finish bursts
+                        BuildFX.PlayHit(cover, existing != null ? existing.transform : null);
                     SfxPlayer.Play(hammerSounds, cover.Center, hammerVolume);
                 }
             }
 
+            if (isRepair && activeGatherBar != null)
+                activeGatherBar.SetProgress(Mathf.Clamp01((hits * interval + timer) / seconds));
             yield return null;
         }
 
-        if (finish())
+        if (isRepair && existing != null)
+            SetStructureHp(existing, StructureHp(existing) + healLeft); // frame-time rounding leftovers
+
+        if (isRepair || finish())
         {
             Component built = isRepair ? null
                 : tower ? ((TowerSlot)slot).CurrentTower
@@ -460,6 +463,15 @@ public class PlayerInteractor : MonoBehaviour
         }
 
         EndGatherState();
+    }
+
+    static float StructureHp(Component s) =>
+        s is FenceSegment f ? f.CurrentHp : s is ArrowTower t ? t.CurrentHp : 0f;
+
+    static void SetStructureHp(Component s, float hp)
+    {
+        if (s is FenceSegment f) f.SetCurrentHp(hp);
+        else if (s is ArrowTower t) t.SetCurrentHp(hp);
     }
 
     // Smoke volume fitted to what stands (or will stand) on the slot: the prefab being built/upgraded to and the
@@ -620,8 +632,7 @@ public class PlayerInteractor : MonoBehaviour
         if (interactionPromptUI == null)
             return;
 
-        if ((structureActionPanelUI != null && structureActionPanelUI.IsOpen)
-            || (nightRepairPanelUI != null && nightRepairPanelUI.IsOpen))
+        if ((structureActionPanelUI != null && structureActionPanelUI.IsOpen) || isGathering)
         {
             interactionPromptUI.Hide();
             return;

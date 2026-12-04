@@ -64,7 +64,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   sortOrder 50). Resume / Settings / Main Menu / Quit Game, 뒤의 둘은 확인
   팝업("이번 Day 시작 이후 진행은 저장 안 됨"). `Time.timeScale = 0` +
   `PlayerInteractor`/`PlayerConsume` 비활성. `[DefaultExecutionOrder(-100)]`로
-  Structure/NightRepair 패널이 열려 있으면 Esc를 그 패널에 양보,
+  Structure 패널이 열려 있으면 Esc를 그 패널에 양보,
   GameOver/Victory 중엔 무시. 설정 UI는 공용 `SettingsPanelUI`(메인·일시정지
   메뉴 공유, PlayerPrefs).
 - ℹ️ `Day.unity` 저장 시 UIRoot 인스턴스의 RectTransform 오버라이드 약 170개
@@ -185,11 +185,13 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   `Art/VFX/Food/Twinkle.png`(Particle Pack 복사본) + `FoodStars.mat`(Unlit 가산). 수치는 `FoodFX` 상단 const, 반짝임 빈도는 프리팹 `Glint` Emission.
   소리 칸 `foodPullSounds`/`foodCollectSounds`(파일 없음). 먹을 때(`PlayerConsume`) 이펙트는 **Planned**.
   — **Reported implemented** (컴파일 + 프리팹 생성 확인만, Play Mode 미확인, 사용자 확인 전).
+- **밤 수리 (2026-12-03, 패널 없음):** 밤에 E = 바로 망치질 수리(`PlayerInteractor.StartNightRepair` → `StartStructureWork`). `NightRepairPanelUI`는 삭제됨. 프롬프트는 가장 가까운 대상 1개 위에 수리 아이콘(`InteractionPromptUIRoot/RepairPrompt`: `RepairIcon` + E 키 배지 + 나무/고철 비용 줄, `InteractablePromptData.isRepair`)으로 뜨고, 비용이 모자라면 아이콘·비용이 빨갛고 E가 안 먹음. 아이콘은 임시 주황 원 — 스프라이트는 사용자가 넣음. — **Reported implemented** (컴파일 + 프리팹 렌더 확인만, Play Mode 미확인).
+  **수리 진행 (2026-12-03):** 수리는 시작할 때 자원을 내고(기존 `TryRepair*` 호출 후 HP를 되돌림) 회복량을 `repairSeconds`(3초) 동안 조금씩 채움(HP 바가 차오름). 수리 중엔 타격 퍼프(`PlayHit`) 없이 연기만 꾸준히, 끝날 때 `PlayFinish`로 한 번 팡. 취소되면 그때까지 찬 HP는 유지(자원은 이미 냄). — **Reported implemented** (컴파일만 확인).
 - **펜스·타워 망치질 (2026-12-02, 사용자 요청으로 "즉시 설치" 설계 변경):** Day 패널 Upgrade/INSTALL·Repair와 밤 수리 패널 Repair는
   패널을 닫고 `PlayerInteractor.StartStructureWork(slot, isRepair, finish)` 코루틴으로 시간 동안 망치질 → 마지막 타격에 기존
   `TryUpgradeFence/TryUpgradeTower/TryRepairFence/TryRepairTower`를 그대로 호출(자원은 이때 소모, 시작 땐 패널 버튼 활성 조건만).
   수치는 `PlayerInteractor` 인스펙터: 펜스 `fenceBuildSeconds`(2)/`fenceBuildHits`(3), 타워 `towerBuildSeconds`(3)/`towerBuildHits`(4),
-  수리 `repairSeconds`(1.5)/`repairHits`(2) — 간격 = 시간÷횟수, 망치 업그레이드는 횟수 줄이기(**Planned**). 이동 잠금 + 슬롯 바라보기,
+  수리 `repairSeconds`(3)/`repairHits`(4, 망치 소리 횟수만) — 간격 = 시간÷횟수, 망치 업그레이드는 횟수 줄이기(**Planned**). 이동 잠금 + 슬롯 바라보기,
   슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니는 임시로 도끼질(GatherTypeLogging) — 망치 클립은 **Planned**.
   이펙트는 `BuildFX`(동물의 숲 DIY 제작 구름 참고, `Resources/BuildCloud` 자식 Cloud/Pops, 머티리얼 `Art/VFX/Build/BuildCloud.mat` =
   TreeDust.mat 사본(SmokeySteam 그대로, Base Color 알파 0.75 — 사용자 요청으로 조금 옅게; 알파 올린 텍스처 사본 시도는 되돌림)).
@@ -293,6 +295,16 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   T1이 Max Tier라 Upgrade 비활성). `DayTimeTester.resetKey`는 R 충돌을
   피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **B**: 빈(잠기지 않은) 펜스/타워 칸
   전부에 T1을 무료·풀 HP로 설치 (복원 경로 사용, 다음 Day 시작 전 재시도하면 되돌아감).
+  **패널 레이아웃 (2026-12-03, 나무/양피지 목업 기준):** `StructureActionPanelUIBuilder`(Tools/UI Builders/Build Structure Action Panel)를
+  새로 씀 — 폭 420, 짙은 갈색 테두리(`BackgroundBorder`, 10px) + 자식 `FrameLine`(Kenney CC0 `Double/Border/panel-border-014`, 9-slice 24px,
+  ×2 축소) + 크림 본문, 헤더 띠 `HeaderBG`(아이콘 64 | 제목 24 | 티어 배지), `StatsCard`(HP + 타워 스탯, 둘 다 숨으면 카드도 숨음 —
+  새 필드 `statsCard`), Evolve 띠(`EVOLVE · REQUIRES T3`), Upgrade/Repair 반반(키 배지 + 비용 홈 `CostRoot`), ESC 태그. 부제(`SubtitleText`)는 꺼짐.
+  색은 전부 임시 단색(빌더 상단 const) — 아트(아이콘·버튼·바·폰트)는 사용자가 제작 예정, 이름 붙은 Image에 스프라이트만 넣으면 됨.
+  레이아웃을 바꿀 땐 프리팹 대신 빌더를 고쳐 다시 실행. HP 바는 내장 `Background` 스프라이트를 Filled로 써서 왼쪽 끝이 어둡게 보임(아트 오면 해결).
+  테두리 여백 = `BackgroundBorderExtraHeight`(20) = 빌더 `Frame`×2. 모든 레이아웃 그룹이 자식 높이를 LayoutElement로 직접 정함(섹션별
+  ContentSizeFitter 없음 — 중첩 fitter는 처음 열 때 높이가 한 박자 늦어 패널이 잘렸음). 같은 날 Day.unity의 패널 자식 오버라이드 223개
+  (예전 손 배치의 앵커/크기/글자색 — 헤더 띠가 16px로 눌렸던 원인) 전부 되돌리고 씬 저장. — **Verified** (2026-12-03 사용자 Play Mode 확인:
+  헤더 띠·첫 열림 잘림 해결). 배경/버튼 이미지는 사용자가 나중에 추가 — **Planned**.
 
 **절벽/언덕 툴 (2026-11-19, 에디터 전용):** `GameObject > Cute Carnage > Cliff Shape`로 만들고 Splines 패키지(2.8.4)의
 Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌, `Edit Points` = Spline 컨텍스트 + Move). 닫힌 스플라인 = 고원, 열린 스플라인 = `thickness` 폭 능선. `CliffShape`는 수치만 보관(런타임 코드 없음),

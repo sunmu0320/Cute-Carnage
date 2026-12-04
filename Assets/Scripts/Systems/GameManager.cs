@@ -316,7 +316,6 @@ public class GameManager : MonoBehaviour
 
         ResolveDayTimeManager();
         AfterEnterDayScene();
-        CloseNightOnlyPanels();
         resourceNodeRegistry.RegrowDue(currentDay);
         CaptureDayCheckpoint();
         OnPhaseChanged?.Invoke(GamePhase.Day);
@@ -347,15 +346,6 @@ public class GameManager : MonoBehaviour
     private void CloseDayOnlyPanels()
     {
         StructureActionPanelUI panel = FindFirstObjectByType<StructureActionPanelUI>();
-        if (panel != null)
-        {
-            panel.Close();
-        }
-    }
-
-    private void CloseNightOnlyPanels()
-    {
-        NightRepairPanelUI panel = FindFirstObjectByType<NightRepairPanelUI>();
         if (panel != null)
         {
             panel.Close();
@@ -473,7 +463,6 @@ public class GameManager : MonoBehaviour
         }
 
         CloseDayOnlyPanels();
-        CloseNightOnlyPanels();
 
         if (gameOverPanelDelayCoroutine != null)
         {
@@ -503,7 +492,6 @@ public class GameManager : MonoBehaviour
         }
 
         CloseDayOnlyPanels();
-        CloseNightOnlyPanels();
 
         if (gameOverPanelDelayCoroutine != null)
         {
@@ -599,7 +587,6 @@ public class GameManager : MonoBehaviour
         currentPhase = GamePhase.Day;
         ResolveDayTimeManager();
         AfterEnterDayScene();
-        CloseNightOnlyPanels();
         OnPhaseChanged?.Invoke(GamePhase.Day);
     }
 

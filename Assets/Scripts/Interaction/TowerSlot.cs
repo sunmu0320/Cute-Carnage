@@ -254,6 +254,7 @@ public class TowerSlot : MonoBehaviour, IInteractable
             return new InteractablePromptData
             {
                 actionText = "Press E to repair Tower",
+                isRepair = true,
                 woodCost = WoodRepairCost,
                 scrapCost = ScrapRepairCost,
                 canAfford = canAffordRepair
@@ -291,7 +292,7 @@ public class TowerSlot : MonoBehaviour, IInteractable
         }
         else
         {
-            interactor.OpenNightRepairPanel(this);
+            interactor.StartNightRepair(this, () => TryRepairTower(interactor));
         }
     }
 

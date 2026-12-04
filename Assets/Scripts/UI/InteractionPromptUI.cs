@@ -18,6 +18,12 @@ public class InteractionPromptUI : MonoBehaviour
     [Header("Optional Colors")]
     [SerializeField] private Color canAffordColor = Color.white;
     [SerializeField] private Color cannotAffordColor = Color.red;
+
+    [Header("Night Repair (isRepair prompts)")]
+    [SerializeField, Tooltip("Repair icon + cost row, shown only for night repair prompts. Holds the cost sections.")]
+    private GameObject repairRoot;
+    [SerializeField, Tooltip("Tinted cannotAffordColor when the repair can't be paid.")]
+    private Image repairIcon;
     [Header("Prompt Layout")]
     [SerializeField, Tooltip("When action text is long, push cost sections down to avoid overlap.")]
     private Vector2 longTextCostOffset = new Vector2(0f, -22f);
@@ -135,13 +141,19 @@ public class InteractionPromptUI : MonoBehaviour
         return a.actionText == b.actionText
             && a.woodCost == b.woodCost
             && a.scrapCost == b.scrapCost
-            && a.canAfford == b.canAfford;
+            && a.canAfford == b.canAfford
+            && a.isRepair == b.isRepair;
     }
 
     private void ApplyData(InteractablePromptData data)
     {
         if (actionText != null)
             actionText.text = inspectorPromptText;
+
+        if (repairRoot != null)
+            repairRoot.SetActive(data.isRepair);
+        if (repairIcon != null)
+            repairIcon.color = data.canAfford ? Color.white : cannotAffordColor;
 
         bool showWood = data.woodCost > 0;
         if (woodCostSection != null)

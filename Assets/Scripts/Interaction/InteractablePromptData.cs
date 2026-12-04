@@ -7,6 +7,7 @@ public struct InteractablePromptData
     public int woodCost;
     public int scrapCost;
     public bool canAfford;
+    public bool isRepair; // night repair: the prompt shows the repair icon + cost instead of text
 
     public static InteractablePromptData CreateSimple(string actionText)
     {
