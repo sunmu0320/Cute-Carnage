@@ -412,11 +412,13 @@ public class PlayerInteractor : MonoBehaviour
             healLeft = StructureHp(existing) - before;
             SetStructureHp(existing, before);
         }
-        float healPerSecond = healLeft / seconds;
+        // Fixed speed (one full repair per repairSeconds); a nearly-full structure just finishes sooner.
+        float healTotal = healLeft;
+        float healPerSecond = Mathf.Max(SlotRepairAmount(slot), healTotal) / seconds;
 
         int hits = 0;
         float timer = 0f;
-        while (hits < hitsNeeded)
+        while (isRepair ? healLeft > 0f && existing != null : hits < hitsNeeded)
         {
             if (slot == null || !isActiveAndEnabled || (gm != null && gm.CurrentPhase != startPhase))
             {
@@ -450,7 +452,7 @@ public class PlayerInteractor : MonoBehaviour
             }
 
             if (isRepair && activeGatherBar != null)
-                activeGatherBar.SetProgress(Mathf.Clamp01((hits * interval + timer) / seconds));
+                activeGatherBar.SetProgress(healTotal > 0f ? 1f - healLeft / healTotal : 1f);
             yield return null;
         }
 
