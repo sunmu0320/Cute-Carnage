@@ -5,6 +5,7 @@ public class WorldGatherBar : MonoBehaviour
 {
     [SerializeField] Image fillImage;
     [SerializeField] RectTransform barRoot;
+    [SerializeField, Tooltip("Optional repair preview behind the fill (HP bars only).")] RepairPreviewFill repairPreview;
 
     RectTransform overlayCanvasRect;
     Transform followTarget;
@@ -14,6 +15,8 @@ public class WorldGatherBar : MonoBehaviour
     bool graphicsVisible;
     bool progressInitialized;
     float lastProgress;
+    float previewExtra;
+    bool previewCanAfford;
 
     const float ProgressEpsilon = 0.0001f;
 
@@ -72,6 +75,17 @@ public class WorldGatherBar : MonoBehaviour
 
         lastProgress = clamped;
         progressInitialized = true;
+        if (repairPreview != null)
+            repairPreview.Set(clamped, previewExtra, previewCanAfford);
+    }
+
+    /// <summary>Repair preview: <paramref name="extra"/> (0..1 of max HP) shown past the current fill; 0 hides it.</summary>
+    public void SetRepairPreview(float extra, bool canAfford)
+    {
+        previewExtra = Mathf.Max(0f, extra);
+        previewCanAfford = canAfford;
+        if (repairPreview != null)
+            repairPreview.Set(lastProgress, previewExtra, previewCanAfford);
     }
 
     void LateUpdate()

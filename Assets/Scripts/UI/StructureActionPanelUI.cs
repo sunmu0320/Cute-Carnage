@@ -9,6 +9,7 @@ public class StructureActionPanelUI : MonoBehaviour
     [SerializeField] private TextMeshProUGUI titleText;
     [SerializeField] private GameObject hpSection;
     [SerializeField] private Image hpFill;
+    [SerializeField] private RepairPreviewFill hpPreview;
     [SerializeField] private TextMeshProUGUI hpText;
     [SerializeField] private GameObject dayActionsRoot;
     [SerializeField] private Button upgradeButton;
@@ -419,6 +420,9 @@ public class StructureActionPanelUI : MonoBehaviour
             repairButton.interactable = needsRepair && canAffordRepair;
         }
         if (repairAmountText != null) repairAmountText.text = $"+{Mathf.RoundToInt(selectedTowerSlot.RepairAmountPerStep)} HP";
+        if (hpPreview != null)
+            hpPreview.Set(hasValidTower ? tower.CurrentHp / tower.MaxHp : 0f,
+                needsRepair ? selectedTowerSlot.RepairAmountPerStep / tower.MaxHp : 0f, canAffordRepair);
         if (repairWoodCountText != null) repairWoodCountText.text = repairWood.ToString();
         if (repairScrapCountText != null) repairScrapCountText.text = repairScrap.ToString();
 
@@ -528,6 +532,9 @@ public class StructureActionPanelUI : MonoBehaviour
         {
             repairAmountText.text = $"+{Mathf.RoundToInt(fence.GetRepairAmount())} HP";
         }
+        if (hpPreview != null)
+            hpPreview.Set(hasValidFence ? fence.CurrentHp / fence.MaxHp : 0f,
+                needsRepair ? fence.GetRepairAmount() / fence.MaxHp : 0f, needsRepair && fence.HasEnoughResources(resourceManager));
         if (repairWoodCountText != null) repairWoodCountText.text = selectedFenceSlot.WoodRepairCost.ToString();
         if (repairScrapCountText != null) repairScrapCountText.text = selectedFenceSlot.ScrapRepairCost.ToString();
 

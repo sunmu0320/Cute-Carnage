@@ -173,6 +173,7 @@ public static class StructureActionPanelUIBuilder
             so.FindProperty("statsCard").objectReferenceValue = card.gameObject;
 
             BuildHpSection(hp, Ref<TextMeshProUGUI>("hpText"), Ref<Image>("hpFill"));
+            so.FindProperty("hpPreview").objectReferenceValue = BuildHpPreview(Ref<Image>("hpFill"));
             BuildStatsSection(stats);
 
             // Evolve: flat bar, its disabled look is the bar itself.
@@ -271,6 +272,28 @@ public static class StructureActionPanelUIBuilder
             fill.fillMethod = Image.FillMethod.Horizontal;
             fill.fillOrigin = (int)Image.OriginHorizontal.Left;
         }
+    }
+
+    // Repair preview: a Filled copy of the HP fill drawn right behind it (RepairPreviewFill sets amount/colour/blink).
+    private static RepairPreviewFill BuildHpPreview(Image fill)
+    {
+        if (fill == null)
+            return null;
+        RectTransform rect = (RectTransform)Child(fill.transform.parent, "HpPreview");
+        rect.SetSiblingIndex(fill.transform.GetSiblingIndex());
+        BottomBar(rect);
+        rect.gameObject.layer = fill.gameObject.layer;
+        Image image = rect.GetComponent<Image>();
+        if (image == null) image = rect.gameObject.AddComponent<Image>();
+        image.sprite = fill.sprite;
+        image.raycastTarget = false;
+        image.type = Image.Type.Filled;
+        image.fillMethod = Image.FillMethod.Horizontal;
+        image.fillOrigin = (int)Image.OriginHorizontal.Left;
+        RepairPreviewFill preview = rect.GetComponent<RepairPreviewFill>();
+        if (preview == null) preview = rect.gameObject.AddComponent<RepairPreviewFill>();
+        rect.gameObject.SetActive(false);
+        return preview;
     }
 
     private static void BuildStatsSection(Transform stats)

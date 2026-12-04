@@ -186,6 +186,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   소리 칸 `foodPullSounds`/`foodCollectSounds`(파일 없음). 먹을 때(`PlayerConsume`) 이펙트는 **Planned**.
   — **Reported implemented** (컴파일 + 프리팹 생성 확인만, Play Mode 미확인, 사용자 확인 전).
 - **밤 수리 (2026-12-03, 패널 없음):** 밤에 E = 바로 망치질 수리(`PlayerInteractor.StartNightRepair` → `StartStructureWork`). `NightRepairPanelUI`는 삭제됨. 프롬프트는 가장 가까운 대상 1개 위에 수리 아이콘(`InteractionPromptUIRoot/RepairPrompt`: `RepairIcon` + E 키 배지 + 나무/고철 비용 줄, `InteractablePromptData.isRepair`)으로 뜨고, 비용이 모자라면 아이콘·비용이 빨갛고 E가 안 먹음. 아이콘은 임시 주황 원 — 스프라이트는 사용자가 넣음. — **Reported implemented** (컴파일 + 프리팹 렌더 확인만, Play Mode 미확인).
+  **수리 미리보기 (2026-12-03):** HP 바 뒤에 `RepairPreviewFill`(Filled Image, 연한 초록 깜빡임 — 장식이라 규칙 6 예외, 못 사면 빨강)이 현재 HP~+회복량을 그림. 구조물 위 바 = `Placeholder Bar` 프리팹 자식 `RepairPreview`(`WorldGatherBar.SetRepairPreview`), 밤 수리 대상 1개만 — `PlayerInteractor.ShowRepairPreview`가 대상/구매 가능 여부가 바뀔 때만 켜고 끔. 수리 중엔 남은 회복량을 목표선으로 유지. 낮 패널 = `HpPreview`(빌더가 생성, `StructureActionPanelUI.hpPreview`). — **Reported implemented** (컴파일 + 패널 렌더 확인, Play Mode 미확인).
   **수리 진행 (2026-12-03):** 수리는 시작할 때 자원을 내고(기존 `TryRepair*` 호출 후 HP를 되돌림) 회복량을 `repairSeconds`(3초) 동안 조금씩 채움(HP 바가 차오름). 수리 중엔 타격 퍼프(`PlayHit`) 없이 연기만 꾸준히, 끝날 때 `PlayFinish`로 한 번 팡. 취소되면 그때까지 찬 HP는 유지(자원은 이미 냄). — **Reported implemented** (컴파일만 확인).
 - **펜스·타워 망치질 (2026-12-02, 사용자 요청으로 "즉시 설치" 설계 변경):** Day 패널 Upgrade/INSTALL·Repair와 밤 수리 패널 Repair는
   패널을 닫고 `PlayerInteractor.StartStructureWork(slot, isRepair, finish)` 코루틴으로 시간 동안 망치질 → 마지막 타격에 기존

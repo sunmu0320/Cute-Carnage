@@ -71,6 +71,14 @@ public class TowerSlot : MonoBehaviour, IInteractable
     }
     public int WoodBuildCost => startingTowerData != null ? Mathf.Max(0, startingTowerData.InstallWoodCost) : 0;
     public int ScrapBuildCost => startingTowerData != null ? Mathf.Max(0, startingTowerData.InstallScrapCost) : 0;
+    public float RepairAmount => RepairAmountPerStep;
+
+    public void SetRepairPreview(float extraHp, bool canAfford)
+    {
+        if (spawnedTowerHpBar != null && TryGetCurrentTowerComponent(out ArrowTower tower))
+            spawnedTowerHpBar.SetRepairPreview(extraHp / Mathf.Max(0.01f, tower.MaxHp), canAfford);
+    }
+
     public float RepairAmountPerStep => ActiveTowerData != null ? Mathf.Max(0f, ActiveTowerData.RepairAmount) : 0f;
     public int WoodRepairCost => ActiveTowerData != null ? Mathf.Max(0, ActiveTowerData.RepairWoodCost) : 0;
     public int ScrapRepairCost => ActiveTowerData != null ? Mathf.Max(0, ActiveTowerData.RepairScrapCost) : 0;

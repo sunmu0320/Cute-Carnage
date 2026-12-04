@@ -412,6 +412,13 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
         return null;
     }
 
+    /// <summary>Repair preview on this fence's HP bar: <paramref name="extraHp"/> shown past current HP (0 hides).</summary>
+    public void SetRepairPreview(float extraHp, bool canAfford)
+    {
+        if (hpBarPresenter != null)
+            hpBarPresenter.SetRepairPreview(extraHp / Mathf.Max(0.01f, MaxHp), canAfford);
+    }
+
     void RefreshScreenSpaceHpBar()
     {
         if (hpBarPresenter == null)

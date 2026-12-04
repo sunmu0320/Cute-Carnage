@@ -1452,7 +1452,7 @@ GameObject:
   - component: {fileID: 2780370477266121554}
   - component: {fileID: 4275759245079422847}
   - component: {fileID: 9028449518438770118}
-  - component: {fileID: 3852147944375695137}
+  - component: {fileID: 1225457907615942434}
   m_Layer: 0
   m_Name: RepairButton
   m_TagString: Untagged
@@ -1589,7 +1589,7 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &3852147944375695137
+--- !u!114 &1225457907615942434
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -8019,7 +8019,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1881001603246941563}
   - component: {fileID: 3014852725089154153}
-  - component: {fileID: 720853246743186175}
+  - component: {fileID: 6190360812410733091}
   m_Layer: 0
   m_Name: HeaderRow
   m_TagString: Untagged
@@ -8076,7 +8076,7 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &720853246743186175
+--- !u!114 &6190360812410733091
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9045,7 +9045,7 @@ GameObject:
   - component: {fileID: 723581374895833243}
   - component: {fileID: 2344338514655262571}
   - component: {fileID: 1186023583587681575}
-  - component: {fileID: 3979252265887769916}
+  - component: {fileID: 7688188226539146447}
   m_Layer: 0
   m_Name: EvolveButton
   m_TagString: Untagged
@@ -9155,7 +9155,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &3979252265887769916
+--- !u!114 &7688188226539146447
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9646,6 +9646,7 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 1324610285436893973}
+  - {fileID: 2685493367070223340}
   - {fileID: 4718519666479820228}
   - {fileID: 3537247059388212086}
   - {fileID: 4683815949454515923}
@@ -11526,7 +11527,7 @@ GameObject:
   - component: {fileID: 3251699722772938873}
   - component: {fileID: 1556055737177820481}
   - component: {fileID: 2044994487632092023}
-  - component: {fileID: 4944130400147080736}
+  - component: {fileID: 2633948525115095502}
   m_Layer: 0
   m_Name: UpgradeButton
   m_TagString: Untagged
@@ -11663,7 +11664,7 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &4944130400147080736
+--- !u!114 &2633948525115095502
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -11758,6 +11759,99 @@ MonoBehaviour:
   m_FillOrigin: 0
   m_UseSpriteMesh: 0
   m_PixelsPerUnitMultiplier: 1
+--- !u!1 &7945961612569993558
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2685493367070223340}
+  - component: {fileID: 7866308147448968247}
+  - component: {fileID: 2737302528406681981}
+  - component: {fileID: 2921632137798956185}
+  m_Layer: 0
+  m_Name: HpPreview
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 0
+--- !u!224 &2685493367070223340
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7945961612569993558}
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 6358250183998166478}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 0, y: 10}
+  m_Pivot: {x: 0.5, y: 0}
+--- !u!222 &7866308147448968247
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7945961612569993558}
+  m_CullTransparentMesh: 1
+--- !u!114 &2737302528406681981
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7945961612569993558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 0
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 10907, guid: 0000000000000000f000000000000000, type: 0}
+  m_Type: 3
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 0
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
+--- !u!114 &2921632137798956185
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7945961612569993558}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 67e71460465c88d4d985a15ba6a94217, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::RepairPreviewFill
+  affordColor: {r: 0.75, g: 1, b: 0.7, a: 1}
+  cannotAffordColor: {r: 1, g: 0.35, b: 0.3, a: 1}
+  minAlpha: 0.3
+  maxAlpha: 0.8
+  pulseSeconds: 1.2
 --- !u!1 &7976861539698996869
 GameObject:
   m_ObjectHideFlags: 0
@@ -11880,6 +11974,7 @@ MonoBehaviour:
   titleText: {fileID: 4183136074892628020}
   hpSection: {fileID: 6302968493279033181}
   hpFill: {fileID: 4118494629499885734}
+  hpPreview: {fileID: 2921632137798956185}
   hpText: {fileID: 6764620251814096926}
   dayActionsRoot: {fileID: 4928202961983111710}
   upgradeButton: {fileID: 1556055737177820481}

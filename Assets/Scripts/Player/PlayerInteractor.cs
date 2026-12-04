@@ -389,6 +389,7 @@ public class PlayerInteractor : MonoBehaviour
         GameManager.GamePhase startPhase = gm != null ? gm.CurrentPhase : default;
 
         isGathering = true;
+        repairPreviewSlot = null; // the work below owns the slot's preview; the prompt re-applies it afterwards
         BeginGatherState(slot.transform.position - transform.position, GatherTypeLogging);
         buildBarAnchor = new GameObject("BuildBarAnchor").transform;
         buildBarAnchor.position = slot.transform.position + Vector3.up * buildBarHeight;
@@ -419,6 +420,8 @@ public class PlayerInteractor : MonoBehaviour
         {
             if (slot == null || !isActiveAndEnabled || (gm != null && gm.CurrentPhase != startPhase))
             {
+                if (isRepair)
+                    SetSlotRepairPreview(slot, 0f, false);
                 EndGatherState();
                 yield break;
             }
@@ -429,6 +432,7 @@ public class PlayerInteractor : MonoBehaviour
                 float step = Mathf.Min(healLeft, healPerSecond * Time.deltaTime);
                 healLeft -= step;
                 SetStructureHp(existing, StructureHp(existing) + step);
+                SetSlotRepairPreview(slot, healLeft, true); // goal line stays put while HP grows into it
             }
             timer += Time.deltaTime;
             if (timer >= interval)
@@ -452,6 +456,8 @@ public class PlayerInteractor : MonoBehaviour
 
         if (isRepair && existing != null)
             SetStructureHp(existing, StructureHp(existing) + healLeft); // frame-time rounding leftovers
+        if (isRepair)
+            SetSlotRepairPreview(slot, 0f, false);
 
         if (isRepair || finish())
         {
@@ -632,9 +638,16 @@ public class PlayerInteractor : MonoBehaviour
         if (interactionPromptUI == null)
             return;
 
-        if ((structureActionPanelUI != null && structureActionPanelUI.IsOpen) || isGathering)
+        if (isGathering)
+        {
+            interactionPromptUI.Hide(); // a repair in progress drives its own preview
+            return;
+        }
+
+        if (structureActionPanelUI != null && structureActionPanelUI.IsOpen)
         {
             interactionPromptUI.Hide();
+            ShowRepairPreview(null, false);
             return;
         }
 
@@ -651,6 +664,31 @@ public class PlayerInteractor : MonoBehaviour
             interactionPromptUI.Hide();
         else
             interactionPromptUI.Show(currentInteractable, promptData);
+
+        ShowRepairPreview(!shouldHide && promptData.isRepair ? currentInteractable as Component : null, promptData.canAfford);
+    }
+
+    Component repairPreviewSlot;
+    bool repairPreviewCanAfford;
+
+    // Repair preview on the night-repair target's HP bar; only touches the bars when the target/affordability changes.
+    void ShowRepairPreview(Component slot, bool canAfford)
+    {
+        if (slot == repairPreviewSlot && canAfford == repairPreviewCanAfford)
+            return;
+        SetSlotRepairPreview(repairPreviewSlot, 0f, false);
+        SetSlotRepairPreview(slot, SlotRepairAmount(slot), canAfford);
+        repairPreviewSlot = slot;
+        repairPreviewCanAfford = canAfford;
+    }
+
+    static float SlotRepairAmount(Component slot) =>
+        slot is FenceSlot f ? f.RepairAmount : slot is TowerSlot t ? t.RepairAmount : 0f;
+
+    static void SetSlotRepairPreview(Component slot, float extraHp, bool canAfford)
+    {
+        if (slot is FenceSlot f) f.SetRepairPreview(extraHp, canAfford);
+        else if (slot is TowerSlot t) t.SetRepairPreview(extraHp, canAfford);
     }
 
     void HandleInteractInput()

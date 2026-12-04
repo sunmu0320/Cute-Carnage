@@ -31,6 +31,14 @@ public class FenceSlot : MonoBehaviour, IInteractable
     public bool HasFence => installedFence != null;
     public GameObject InstalledFence => installedFence;
     public FenceSegment CurrentFence => GetFenceSegmentOnInstalledFence();
+    public float RepairAmount => CurrentFence != null ? CurrentFence.GetRepairAmount() : 0f;
+
+    public void SetRepairPreview(float extraHp, bool canAfford)
+    {
+        FenceSegment fence = CurrentFence;
+        if (fence != null)
+            fence.SetRepairPreview(extraHp, canAfford);
+    }
     public int WoodBuildCost => startingFenceData != null ? Mathf.Max(0, startingFenceData.InstallWoodCost) : 0;
     public int ScrapBuildCost => startingFenceData != null ? Mathf.Max(0, startingFenceData.InstallScrapCost) : 0;
     public int WoodRepairCost => CurrentFence != null ? CurrentFence.GetRequiredWood() : 0;
