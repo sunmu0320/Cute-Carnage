@@ -334,6 +334,29 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 — **Reported implemented** (자동 확인: 남쪽 마을/HomeBase 아래 지형 높이·페인트 변경 0, 보호 콜라이더와 생성 콜라이더 겹침 0, 위/게임 각도 캡처;
 사용자 직접 확인 전. Day.unity 저장 안 함).
 
+**서쪽 마트 모듈 (2026-12-06):** 회색 박스 모듈 프리팹 `Assets/Prefabs/Map/Mart/Modules/` — `Wall_4m`/`Wall_2m`/`Wall_Window_4m`/
+`Wall_WindowBroken_4m`/`Wall_Door_4m`(문 구멍 2.4×2.6)/`Wall_OpenFrame_4m`(3.4×3.2 개방)/`Corner_Pillar`(0.6)/`Shelf_Unit_2m`(2×1.8×1.2, 피벗 바닥 중앙, 아직 미배치).
+규격: 높이 4m, 두께 0.5m, 벽은 피벗 = 벽 중심선의 시작 끝(아래), 로컬 +X로 뻗음, 2m 격자. 모델이 오면 프리팹 안 큐브만 교체(배치된 인스턴스 자동 반영).
+유리 `Art/Materials/Graybox/Mat_Graybox_Glass.mat`(URP Lit 투명). 씬: `Mall_1F/Shell`(인스턴스 72개) — 사용자 배치를 2m 격자에 맞춤: 본관 x -180~-132 × z 14~60,
+동쪽 입구 z 42~50(OpenFrame×2), 남쪽 출구 x -138~-134, 내부 벽 x -180의 창고 통로 z 44~48, 창고 x -194~-180 × z 24~50, 창고 남쪽 뒷문 x -190~-186.
+예전 벽은 `Mall_1F/Walls_Old`(비활성, 비교용 — 필요 없으면 삭제), Floor는 새 외곽에 맞춰 늘림. 카메라 쿼터뷰(yaw 회전)는 보류(사용자 결정).
+식량 노드는 마트 프리팹/그룹 밖에 둘 것(Apply 시 PersistentId가 프리팹으로 올라감). — **Reported implemented** (Scene 캡처 확인, 사용자 확인 전).
+**마트 벽 아트 (2026-12-06):** `Wall_4m` 프리팹의 큐브를 `Model`(`Art/Buildings/Mart/Mart_Wall_4m.fbx`, 38면/142삼각형, 로컬 x 4 — FBX가 x -4..0으로
+미러되어 들어옴) + 루트 BoxCollider(4×4×0.5)로 교체. 사용자가 Tripo로 만든 벽을 단면 측정 → Blender 스크립트로 깨끗한 메시를 새로 만들고, Tripo 텍스처의
+판자 8장(2m) 구간을 트림 시트로 구움: `Textures/T_MartWall_BaseColor.png`(1024×2580, 512px/m, 위쪽 4m = 정면 입면, U는 2m마다 반복, 아래 띠들 = 턱/윗면),
+`T_MartWall_Normal.png`(Tripo 노멀이 지저분해 색 텍스처의 홈에서 생성), 머티리얼 `M_MartWall.mat`(URP Lit, smoothness 0.2). 단면은 앞뒤 대칭(안쪽 면도 같은 모양 —
+그래서 벽 방향을 뒤집어도 됨). 구간 높이: 받침 0~0.16, 빨간 하단 ~1.02, 몰딩 ~1.08, 크림 ~3.33, 처마 턱 ~3.40, 상단 띠 ~3.816, 캡 ~3.88, 철골 홈 ~3.96, 레일 ~4.0.
+원본/스크립트(저장소 밖): `OneDrive/Desktop/Cute Carnage/Art/Landscape/West_Mart/Mart_Wall/` — `build_mart_wall.py`(Blender 백그라운드 실행, 단면 SECTIONS가 기준값),
+`Clean/Mart_Wall_Clean.blend`.
+**7개 모듈 전부 (2026-12-06):** `build_mart_modules.py`(같은 폴더, `build_mart_wall`을 import — 다시 굽지 않음)가 같은 단면·같은 트림 시트로
+`Art/Buildings/Mart/Models/Mart_*.fbx` 7개를 만듦. 창/문 구멍은 단면에 맞춤: 창 = 몰딩 위 1.08 ~ 처마 턱 3.33(창틀+가운데 세로살, 유리는 별도 오브젝트 `Glass` →
+`M_MartGlass`), 깨진 창 = 유리 조각 4개, 문 = 0.8~3.2 × 높이 2.6(빨간 철문 두 짝: 왼쪽 활짝, 오른쪽 35°; 프리팹 자식 `DoorLeaf_L`/`DoorLeaf_R` BoxCollider 1.1×2.46×0.1 — 문 모양을 바꾸면 각도도 맞출 것), 개방 문틀 = 기둥 0.3 + 위 3.33부터 인방,
+기둥 = 단면 깊이+0.03의 사각 기둥(0.63). 잘린 면(창턱 윗면/인방 밑면)과 틀은 회색 한 점 UV, 벽 끝면은 크림 한 점 UV. 프리팹 = `Model`(FBX, 로컬 x = 길이, 기둥 0) +
+예전 회색 박스 큐브는 렌더러만 지우고 콜라이더로 남김(Wall_4m만 루트 BoxCollider). 모양을 바꾸려면 스크립트 수정 → 두 스크립트 다시 실행(벽 스크립트는 굽기만) → FBX 복사.
+— **Reported implemented** (Scene 캡처: 연속 이음새, 창/입구/뒷문 확인; 사용자 확인 전).
+
+**타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
+
 **다음 작업 상태 (2026-11-05):** 좀비 종류 추가(Runner/Boss 등)는 나중에 — Planned. 타워(T2+ 등)는 사용자가 제작 중.
 
 ## 참고 문서 (우선순위 순)
