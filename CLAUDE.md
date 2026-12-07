@@ -354,6 +354,17 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 기둥 = 단면 깊이+0.03의 사각 기둥(0.63). 잘린 면(창턱 윗면/인방 밑면)과 틀은 회색 한 점 UV, 벽 끝면은 크림 한 점 UV. 프리팹 = `Model`(FBX, 로컬 x = 길이, 기둥 0) +
 예전 회색 박스 큐브는 렌더러만 지우고 콜라이더로 남김(Wall_4m만 루트 BoxCollider). 모양을 바꾸려면 스크립트 수정 → 두 스크립트 다시 실행(벽 스크립트는 굽기만) → FBX 복사.
 — **Reported implemented** (Scene 캡처: 연속 이음새, 창/입구/뒷문 확인; 사용자 확인 전).
+**마트 지붕 (2026-12-07):** 천장 없음(카메라가 위에서 봄), 평지붕만 — 덱 3.5~3.7m(벽 꼭대기 4.0, 캡이 난간 역할), 콜라이더 없음.
+타일 프리팹 `Prefabs/Map/Mart/Modules/Roof_4x4`/`Roof_4x2`/`Roof_2x2`/`Roof_Skylight_4x4`/`Roof_SkylightBroken_4x4`/`Roof_Hole_12x12`(3×3칸) — 피벗 = 바닥(y 0)의
+최소 x/z 모서리, 타일이 벽 중심선까지 덮어 가장자리는 벽 속에 숨음. FBX `Art/Buildings/Mart/Models/Mart_Roof_*.fbx`(자식 `Roof` = `M_MartRoof`
+— GPT 방수 시트 텍스처 `T_MartRoof_BaseColor.png`, 1장 = 4m, UV +0.25로 이음매가 2m 격자에 옴, Base Color 0.85; `Trim` = `M_MartWall` 회색 채광창 턱/빨간 철골;
+`Glass` = `M_MartGlass`, 그림자 안 드리움). 채광창 = 2×2m 구멍 + 0.3m 턱 + 유리 피라미드(깨진 건 두 면 없음), 구멍 = 들쭉날쭉한 지름 ~10m(2026-12-07 사용자 요청으로 4배) + 빨간 보 4개(둘은 꺾여 처짐).
+원본 스크립트(저장소 밖) `OneDrive/Desktop/Cute Carnage/Art/Landscape/West_Mart/Mart_Roof/build_mart_roof.py`(벽 스크립트의 트림 시트 UV를 import).
+씬 `Mall_1F/Roof`: `Roof_Main`(136개, 채광창 5·깨진 채광창 1·구멍 1 = x -160..-148 × z 30..42)·`Roof_Storage`(28개, 오른쪽 열은 4x2를 90° 회전, 구석 2x2).
+숨기기 = 기존 `HouseRoofVisibility`에 `keepShadows` 옵션 추가 — 켜면 SetActive 대신 렌더러를 **ShadowsOnly**로(그림자 안 드리우는 유리는 끔).
+트리거 `RoofTrigger_Main`/`RoofTrigger_Storage`(Ignore Raycast, 높이 3.5, 벽에서 0.3m 안쪽)가 각자 자기 지붕만 숨김. 이벤트(트리거) 기반, 폴링 없음.
+소품(실외기·환기구·해치·안테나·간판 틀)은 Tripo 모델 대기 — **Planned**. 사용자의 `Interior/Checkout_*` 회색 박스(6.7m)가 지붕을 뚫고 나옴.
+— **Reported implemented** (Scene 캡처 확인; Play Mode·사용자 확인 전).
 
 **타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
 

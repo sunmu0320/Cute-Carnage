@@ -5,6 +5,10 @@ public class HouseRoofVisibility : MonoBehaviour
     [Header("Roof Settings")]
     [Tooltip("The GameObject representing the roof of the house.")]
     [SerializeField] private GameObject roofObject;
+    [Tooltip("Keep the roof's shadow when hidden (renderers switch to Shadows Only instead of deactivating the roof).")]
+    [SerializeField] private bool keepShadows;
+
+    private Renderer[] roofRenderers;
 
     [Header("State")]
     [SerializeField] private int playersInsideCount = 0;
@@ -33,10 +37,19 @@ public class HouseRoofVisibility : MonoBehaviour
 
     private void UpdateRoofVisibility()
     {
-        if (roofObject != null)
+        if (roofObject == null) return;
+        bool show = playersInsideCount == 0;
+        if (!keepShadows)
         {
-            // Hide the roof if there are players inside, otherwise show it
-            roofObject.SetActive(playersInsideCount == 0);
+            roofObject.SetActive(show);
+            return;
+        }
+        if (roofRenderers == null) roofRenderers = roofObject.GetComponentsInChildren<Renderer>(true);
+        foreach (var r in roofRenderers)
+        {
+            // Renderers that cast no shadow (skylight glass) have nothing to leave behind: switch them off.
+            if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) r.enabled = show;
+            else r.shadowCastingMode = show ? UnityEngine.Rendering.ShadowCastingMode.On : UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly;
         }
     }
 
