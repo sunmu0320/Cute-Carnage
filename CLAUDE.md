@@ -384,6 +384,15 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 원본 `OneDrive/.../West_Mart/Mart_Checkout/`(`checkout_atlas.py`, `make_checkout_textures.py`, `build_mart_checkout.py`).
 씬 `Mall_1F/Fixtures/Checkouts/Lane_0~3` = `Interior/Checkout_0~3` 회색 박스 자리(z 18.6, 비활성으로 둠), 등록기는 남쪽(출구), 계산원은 서쪽, 의자·봉은 레인마다.
 다른 `Checkout_0 (1)/(2)/(4)`(긴 박스)·`(5)~(8)`(6.7m 기둥)·`(3)`(창고)은 그대로. — **Reported implemented** (근접 캡처, 겹침 0; 사용자 확인 전).
+**냉장고 (2026-12-08):** 사용자 GPT 이미지 기준 Blender 제작, 장식 전용(문 여닫기·손 뻗는 애니 없음 — 식량 노드는 냉장고 앞 바닥에 둘 것).
+FBX `Mart_Fridge_2Door.fbx` 하나에 오브젝트 4개: `Body`(2×0.86×2.2m, 크림+빨간 띠 헤더, 짙은 문틀·손잡이, 철망 선반 4단), `Glass`(멀쩡한 유리 → `M_MartGlass`),
+`GlassBroken`(들쭉날쭉 구멍 난 유리), `Light`(안쪽 위 조명 띠 → `M_MartFridgeLight`, Emission HDR 1.8~2.0이라 Bloom으로 번짐). 프리팹 `Fridge_2Door`(유리+조명 켬)·
+`Fridge_2Door_Broken`(깨진 유리, 조명 꺼짐) — 같은 FBX에서 자식만 켜고 끔. 피벗 = 뒷면 가운데 바닥, 앞 = 로컬 +Z(벽면 선반과 같음), 루트 BoxCollider. 머티리얼 `M_MartFridge` =
+64px 단색 칸 텍스처 `T_MartFridge_BaseColor.png`(Point 필터, 노멀 없음). 원본 `OneDrive/.../West_Mart/Mart_Fridge/build_mart_fridge.py`(텍스처까지 Blender 안에서 생성, 색은 상단 COLORS).
+배치 안 함. — **Reported implemented** (근접·게임 시점 캡처; 사용자 확인 전).
+**실내 기둥 (2026-12-08):** 사용자 GPT 이미지 기준. 프리팹 `Column`(0.4m 사각, 높이 3.5 = 지붕 덱 밑면, 크림 몸통 + 바닥 1.4m 빨간 보호판·모서리 금속 앵글 + 위 0.3m 회색 캡,
+피벗 바닥 중앙, BoxCollider 0.45). FBX `Mart_Column.fbx`(110삼각형), `M_MartColumn` = 32px 단색 칸 `T_MartColumn_BaseColor.png`. 원본 `.../West_Mart/Mart_Column/build_mart_column.py`.
+배치 안 함. — **Reported implemented** (근접 캡처; 사용자 확인 전).
 
 **타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
 
