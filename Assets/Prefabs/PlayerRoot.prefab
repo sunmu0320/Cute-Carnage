@@ -49,7 +49,6 @@ GameObject:
   - component: {fileID: 8507077320904943301}
   - component: {fileID: 2295573965754464758}
   - component: {fileID: 1099842641501820461}
-  - component: {fileID: 2787462293218592668}
   m_Layer: 0
   m_Name: PlayerRoot
   m_TagString: Player
@@ -290,18 +289,6 @@ MonoBehaviour:
   bodyAnimator: {fileID: 0}
   shootLayerName: UpperBodyShoot
   shootLayerBlendSpeed: 6
---- !u!114 &2787462293218592668
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8970663843469093718}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1ae4c7a70a0ae604c95fdc616e11a26d, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Test
 --- !u!1001 &6768767001919583877
 PrefabInstance:
   m_ObjectHideFlags: 0

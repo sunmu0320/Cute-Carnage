@@ -74,7 +74,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -1291,7 +1291,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
+    rgba: 4280627006
   m_fontColor: {r: 0.24313726, g: 0.18431373, b: 0.14509805, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -2818,7 +2818,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7049,7 +7049,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4283987082
   m_fontColor: {r: 0.5411765, g: 0.45490196, b: 0.34509805, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -7403,7 +7403,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279930111
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -8509,7 +8509,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279900698
+    rgba: 4280627006
   m_fontColor: {r: 0.24313726, g: 0.18431373, b: 0.14509805, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -9751,7 +9751,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4294967295
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -11310,7 +11310,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279930111
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13260,7 +13260,7 @@ MonoBehaviour:
   m_fontMaterials: []
   m_fontColor32:
     serializedVersion: 2
-    rgba: 4279930111
+    rgba: 4290303462
   m_fontColor: {r: 0.9019608, g: 0.8352941, b: 0.72156864, a: 1}
   m_enableVertexGradient: 0
   m_colorMode: 3
@@ -13483,6 +13483,10 @@ PrefabInstance:
       propertyPath: m_fontColor32.rgba
       value: 4292669171
       objectReference: {fileID: 0}
+    - target: {fileID: 519119858027050837, guid: ce3ebca702d853d4193ec9ba8a7274c9, type: 3}
+      propertyPath: m_TextStyleHashCode
+      value: -1183493901
+      objectReference: {fileID: 0}
     - target: {fileID: 1344851570369235267, guid: ce3ebca702d853d4193ec9ba8a7274c9, type: 3}
       propertyPath: m_AnchoredPosition.x
       value: 10
@@ -13590,7 +13594,7 @@ PrefabInstance:
     - target: {fileID: 5051682523614280913, guid: ce3ebca702d853d4193ec9ba8a7274c9, type: 3}
       propertyPath: m_sharedMaterial
       value: 
-      objectReference: {fileID: 2180264, guid: 8f586378b4e144a9851e7b34d9b748ee, type: 2}
+      objectReference: {fileID: 0}
     - target: {fileID: 5051682523614280913, guid: ce3ebca702d853d4193ec9ba8a7274c9, type: 3}
       propertyPath: m_fontColor32.rgba
       value: 4292669171

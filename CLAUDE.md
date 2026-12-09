@@ -120,6 +120,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   미끄러짐 `ZombieCrowd.SlideFactor`(1). 걷기 애니는 실제 이동량 기준(막히면 idle). 슬롯 예약 방식은 안 씀.
   — **Verified** (Play Mode 자동 테스트: 겹침 0, BaseCore 공격 12마리·옆면까지 퍼짐 + 사용자 플레이 OK).
   펜스 동시 공격 수가 줄어 밤 밸런스가 바뀜 — `NightSchedule`은 사용자가 조정.
+- **전역 Bloom (2026-12-06):** 씬 Volume이 아니라 URP 기본 프로필 `Assets/Settings/DefaultVolumeProfile.asset`(Graphics 설정의 Default Volume Profile, 모든 씬 공통)의 Bloom을 켬 — intensity 0.8, threshold 1.0, scatter 0.7. 밝기 1 이하는 안 번지므로 **이펙트를 빛나게 하려면 머티리얼/파티클 색을 1보다 크게(HDR)** 줄 것. 주변을 밝히는 건 Bloom이 아니라 실제 Light. 건물/나무 등 Tripo 머티리얼 24종은 Emission이 켜져 있지만 맵(`Image_3`)이 검정이라 안 번짐. UI는 Screen Space Overlay라 영향 없음. 밤에만 더 세게는 `NightVolumeProfile`에 Bloom 추가(**Planned**). — **Reported implemented** (평소 화면 캡처로 뿌옇지 않음 확인; 스파크 번짐은 Play Mode 미확인).
 - **사운드 (2026-11-01):** 모든 1회성 효과음은 `SfxPlayer.Play(clip 또는 clip[], 위치, 볼륨)` 하나로 재생
   (첫 사용 시 자동 생성, AudioSource 24개 풀, 같은 소리 최소 간격 기본 0.08초, 피치 ±10%, timeScale 0이면 무음,
   마스터 볼륨 = `AudioListener.volume`). 좀비 소리 칸은 `ZombieData`(emergeScream/hit/death/attackImpact, 비면 무음).
@@ -171,7 +172,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
   `scrapPullInterval`(0.6초 고정)마다 1회 "철컥", `scrapPullsToCollect`(5회 = 3초; 고철 도구 업그레이드로 횟수를 줄이는 건 **Planned**, 간격은 그대로).
   애니메이션 이벤트 없음(`PickUp.fbx`는 반복 안 되는 7초 Mixamo 클립) — 반복되는 뒤지기 애니로 바꾸면 나무처럼 이벤트로 맞출 것.
   철컥마다: `SimpleShake.Shake(0.2, 0.06)` + `ScrapFX.PlayPull` — 금속 조각(큐브 메시, 판/막대/알갱이 모양, 강철·검은 철·녹·주석 색, 지면 튕김) 3~5개,
-  35% 확률로 불꽃 2~4줄, 회색 먼지. 마지막: 노드는 기존대로 즉시 소진, `ScrapFX.PlayCollect`가 메시 복사본을 0.08초 부풀렸다 0.25초에 쪼그라뜨려 삭제 +
+  75% 확률로 불꽃 3~5줄(2026-12-06 키움: 굵기 0.3~0.4m, 수명 0.2~0.5초, 길이 계수 velocityScale 0.08, 속도 4~8 — 망치질 스파크도 같은 시스템이라 같이 커짐; `ScrapSparks.mat` Base Color ×3 HDR이라 전역 Bloom으로 번짐), 회색 먼지. 마지막: 노드는 기존대로 즉시 소진, `ScrapFX.PlayCollect`가 메시 복사본을 0.08초 부풀렸다 0.25초에 쪼그라뜨려 삭제 +
   조각 10·불꽃 5·연기 6 (플레이어로 날아가는 건 아래 자원 획득 연출이 담당). 이펙트 `Resources/ScrapRummage`
   (Bits/Sparks/Dust, 공유 인스턴스), 머티리얼 `Art/VFX/Scrap/`(ScrapBits Particles/Lit 금속, ScrapSparks Unlit 가산 + `SparkParticle.tif` Particle Pack 복사본),
   먼지는 나무와 같은 `TreeDust.mat`. 수치는 `ScrapFX` 상단 const. 소리 칸 `scrapPullSounds`/`scrapCollectSounds`(파일 없음).
@@ -284,16 +285,14 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
     child `RespawnPoint`)로 이동(Rigidbody 위치 직접 설정) — **Verified.**
   - `GameOverPanelUI`의 Panel Root/Background Button/Continue Hint/
     `Title Text` 모두 씬에 연결됨 (2026-10-05 확인).
-- `TowerSlot.EnsureCurrentTowerReference()`의 반경 기반 타워 자동 채택
-  로직이 단일 씬 모델에서는 죽은 코드일 가능성이 있으나 미확인 —
-  건드리기 전에 pre-placed tower 존재 여부부터 확인할 것.
+- ~~`TowerSlot.EnsureCurrentTowerReference()` 반경 기반 타워 자동 채택~~ — 2026-12-07 죽은 코드로 확인(필드가
+  직렬화 안 돼 Awake에서 항상 즉시 리턴, 미리 놓인 타워 0개) 후 삭제. 최적화 감사 결과는 `Docs/Optimization_Audit.md`.
 - Fence UI가 Damaged/Destroyed를 구분하지 못함 (`needsRepair`만 존재).
 - `StructureActionPanelUI` (Day 패널) — Fence/Tower 둘 다 단일 Upgrade
   버튼(Empty면 INSTALL)으로 설치/업그레이드, Repair 버튼, 핫키 E=Upgrade,
   R=Repair (패널 연 프레임은 무시) — **Verified.** (2026-12-02부터 설치/업그레이드/수리는 즉시가 아니라 망치질 —
   아래 "펜스·타워 망치질" 참고.) Tower T1→T2+는 `TowerUpgradeConfirmPanel` 확인 팝업을 거쳐야
-  함 — **Approved design, 미구현** (T2 `TowerData`도 아직 없음, 지금은
-  T1이 Max Tier라 Upgrade 비활성). `DayTimeTester.resetKey`는 R 충돌을
+  함 — **Approved design, 미구현** (지금은 확인 없이 바로 업그레이드됨 — 아래 "타워 T1~T4"). `DayTimeTester.resetKey`는 R 충돌을
   피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **B**: 빈(잠기지 않은) 펜스/타워 칸
   전부에 T1을 무료·풀 HP로 설치 (복원 경로 사용, 다음 Day 시작 전 재시도하면 되돌아감).
   **패널 레이아웃 (2026-12-03, 나무/양피지 목업 기준):** `StructureActionPanelUIBuilder`(Tools/UI Builders/Build Structure Action Panel)를
@@ -393,6 +392,11 @@ FBX `Mart_Fridge_2Door.fbx` 하나에 오브젝트 4개: `Body`(2×0.86×2.2m, �
 **실내 기둥 (2026-12-08):** 사용자 GPT 이미지 기준. 프리팹 `Column`(0.4m 사각, 높이 3.5 = 지붕 덱 밑면, 크림 몸통 + 바닥 1.4m 빨간 보호판·모서리 금속 앵글 + 위 0.3m 회색 캡,
 피벗 바닥 중앙, BoxCollider 0.45). FBX `Mart_Column.fbx`(110삼각형), `M_MartColumn` = 32px 단색 칸 `T_MartColumn_BaseColor.png`. 원본 `.../West_Mart/Mart_Column/build_mart_column.py`.
 배치 안 함. — **Reported implemented** (근접 캡처; 사용자 확인 전).
+**창고 랙 (2026-12-09):** 사용자 GPT 이미지(상자 실린 철제 랙) 기준, 상자는 빼고 빈 랙만 — 물건/상자는 사용자가 올려 파밍용으로 씀. 프리팹 `Rack_2m`
+(2.0×1.0×2.4m, 짙은 회색 기둥 0.09m + 슬롯 구멍, 주황 보·연결판·볼트, 회색 철판 선반 3단(윗면 바닥+0.24/0.98/1.67) + 맨 위 2.26은 틀만, 받침판;
+양쪽이 열림(앞뒤 대칭), 피벗 바닥 중앙, 긴 쪽 = 로컬 X, 루트 BoxCollider 2×2.4×1). FBX `Mart_Rack_2m.fbx`(1370삼각형), `M_MartRack`(M_MartColumn 사본, smoothness 0.35)
+= 64px 단색 칸 `T_MartRack_BaseColor.png`. 원본 `.../West_Mart/Mart_Rack/build_mart_rack.py`. 선반 위 물건은 루트 콜라이더(전체 박스) 안에 들어가지만
+`PlayerInteractor`는 OverlapSphere로 찾으므로 상호작용은 막히지 않음. 배치 안 함. — **Reported implemented** (근접·게임 시점 캡처; 사용자 확인 전).
 
 **타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
 

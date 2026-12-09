@@ -15,13 +15,13 @@ MonoBehaviour:
   nights:
   - stream:
       zombies: []
-      intervalStart: 0.1
+      intervalStart: 0.8
       intervalEnd: 1.2
     waves:
-    - delayFromPrevious: 1
+    - delayFromPrevious: 10
       groups:
       - zombie: {fileID: 0}
-        count: 300
+        count: 10
         allAround: 1
         from: 0
         arcWidth: 30

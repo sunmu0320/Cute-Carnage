@@ -1,0 +1,33 @@
+{
+  "name": "CC_Prop_jack_3d_model",
+  "category": "Prop",
+  "fbx": "CC_Prop_jack_3d_model.fbx",
+  "triangles": 3605,
+  "source_triangles": 3605,
+  "size": {
+    "x": 2.2745,
+    "y": 1.5,
+    "z": 0.8056
+  },
+  "textures": {
+    "albedo": "Textures/CC_Prop_jack_3d_model_pallet_jack_3d_model_basecolor.jpg",
+    "normal": "Textures/pallet_jack_3d_model_normal.png"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_Prop_jack_3d_model_LOD0",
+      "triangles": 3605
+    },
+    {
+      "name": "CC_Prop_jack_3d_model_LOD1",
+      "triangles": 1802
+    },
+    {
+      "name": "CC_Prop_jack_3d_model_LOD2",
+      "triangles": 900
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": []
+}

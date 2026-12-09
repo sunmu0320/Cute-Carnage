@@ -119,3 +119,85 @@ MonoBehaviour:
     triangles: 4000
     tripoTaskId: 
     status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\old
+      bicycle 3d model\old_bicycle_3d_model.fbx
+    assetName: Old_Bicycle
+    category: Prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 0
+    height: 1
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\rusty
+      wheelbarrow 3d model\rusty_wheelbarrow_3d_model.fbx
+    assetName: Rustywheelbarrow
+    category: Prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 0
+    height: 0.8
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\wooden
+      cart 3d model\wooden_cart_3d_model.fbx
+    assetName: WoodenWager
+    category: Prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 1
+    height: 1.6
+    triangles: 5000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\wooden
+      park bench 3d model\wooden_park_bench_3d_model.fbx
+    assetName: park_bench
+    category: Prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 0
+    height: 1
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\StreetLight\StreetLight.fbx
+    assetName: StreetLight
+    category: prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 0
+    height: 4
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Interactables\Food\ConvenienceStore\ConvenienceStore.fbx
+    assetName: ConvenienceStore
+    category: prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 1
+    height: 4
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
+  - conceptImage: {fileID: 0}
+    sourceModel: C:\Users\sunmu\Sunmu's Workplace\New folder\Cute Carnage\Assets\Art\Props\pallet
+      jack 3d model\pallet_jack_3d_model.fbx
+    assetName: jack_3d_model
+    category: Prop
+    useBlender: 1
+    resizeHeight: 1
+    reduceTriangles: 0
+    height: 1.5
+    triangles: 3000
+    tripoTaskId: 
+    status: Done
