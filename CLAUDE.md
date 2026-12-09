@@ -335,7 +335,7 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 사용자 직접 확인 전. Day.unity 저장 안 함).
 
 **서쪽 마트 모듈 (2026-12-06):** 회색 박스 모듈 프리팹 `Assets/Prefabs/Map/Mart/Modules/` — `Wall_4m`/`Wall_2m`/`Wall_Window_4m`/
-`Wall_WindowBroken_4m`/`Wall_Door_4m`(문 구멍 2.4×2.6)/`Wall_OpenFrame_4m`(3.4×3.2 개방)/`Corner_Pillar`(0.6)/`Shelf_Unit_2m`(2×1.8×1.2, 피벗 바닥 중앙, 아직 미배치).
+`Wall_WindowBroken_4m`/`Wall_Door_4m`(문 구멍 2.4×2.6)/`Wall_OpenFrame_4m`(3.4×3.2 개방)/`Corner_Pillar`(0.6)/`Shelf_Unit_2m`(아래 "마트 선반").
 규격: 높이 4m, 두께 0.5m, 벽은 피벗 = 벽 중심선의 시작 끝(아래), 로컬 +X로 뻗음, 2m 격자. 모델이 오면 프리팹 안 큐브만 교체(배치된 인스턴스 자동 반영).
 유리 `Art/Materials/Graybox/Mat_Graybox_Glass.mat`(URP Lit 투명). 씬: `Mall_1F/Shell`(인스턴스 72개) — 사용자 배치를 2m 격자에 맞춤: 본관 x -180~-132 × z 14~60,
 동쪽 입구 z 42~50(OpenFrame×2), 남쪽 출구 x -138~-134, 내부 벽 x -180의 창고 통로 z 44~48, 창고 x -194~-180 × z 24~50, 창고 남쪽 뒷문 x -190~-186.
@@ -365,6 +365,25 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 트리거 `RoofTrigger_Main`/`RoofTrigger_Storage`(Ignore Raycast, 높이 3.5, 벽에서 0.3m 안쪽)가 각자 자기 지붕만 숨김. 이벤트(트리거) 기반, 폴링 없음.
 소품(실외기·환기구·해치·안테나·간판 틀)은 Tripo 모델 대기 — **Planned**. 사용자의 `Interior/Checkout_*` 회색 박스(6.7m)가 지붕을 뚫고 나옴.
 — **Reported implemented** (Scene 캡처 확인; Play Mode·사용자 확인 전).
+**마트 선반 (2026-12-08):** 사용자 GPT 이미지(빈 양면 선반)를 레퍼런스로 Blender에서 새로 만듦(Tripo 아님). 프리팹 `Prefabs/Map/Mart/Modules/`:
+`Shelf_Unit_2m`(양면 곤돌라 2×1.2×1.8, 피벗 바닥 중앙 — 예전 회색 박스 프리팹을 같은 GUID로 덮어씀), `Shelf_EndCap`(1.2×0.6×1.8, 빨간 빈 사인판 포함),
+`Shelf_Wall_2m`(벽면 2×0.6×2.2) — 한쪽 면 선반은 피벗 = 뒷면 가운데 바닥, 앞 = 로컬 +Z. 각 루트에 BoxCollider. 선반판: 곤돌라 바닥+0.75/1.3, 엔드캡 +0.6/1.05, 벽면 +0.6/1.05/1.5.
+머티리얼 `M_MartShelf`(URP Lit, smoothness 0.3) = 트림 시트 `T_MartShelf_BaseColor/Normal.png`(1024×2048: 위 = 타공판 2m 가로 반복, 4cm 간격 사각 구멍 +
+1m마다 홈 파인 세로 기둥; 가운데 = 옆판 높이별 크림+빨간 띠(꼭대기에서 0.106~0.29m); 아래 = 단색 칸). 색은 레퍼런스에서 샘플링해 스크립트로 그림, 노멀은 높이맵에서 생성.
+상품은 없음(빈 선반) — 상품 색 블록·식량 노드는 따로 올릴 것. 곤돌라를 이어 붙이면 옆판이 두 겹(0.12m)이 됨.
+원본(저장소 밖) `OneDrive/Desktop/Cute Carnage/Art/Landscape/West_Mart/Mart_Shelf/` — `shelf_atlas.py`(공용 레이아웃·색), `make_shelf_textures.py`(일반 python),
+`build_mart_shelves.py`(Blender).
+— **Reported implemented** (Scene 캡처: 근접·게임 시점; 사용자 확인 전).
+**매장 선반 배치 (2026-12-08):** 사용자의 회색 박스 배치(`Interior/Shelf_*`)를 그대로 따라 `Mall_1F/Fixtures/<원래 이름>` 아래 108개로 교체 —
+벽에서 1.5m 안 박스 = 벽면 선반(뒷면 = 벽 중심선 + 0.26m), 나머지 = 곤돌라 n개(round((길이-1.2)/2)) + 양끝 엔드캡. 교체한 회색 박스는 비활성(삭제 안 함).
+창고 안 `Shelf_1 (3)/(4)/(5)`·마트 밖 `Shelf_2 (1)`·`Checkout_*` 박스는 그대로(창고 랙·계산대는 나중에). 겹침 검사 0(선반끼리·Interior·벽 콜라이더).
+— **Reported implemented** (위 시점 캡처; Play Mode·사용자 확인 전).
+**계산대 (2026-12-08):** 사용자 GPT 이미지 기준 Blender 제작. 프리팹 `Checkout_Counter`(3.04×1×0.95m 몸통 + 등록기 높이 1.62, 짙은 받침/빨간 띠/크림,
+리브 벨트, 4×2 키 등록기·화면, 2×3칸 열린 서랍; 피벗 바닥 중앙, 등록기 = 로컬 -X, 계산원 쪽(서랍) = 로컬 +Z, BoxCollider 몸통만)·`Checkout_Stool`(0.42×0.65)·
+`Checkout_Stanchion`(높이 1.0, 빨간 줄 끝만 짧게, CapsuleCollider). 머티리얼 `M_MartCheckout` = `T_MartCheckout_BaseColor/Normal.png`(512, 위 = 벨트 리브 1m 가로 반복, 아래 = 단색 칸).
+원본 `OneDrive/.../West_Mart/Mart_Checkout/`(`checkout_atlas.py`, `make_checkout_textures.py`, `build_mart_checkout.py`).
+씬 `Mall_1F/Fixtures/Checkouts/Lane_0~3` = `Interior/Checkout_0~3` 회색 박스 자리(z 18.6, 비활성으로 둠), 등록기는 남쪽(출구), 계산원은 서쪽, 의자·봉은 레인마다.
+다른 `Checkout_0 (1)/(2)/(4)`(긴 박스)·`(5)~(8)`(6.7m 기둥)·`(3)`(창고)은 그대로. — **Reported implemented** (근접 캡처, 겹침 0; 사용자 확인 전).
 
 **타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
 
