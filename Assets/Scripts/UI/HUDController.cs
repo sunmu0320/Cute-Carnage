@@ -148,13 +148,6 @@ public class HUDController : MonoBehaviour
         RefreshCurrentValues();
     }
 
-    public void RefreshHudFromPlayerStats()
-    {
-        ResolveMissingSources();
-        BindPlayerHealth();
-        RefreshCurrentValues();
-    }
-
     /// <summary>The slot icon (sibling "Icon" of the count text) that pickup icons fly into.</summary>
     public RectTransform GetResourceIcon(ResourceType type)
     {

@@ -1,0 +1,31 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b7a93bbf96924b5a818018bbe9a6efdd, type: 3}
+  m_Name: ArrowTower_T3_Data
+  m_EditorClassIdentifier: Assembly-CSharp::TowerData
+  towerId: ArrowTower
+  displayName: Arrow Tower
+  tierNumber: 3
+  uiIcon: {fileID: 0}
+  towerPrefab: {fileID: 7869887570324444653, guid: dfceff76063f36b40848a03a0153bc90, type: 3}
+  maxHp: 170
+  damage: 14
+  attackInterval: 1.1
+  attackRange: 14
+  installWoodCost: 1
+  installScrapCost: 1
+  repairAmount: 40
+  repairWoodCost: 2
+  repairScrapCost: 1
+  nextTower: {fileID: 11400000, guid: cd5ce46c3863fda4992ed53fbe16d6d5, type: 2}
+  upgradeWoodCost: 8
+  upgradeScrapCost: 6

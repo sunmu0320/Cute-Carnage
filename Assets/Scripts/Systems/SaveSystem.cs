@@ -67,5 +67,5 @@ public class SaveData
 }
 
 [Serializable] public class FenceSave { public string id; public bool hasFence; public int tier; public float hp; }
-[Serializable] public class TowerSave { public string id; public bool hasTower; public float hp; }
+[Serializable] public class TowerSave { public string id; public bool hasTower; public int tier; public float hp; } // tier 0 = old save = T1
 [Serializable] public class NodeSave { public string id; public int respawnDay; }

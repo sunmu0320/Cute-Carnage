@@ -29,5 +29,6 @@ public class FenceCheckpoint
 public class TowerCheckpoint
 {
     public bool hasTower;
+    public int tier = 1;
     public float currentHp;
 }

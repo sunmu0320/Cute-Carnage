@@ -14,8 +14,8 @@ public class ScrapFX : MonoBehaviour
 
     // Pull
     private static readonly Vector2Int PullBits = new Vector2Int(3, 5);
-    private const float SparkChance = 0.35f;
-    private static readonly Vector2Int PullSparks = new Vector2Int(2, 4);
+    private const float SparkChance = 0.75f;
+    private static readonly Vector2Int PullSparks = new Vector2Int(3, 5);
     private static readonly Vector2Int PullDust = new Vector2Int(1, 2);
 
     // Collect
@@ -85,7 +85,7 @@ public class ScrapFX : MonoBehaviour
             Vector3 dir = toward + Random.onUnitSphere * 0.6f;
             dir.y = Mathf.Abs(dir.y) + 0.4f;
             emit.position = at;
-            emit.velocity = dir.normalized * Random.Range(4f, 7f);
+            emit.velocity = dir.normalized * Random.Range(4f, 8f);
             instance.sparks.Emit(emit, 1);
         }
     }
@@ -173,7 +173,7 @@ public class ScrapFX : MonoBehaviour
             Vector3 dir = Random.onUnitSphere;
             dir.y = Mathf.Abs(dir.y) + 0.3f;
             emit.position = at;
-            emit.velocity = dir.normalized * Random.Range(3f, 6f);
+            emit.velocity = dir.normalized * Random.Range(4f, 8f);
             sparks.Emit(emit, 1);
         }
     }

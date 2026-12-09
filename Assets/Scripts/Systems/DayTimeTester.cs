@@ -86,7 +86,7 @@ public class DayTimeTester : MonoBehaviour
         {
             if (!slot.HasTower)
             {
-                slot.RestoreTowerInternal(true, float.MaxValue);
+                slot.RestoreTowerInternal(true, 1, float.MaxValue);
                 towers++;
             }
         }

@@ -695,6 +695,7 @@ public class GameManager : MonoBehaviour
             checkpoint.towerSlots[id] = new TowerCheckpoint
             {
                 hasTower = slot.HasTower,
+                tier = slot.CurrentTierNumber,
                 currentHp = tower != null ? tower.CurrentHp : 0f
             };
         }
@@ -767,7 +768,7 @@ public class GameManager : MonoBehaviour
 
         foreach (KeyValuePair<string, TowerCheckpoint> kv in checkpoint.towerSlots)
         {
-            data.towers.Add(new TowerSave { id = kv.Key, hasTower = kv.Value.hasTower, hp = kv.Value.currentHp });
+            data.towers.Add(new TowerSave { id = kv.Key, hasTower = kv.Value.hasTower, tier = kv.Value.tier, hp = kv.Value.currentHp });
         }
 
         foreach (KeyValuePair<string, int> kv in checkpoint.depletedResourceNodes)
@@ -815,7 +816,7 @@ public class GameManager : MonoBehaviour
 
         foreach (TowerSave tower in data.towers)
         {
-            checkpoint.towerSlots[tower.id] = new TowerCheckpoint { hasTower = tower.hasTower, currentHp = tower.hp };
+            checkpoint.towerSlots[tower.id] = new TowerCheckpoint { hasTower = tower.hasTower, tier = Mathf.Max(1, tower.tier), currentHp = tower.hp };
         }
 
         foreach (NodeSave node in data.depletedNodes)
@@ -881,7 +882,7 @@ public class GameManager : MonoBehaviour
                 continue;
             }
 
-            slot.RestoreTowerInternal(snapshot.hasTower, snapshot.currentHp);
+            slot.RestoreTowerInternal(snapshot.hasTower, snapshot.tier, snapshot.currentHp);
         }
 
         resourceNodeRegistry.RestoreState(lastDayCheckpoint.depletedResourceNodes);

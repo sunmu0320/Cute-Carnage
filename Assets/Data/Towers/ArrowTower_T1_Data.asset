@@ -26,6 +26,6 @@ MonoBehaviour:
   repairAmount: 20
   repairWoodCost: 1
   repairScrapCost: 0
-  nextTower: {fileID: 0}
-  upgradeWoodCost: 0
-  upgradeScrapCost: 0
+  nextTower: {fileID: 11400000, guid: 3db9b73ad69caf84b9e984561bfaf9ce, type: 2}
+  upgradeWoodCost: 4
+  upgradeScrapCost: 2

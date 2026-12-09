@@ -27,9 +27,6 @@ public class TowerSlot : MonoBehaviour, IInteractable
     [SerializeField]
     private Transform slotMarker;
 
-    [SerializeField]
-    private float towerReferenceSearchRadius = 2f;
-
     [Header("Tower HP Bar")]
     [SerializeField]
     private WorldGatherBar towerHpBarTemplate;
@@ -108,7 +105,6 @@ public class TowerSlot : MonoBehaviour, IInteractable
     private void Awake()
     {
         CachePersistentId();
-        EnsureCurrentTowerReference();
         EnsureTowerHpBarBinding();
         RefreshSlotVisualState();
     }
@@ -360,12 +356,64 @@ public class TowerSlot : MonoBehaviour, IInteractable
         return true;
     }
 
-    /// <summary>Unified Upgrade button entry point. Empty: installs T1 immediately (same as TryBuildTower).
-    /// Installed: T1->T2+ must go through TowerUpgradeConfirmPanel (approved design, not built yet - no T2
-    /// TowerData exists either), so this returns false for that case.</summary>
+    /// <summary>Unified Upgrade button entry point. Empty: installs T1 (same as TryBuildTower). Installed: spends the
+    /// current tier's upgrade cost and swaps in NextTower's prefab, keeping the HP ratio (same as FenceSlot).
+    /// (TowerUpgradeConfirmPanel for T1->T2 is still an approved design, not built.)</summary>
     public bool TryUpgradeTower(PlayerInteractor interactor)
     {
-        return !hasTower && TryBuildTower(interactor);
+        if (!hasTower)
+            return TryBuildTower(interactor);
+
+        TowerData next = NextTierData;
+        ResourceManager resourceManager = interactor != null ? interactor.ResourceManager : null;
+        if (next == null || next.TowerPrefab == null || resourceManager == null || !TryGetCurrentTowerComponent(out ArrowTower tower))
+            return false;
+
+        int wood = UpgradeWoodCost;
+        int scrap = UpgradeScrapCost;
+        if (!resourceManager.HasResource(ResourceType.Wood, wood) || !resourceManager.HasResource(ResourceType.Scrap, scrap))
+            return false;
+        if (wood > 0 && !resourceManager.TrySpendResource(ResourceType.Wood, wood))
+            return false;
+        if (scrap > 0 && !resourceManager.TrySpendResource(ResourceType.Scrap, scrap))
+        {
+            if (wood > 0) resourceManager.AddResource(ResourceType.Wood, wood);
+            return false;
+        }
+
+        float hpRatio = tower.MaxHp > 0f ? Mathf.Clamp01(tower.CurrentHp / tower.MaxHp) : 1f;
+        SpawnTower(next.TowerPrefab);
+        if (TryGetCurrentTowerComponent(out ArrowTower upgraded))
+            upgraded.SetCurrentHp(upgraded.MaxHp * hpRatio);
+        Debug.Log($"[TowerSlot] Upgraded tower in slot id='{PersistentId}' to T{next.TierNumber}.", this);
+        return true;
+    }
+
+    /// <summary>Walks this slot's tier chain (startingTowerData -> NextTower ...) to the given tier; null if absent.</summary>
+    public TowerData TowerDataForTier(int tier)
+    {
+        for (TowerData d = startingTowerData; d != null; d = d.NextTower)
+            if (d.TierNumber == tier) return d;
+        return null;
+    }
+
+    // Replaces whatever stands on the slot with a fresh instance of prefab (HP bar re-bound to the new tower).
+    private void SpawnTower(GameObject prefab)
+    {
+        if (currentTower != null)
+            Destroy(currentTower);
+        if (spawnedTowerHpBar != null)
+        {
+            Destroy(spawnedTowerHpBar.gameObject);
+            spawnedTowerHpBar = null;
+        }
+
+        Transform origin = spawnPoint != null ? spawnPoint : transform;
+        currentTower = Instantiate(prefab, origin.position, origin.rotation);
+        InvalidateTowerReferenceCache();
+        hasTower = true;
+        EnsureTowerHpBarBinding();
+        RefreshSlotVisualState();
     }
 
     public bool TryRepairTower(PlayerInteractor interactor)
@@ -476,7 +524,7 @@ public class TowerSlot : MonoBehaviour, IInteractable
 
     /// <summary>Restores this slot directly to the given occupied/empty state and HP, bypassing resource costs
     /// (day-checkpoint restore).</summary>
-    public void RestoreTowerInternal(bool hasTowerSnapshot, float hp)
+    public void RestoreTowerInternal(bool hasTowerSnapshot, int tier, float hp)
     {
         if (!hasTowerSnapshot)
         {
@@ -492,9 +540,11 @@ public class TowerSlot : MonoBehaviour, IInteractable
             return;
         }
 
-        if (!hasTower || currentTower == null)
+        TowerData data = TowerDataForTier(tier) ?? startingTowerData;
+        if (!hasTower || currentTower == null || CurrentTower == null || CurrentTower.Data != data)
         {
-            PlaceTowerInternal(ArrowTowerTowerId);
+            if (data != null && data.TowerPrefab != null)
+                SpawnTower(data.TowerPrefab);
         }
 
         if (TryGetCurrentTowerComponent(out ArrowTower tower))
@@ -561,56 +611,6 @@ public class TowerSlot : MonoBehaviour, IInteractable
 
         tower = cachedArrowTower;
         return tower != null;
-    }
-
-    private void EnsureCurrentTowerReference()
-    {
-        if (currentTower != null)
-        {
-            hasTower = true;
-            return;
-        }
-
-        if (!hasTower)
-        {
-            return;
-        }
-
-        Transform origin = spawnPoint != null ? spawnPoint : transform;
-        ArrowTower[] sceneTowers = FindObjectsByType<ArrowTower>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        float maxDistanceSqr = Mathf.Max(0.01f, towerReferenceSearchRadius) * Mathf.Max(0.01f, towerReferenceSearchRadius);
-        float bestDistanceSqr = float.MaxValue;
-        ArrowTower nearest = null;
-
-        for (int i = 0; i < sceneTowers.Length; i++)
-        {
-            ArrowTower candidate = sceneTowers[i];
-            if (candidate == null)
-            {
-                continue;
-            }
-
-            float distSqr = (candidate.transform.position - origin.position).sqrMagnitude;
-            if (distSqr > maxDistanceSqr || distSqr >= bestDistanceSqr)
-            {
-                continue;
-            }
-
-            bestDistanceSqr = distSqr;
-            nearest = candidate;
-        }
-
-        if (nearest != null)
-        {
-            currentTower = nearest.gameObject;
-            InvalidateTowerReferenceCache();
-            EnsureTowerHpBarBinding();
-        }
-        else
-        {
-            hasTower = false;
-            InvalidateTowerReferenceCache();
-        }
     }
 
     private void EnsureTowerHpBarBinding()

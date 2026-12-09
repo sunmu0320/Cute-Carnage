@@ -391,13 +391,11 @@ public class StructureActionPanelUI : MonoBehaviour
 
         if (tierBadgeText != null) tierBadgeText.text = isEmpty ? "—" : $"T{selectedTowerSlot.CurrentTierNumber}";
 
-        // Installed towers stay non-interactable here: T1->T2+ goes through
-        // TowerUpgradeConfirmPanel (approved, not built), and no T2 data exists
-        // yet anyway - TowerSlot.TryUpgradeTower only handles the Empty case.
+        bool canUpgrade = isEmpty || selectedTowerSlot.NextTierData != null; // false at Max Tier
         if (upgradeButton != null)
         {
             upgradeButton.gameObject.SetActive(true);
-            upgradeButton.interactable = isEmpty && canAffordUpgrade;
+            upgradeButton.interactable = canUpgrade && canAffordUpgrade;
         }
         if (upgradeButtonText != null) upgradeButtonText.text = isEmpty ? "INSTALL" : "UPGRADE";
         if (upgradeWoodCountText != null) upgradeWoodCountText.text = upgradeWood.ToString();
