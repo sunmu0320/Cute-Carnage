@@ -54,11 +54,21 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 - **Approved design, 미구현:** Tower T1→T2+ 업그레이드 전 `TowerUpgradeConfirmPanel` 확인 팝업 (지금은 바로 업그레이드됨).
 - Play Mode 테스트는 사용자가 함.
 
-**상세 기록 → `Docs/Feature_Notes.md`** (각 기능의 구현 방식·수치·상태). 해당 기능을 건드릴 때만 그 단락을 읽고,
-바뀐 내용은 CLAUDE.md가 아니라 그 파일에 적는다. 목차: 게임 흐름/저장/일시정지, 밤 조명·안개, Day/Night HUD, 좀비 등장·경고 UI·군중,
-Bloom, 사운드, 타격/피 이펙트, 나무·고철·음식 채집, 밤 수리, 펜스·타워 망치질, 자원 획득 연출, 화면 흔들림, 좀비 피격 반응,
-사격 애니, 홈베이스 안개, 알려진 gap(GameOver/재시도, Structure 패널), 절벽 툴, 외곽 지형, 서쪽 마트(벽·지붕·선반·계산대·냉장고·기둥·랙),
-타워 T1~T4, 자원 노드 재생성 설계.
+## 상세 문서 (`Docs/Notes/`) — 건드릴 때만 읽기
+
+**CLAUDE.md 상한 10KB.** 여기엔 규칙·확정 아키텍처·주의점·이 목차만 둔다. 기능/에셋 상세는 아래 주제 문서에 적는다.
+작업 전에 건드리는 코드/에셋에 해당하는 문서**만** 읽고, 바꾼 뒤 그 문서를 갱신한다. 새 주제면 표에 한 줄 추가.
+문서 하나가 15KB를 넘으면 더 잘게 나눈다 (예: `Map_WestMart_Fixtures.md`).
+
+| 건드리는 것 | 읽을 문서 |
+|---|---|
+| GameManager, SaveSystem, DayCheckpoint, 메뉴/일시정지/GameOver UI, 설정 | `GameFlow_Save.md` |
+| 밤 조명·안개, DayNightHUD, SimpleZombieSpawner, Zombie, ZombieCrowd, 경고 UI, HomeFogZone | `Night_Zombies.md` |
+| PlayerAutoCombat, 사격 애니, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, Bloom | `Combat_VFX_Audio.md` |
+| ResourceNode(Registry), PlayerInteractor 채집, TreeChopFX/ScrapFX/FoodFX, ResourcePickupFX | `Gathering.md` |
+| FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
+| CliffShape/CliffMeshBuilder, PerimeterCliffBuilder | `Map_Tools.md` |
+| `Prefabs/Map/Mart/`, `Art/Buildings/Mart/`, `Mall_1F` | `Map_WestMart.md` |
 
 `Single_Scene_Migration_Proposal.md`는 이 마이그레이션이 완료되기 전에
 작성된 계획 문서로, 지금은 **참조용 과거 작업물**이다 — 더 이상
@@ -69,7 +79,7 @@ Bloom, 사운드, 타격/피 이펙트, 나무·고철·음식 채집, 밤 수�
 1. `Cute_Carnage_GDD_2.0V.md` — 게임 디자인 문서, 확정 기준 문서
 2. `Cute_Carnage_Game_Structure_Guide2.0V.md` — 기술 아키텍처 기준 문서, 확정
 3. `CLAUDE.md` (이 문서) — 작업 규칙, 확정
-- `Docs/Feature_Notes.md` — 기능/에셋 상세 기록 (CLAUDE.md에서 옮김).
+- `Docs/Notes/*.md` — 기능/에셋 상세 기록 (위 표).
 - `VFX_Catalog.md` — 프로젝트의 모든 이펙트/파티클 팩 재료(텍스처·메시·머티리얼)와 조립 레시피. 이펙트 작업 시
    팩을 다시 조사하지 말고 이 문서부터 볼 것. 팩을 추가/삭제하면 갱신.
 4. `PROJECT_HANDOFF.md`, `Single_Scene_Migration_Proposal.md` — **참조용
@@ -98,7 +108,7 @@ Bloom, 사운드, 타격/피 이펙트, 나무·고철·음식 채집, 밤 수�
 - `HUDController.ResolveMissingSources()` (Assets/Scripts/UI/HUDController.cs)
   — `Update()`에서 ~1초 간격(`nextSourceResolveTime`)으로 self-heal 폴링 중.
   규칙 6 위반. 단일 씬 마이그레이션과 무관하게 별도 작업으로 리팩터할 것.
-- 자원 노드 소진 + 재생성 — **Verified**. 확정 설계(1회 채집 소진, 3~5일 재생성, delta save)는 `Docs/Feature_Notes.md` 끝.
+- 자원 노드 소진 + 재생성 — **Verified**. 확정 설계(1회 채집 소진, 3~5일 재생성, delta save)는 `Docs/Notes/Gathering.md` 끝.
 
 
 ## graphify
