@@ -93,7 +93,7 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
     }
 
     // Damage / Repair
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, Vector3? attackerPosition = null)
     {
         EnsureValidState();
 
@@ -105,7 +105,7 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
 
         if (!isDestroyed)
         {
-            StructureDamageEvents.Report(this);
+            StructureDamageEvents.Report(this, attackerPosition);
         }
 
         currentHp = Mathf.Max(0f, currentHp - amount);

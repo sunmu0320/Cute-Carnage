@@ -95,14 +95,14 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
         TryFireAtTarget();
     }
 
-    public void TakeDamage(float damageAmount)
+    public void TakeDamage(float damageAmount, Vector3? attackerPosition = null)
     {
         if (damageAmount <= 0f || isDestroyed)
         {
             return;
         }
 
-        StructureDamageEvents.Report(this);
+        StructureDamageEvents.Report(this, attackerPosition);
         currentHp = Mathf.Clamp(currentHp - damageAmount, 0f, MaxHp);
 
         if (currentHp <= 0f)

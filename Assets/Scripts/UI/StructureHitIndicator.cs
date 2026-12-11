@@ -51,7 +51,7 @@ public class StructureHitIndicator : MonoBehaviour
         StructureDamageEvents.Damaged -= HandleDamaged;
     }
 
-    private void HandleDamaged(Component structure)
+    private void HandleDamaged(Component structure, Vector3 hitDirection)
     {
         if (structure == null || arcTemplate == null || !TryGetScreenDirection(structure.transform.position, out _))
             return;

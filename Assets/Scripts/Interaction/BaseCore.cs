@@ -37,14 +37,14 @@ public class BaseCore : MonoBehaviour, IStructureHpSource
     }
 #endif
 
-    public void TakeDamage(float amount)
+    public void TakeDamage(float amount, Vector3? attackerPosition = null)
     {
         if (amount <= 0f || IsDestroyed)
         {
             return;
         }
 
-        StructureDamageEvents.Report(this);
+        StructureDamageEvents.Report(this, attackerPosition);
         currentHp = Mathf.Clamp(currentHp - amount, 0f, maxHp);
 
         if (currentHp > 0f)

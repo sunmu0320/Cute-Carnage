@@ -29,9 +29,25 @@
   `EndGatherState`는 인터랙터가 비활성(GameOver)이면 이동 잠금을 풀지 않음. 소리 칸 `hammerSounds`/`buildCompleteSounds`(파일 없음).
   `DayTimeTester` B키 일괄 설치는 그대로 즉시. — **Verified** (2026-12-02 사용자 Play Mode 확인 — 연기 모양·크기 "합격"; 망치 타이밍·취소 경로는 따로 확인 안 됨).
 
-- **구조물 피격 화면 흔들림 (2026-11-05):** `CameraFollow`가 `StructureDamageEvents.Damaged`를 구독해 trauma를 더함
-  (BaseCore 0.6 / ArrowTower 0.45 / 펜스 0.35, 최대 1). 구조물마다 0.5초에 1번만, 플레이어에서 10m 안은 100% → 30m에서 0.
-  흔들림 = trauma² × 0.25m 위치만(회전 없음), 초당 3씩 감소. 흔들리는 동안만 계산(규칙 6 장식 예외), timeScale 0·자유 카메라(F8)에선 없음.
+- **구조물 피격 카메라 kick (2026-12-10 교체, **Verified** 2026-12-10 사용자 Play Mode "괜찮음"; 이전 2026-11-05 Perlin trauma 진동은 삭제):**
+  `StructureDamageEvents.Damaged(structure, hitDirection)` — hitDirection = 좀비→구조물 수평 방향(정규화). `BaseCore`/`FenceSegment`/`ArrowTower`
+  `TakeDamage(amount, attackerPosition?)`에 `Zombie`가 자기 위치를 넘김. 공격자 없음(디버그 데미지) = 0 → 카메라가 플레이어→구조물 방향으로 대체.
+  `CameraFollow`: 맞은 방향으로 `kickDistance`(0.3m) × 세기(Core 0.6 / 타워 0.4 / 펜스 0.3, 씬 값) × 거리감쇠(10m 100% → 30m 0)만큼
+  `kickOutTime` 0.05초에 밀리고 `kickReturnTime` 0.2초에 SmoothStep으로 복귀. 새 kick은 현재 위치에서 다시 시작(누적·상쇄 없음).
+  제한: 구조물별 0.5초 + 전체 `kickGlobalCooldown` 0.15초. 나무 쓰러짐(`CameraFollow.Shake`) = 아래로 kick(전체 쿨다운 무시).
+  설정 토글 `ShakeEnabled` 그대로. 이유: 펜스 여러 개가 동시에 맞으면 trauma가 계속 0.5~1에 머물러 40Hz 진동이 멈추지 않았음.
+
+- **카메라 스크롤 줌 (2026-12-10, **Verified** 2026-12-10 사용자 Play Mode "괜찮음"):** `CameraFollow`의 기존 `offset` 필드 삭제,
+  near/default/far 리그(거리 m, 캐릭터 뒤 지면 기준 고도각°) 사이를 zoom 0~2로 보간. 기본 (18.7m, 74.5°) = 예전 offset (0,18,−5)와 같은 위치.
+  near (6m, 35°) = 정면 쪽으로 기울어짐, far (35m, 78°) = 내려다봄 (far 상한은 사용자가 조정 예정).
+  `screenBelowCenter` 0.1 = 줌과 무관하게 발이 화면 중앙보다 화면 높이의 10% 아래 (예전 고정 구도는 약 12%).
+  yaw는 에디터 회전의 yaw 고정. 휠은 UI 위·일시정지 중엔 무시, F8 자유 카메라는 기존 동작 그대로.
+  성능 측정 (2026-12-10, 사용자 Profiler): PlayerLoop 평소 ~9ms, GPU 24~26% → 줌용 최적화 보류. 낙폭(40~50FPS)은 EditorLoop 스파이크 + 물리 따라잡기(17회).
+  정적 측정: 근접 줌(35°)은 지평선까지 보여 가장 무거움(far clip 1000) — 필요해지면 far clip ~150m. 고폴리 AI 메시(캔 7~10k, 돌 3k×835) decimate는 나중.
+
+- **카메라 look-ahead (2026-12-10, **Verified** 2026-12-10 사용자 Play Mode "괜찮음"):** 타겟 이동속도(수평)를 `lookAheadFullSpeed`(5m/s)로 나눠 최대 1,
+  × 리드 거리만큼 앞으로. `lookAheadSmoothTime` 0.8초 SmoothDamp라 짧은 방향 전환은 무시, 멈추면 천천히 복귀.
+  낮 `lookAheadDay` 2.5m / 밤 `lookAheadNight` 0(꺼짐) — `GameManager.OnPhaseChanged`로 한 번만 전환(Start에서 구독). 원거리 줌으로 갈수록 0으로 줄어듦.
   설정 `Screen Shake` 토글(`SettingsPanelUI`, PlayerPrefs `settings.screenShake`, 메인·일시정지 메뉴 둘 다). 부서질 때도 같은 세기
   — 부서질 때 더 세게는 **Planned**. — **Reported implemented** (Play Mode: 세기·쿨다운·거리 감쇠·끄기 값 확인; 체감은 사용자 확인 전).
 

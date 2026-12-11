@@ -738,7 +738,8 @@ public class Zombie : MonoBehaviour
             currentTargetTransform = bestFence.transform;
             currentTargetCollider = bestCollider;
             hasDetectedCombatTarget = true;
-            LogFrontTargetChange($"front:{currentTargetKind}:{bestFence.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestFence.name}");
+            if (enableFrontTargetDebugLogs) // skip building the strings when logs are off (per-frame GC)
+                LogFrontTargetChange($"front:{currentTargetKind}:{bestFence.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestFence.name}");
             return;
         }
 
@@ -749,7 +750,8 @@ public class Zombie : MonoBehaviour
             currentTargetTransform = bestTower.transform;
             currentTargetCollider = bestCollider;
             hasDetectedCombatTarget = true;
-            LogFrontTargetChange($"front:{currentTargetKind}:{bestTower.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestTower.name}");
+            if (enableFrontTargetDebugLogs) // skip building the strings when logs are off (per-frame GC)
+                LogFrontTargetChange($"front:{currentTargetKind}:{bestTower.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestTower.name}");
             return;
         }
 
@@ -760,7 +762,8 @@ public class Zombie : MonoBehaviour
             currentTargetTransform = bestPlayer.transform;
             currentTargetCollider = bestCollider;
             hasDetectedCombatTarget = true;
-            LogFrontTargetChange($"front:{currentTargetKind}:{bestPlayer.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestPlayer.name}");
+            if (enableFrontTargetDebugLogs) // skip building the strings when logs are off (per-frame GC)
+                LogFrontTargetChange($"front:{currentTargetKind}:{bestPlayer.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestPlayer.name}");
             return;
         }
 
@@ -771,7 +774,8 @@ public class Zombie : MonoBehaviour
             currentTargetTransform = bestTransform != null ? bestTransform : bestBaseCore.transform;
             currentTargetCollider = bestBaseCore.AttackCollider;
             hasDetectedCombatTarget = true;
-            LogFrontTargetChange($"front:{currentTargetKind}:{bestBaseCore.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestBaseCore.name}");
+            if (enableFrontTargetDebugLogs) // skip building the strings when logs are off (per-frame GC)
+                LogFrontTargetChange($"front:{currentTargetKind}:{bestBaseCore.GetInstanceID()}", $"Front target selected: {currentTargetKind} {bestBaseCore.name}");
             return;
         }
 
@@ -1060,11 +1064,11 @@ public class Zombie : MonoBehaviour
 
         if (pendingAttackKind == TargetKind.Fence)
         {
-            pendingAttackFence.TakeDamage(attackDamage * fenceDamageMultiplier);
+            pendingAttackFence.TakeDamage(attackDamage * fenceDamageMultiplier, transform.position);
         }
         else if (pendingAttackKind == TargetKind.Tower)
         {
-            pendingAttackTower.TakeDamage(attackDamage);
+            pendingAttackTower.TakeDamage(attackDamage, transform.position);
         }
         else if (pendingAttackKind == TargetKind.Player)
         {
@@ -1073,7 +1077,7 @@ public class Zombie : MonoBehaviour
         }
         else if (pendingAttackKind == TargetKind.BaseCore)
         {
-            pendingAttackBaseCore.TakeDamage(attackDamage);
+            pendingAttackBaseCore.TakeDamage(attackDamage, transform.position);
         }
 
         if (zombieData != null)
