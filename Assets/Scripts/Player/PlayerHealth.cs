@@ -37,6 +37,7 @@ public class PlayerHealth : MonoBehaviour
     public int MaxHealth => maxHealth;
     public int CurrentHealth => currentHealth;
     public bool IsDead => currentHealth <= 0;
+    public event System.Action Hit;
 
     private void Awake()
     {
@@ -73,6 +74,13 @@ public class PlayerHealth : MonoBehaviour
             return;
 
         SetHealth(currentHealth - amount);
+        if (!IsDead) Hit?.Invoke();
+    }
+
+    public void TakeStarvationDamage(int amount)
+    {
+        if (amount > 0 && !IsDead)
+            SetHealth(currentHealth - amount);
     }
 
     public void Heal(int amount)

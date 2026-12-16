@@ -21,6 +21,8 @@ MonoBehaviour:
   damage: 19
   attackInterval: 0.9
   attackRange: 15
+  fireSound: {fileID: 8300000, guid: 31e52cde6890f6745bff1e9012599fd3, type: 3}
+  fireVolume: 0.5
   installWoodCost: 1
   installScrapCost: 1
   repairAmount: 50

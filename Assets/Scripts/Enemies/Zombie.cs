@@ -20,6 +20,7 @@ public class Zombie : MonoBehaviour
 
     private static readonly Vector2 GroanGapSeconds = new Vector2(3f, 7f);
     private static float nextGroanTime;
+    private static float nextDeathSoundTime;
 
     private static readonly System.Collections.Generic.List<Zombie> active = new System.Collections.Generic.List<Zombie>();
 
@@ -248,7 +249,7 @@ public class Zombie : MonoBehaviour
         if (zombieData != null)
         {
             // Gap so a burst of emerging zombies doesn't stack 20 screams in one frame.
-            SfxPlayer.Play(zombieData.emergeScreams, transform.position, zombieData.emergeScreamVolume, 0.15f);
+            SfxPlayer.Play(SfxCategory.ZombieVoice, zombieData.emergeScreams, transform.position, zombieData.emergeScreamVolume, 0.15f);
         }
     }
 
@@ -1082,7 +1083,7 @@ public class Zombie : MonoBehaviour
 
         if (zombieData != null)
         {
-            SfxPlayer.Play(zombieData.attackSounds, transform.position, zombieData.attackImpactVolume);
+            SfxPlayer.Play(SfxCategory.Combat, zombieData.attackSounds, transform.position, zombieData.attackImpactVolume);
         }
 
         ClearPendingAttack();
@@ -1330,7 +1331,7 @@ public class Zombie : MonoBehaviour
         FlashWhite();
         if (zombieData != null)
         {
-            SfxPlayer.Play(zombieData.hitSound, transform.position, zombieData.hitVolume, 0.05f);
+            SfxPlayer.Play(SfxCategory.Combat, zombieData.hitSound, transform.position, zombieData.hitVolume, 0.05f);
         }
 
         if (knockDirection != Vector3.zero)
@@ -1414,6 +1415,24 @@ public class Zombie : MonoBehaviour
         }
     }
 
+    /// <summary>Only some deaths cry out (deathSoundChance), and never within deathSoundGap of the last one.</summary>
+    private void TryDeathSound()
+    {
+        if (zombieData == null || zombieData.deathSounds == null || zombieData.deathSounds.Length == 0 || Random.value >= zombieData.deathSoundChance)
+        {
+            return;
+        }
+
+        // Second check: a leftover static from a previous Play session (Time.time restarted) must not block it.
+        if (Time.time < nextDeathSoundTime && nextDeathSoundTime - Time.time <= zombieData.deathSoundGap)
+        {
+            return;
+        }
+
+        nextDeathSoundTime = Time.time + zombieData.deathSoundGap;
+        SfxPlayer.Play(SfxCategory.ZombieVoice, zombieData.deathSounds, transform.position, zombieData.deathVolume);
+    }
+
     /// <summary>One groan at a time across all zombies, then a random GroanGapSeconds cooldown.</summary>
     private void TryGroan()
     {
@@ -1429,7 +1448,7 @@ public class Zombie : MonoBehaviour
         }
 
         nextGroanTime = Time.time + Random.Range(GroanGapSeconds.x, GroanGapSeconds.y);
-        SfxPlayer.Play(zombieData.groanSounds, transform.position, zombieData.groanVolume);
+        SfxPlayer.Play(SfxCategory.ZombieVoice, zombieData.groanSounds, transform.position, zombieData.groanVolume);
     }
 
     /// <summary>Every renderer shows hitFlashMaterial for hitFlashSeconds; a hit during the flash restarts it.</summary>
@@ -1491,10 +1510,7 @@ public class Zombie : MonoBehaviour
         emergeTimer = 0f; // dies where it is; the Death trigger overrides the Emerge clip
         AliveZombieCount = Mathf.Max(0, AliveZombieCount - 1);
         Died?.Invoke(this);
-        if (zombieData != null)
-        {
-            SfxPlayer.Play(zombieData.deathSound, transform.position, zombieData.deathVolume);
-        }
+        TryDeathSound();
 
         ClearPendingAttack();
         ClearTargetSelection();

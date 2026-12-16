@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995891f8ee404244397fc95f83bdd1f9, type: 3}
+  m_Name: GatherScrap
+  m_EditorClassIdentifier: Assembly-CSharp::GatherActionData
+  resourceType: 2
+  requiredTool: {fileID: 11400000, guid: d1cc785c3ccef5145a0c1a4ab3aa52ca, type: 2}
+  clip: {fileID: 6325965754262609008, guid: 5a9417e0aeb3faa449a9113d9a21708d, type: 3}
+  basePlaybackSpeed: 1
+  finishRecovery: 1
+  timedHitInterval: 0
+  impactHeight: 0
+  wobbleAngles: {x: 0, y: 0}
+  hitSounds: []
+  hitVolume: 0.7
+  completeSounds:
+  - {fileID: 8300000, guid: 445c27c7355149d4594fcefdcb1bc069, type: 3}
+  completeVolume: 0.5

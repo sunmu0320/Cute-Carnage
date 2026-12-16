@@ -19,8 +19,10 @@ MonoBehaviour:
   towerPrefab: {fileID: 2005347959993295351, guid: 7563e4bf939dd0b4899651e1634f0dcb, type: 3}
   maxHp: 80
   damage: 7
-  attackInterval: 1.5
+  attackInterval: 0.77
   attackRange: 12
+  fireSound: {fileID: 8300000, guid: 31e52cde6890f6745bff1e9012599fd3, type: 3}
+  fireVolume: 0.487
   installWoodCost: 1
   installScrapCost: 1
   repairAmount: 20

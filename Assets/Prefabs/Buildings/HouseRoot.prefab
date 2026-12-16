@@ -223,7 +223,7 @@ Transform:
   m_GameObject: {fileID: 7721541896217615701}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0.32, y: 0, z: 5.66}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -317,6 +317,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::HouseRoofVisibility
   roofObject: {fileID: 904287438372999472}
+  keepShadows: 0
   playersInsideCount: 0
 --- !u!1 &7877807658604206686
 GameObject:
@@ -431,13 +432,13 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 9144381590871937734}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.0015921192, y: -0, z: -0, w: 0.99999875}
-  m_LocalPosition: {x: 11.67, y: 0, z: 5.63}
+  m_LocalRotation: {x: -0.2255232, y: -0, z: -0, w: 0.97423786}
+  m_LocalPosition: {x: 11.670001, y: 3.926, z: 4.738}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 2899149079124730693}
-  m_LocalEulerAnglesHint: {x: 0.182, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -26.067, y: 0, z: 0}
 --- !u!65 &306956842701531379
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -457,8 +458,8 @@ BoxCollider:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Size: {x: 2.1019707, y: 0.5682616, z: 0.9872818}
-  m_Center: {x: -10.445118, y: 0.0582799, z: -8.795242}
+  m_Size: {x: 2.1019707, y: 0.5682616, z: 1.281125}
+  m_Center: {x: -10.445118, y: 0.058357794, z: -8.942223}
 --- !u!1 &9175733143807006432
 GameObject:
   m_ObjectHideFlags: 0

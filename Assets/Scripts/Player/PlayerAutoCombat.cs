@@ -41,8 +41,11 @@ private float targetRefreshTimer;
     private float feedbackTimer;
     private readonly Collider[] hitBuffer = new Collider[64];
 
+    private PlayerInteractor interactor;
+
     private void Awake()
     {
+        interactor = GetComponent<PlayerInteractor>();
         if (weaponController == null)
         {
             weaponController = GetComponent<PlayerWeaponController>();
@@ -106,6 +109,13 @@ private float targetRefreshTimer;
 
     private void Update()
     {
+        if (interactor != null && interactor.IsGathering)
+        {
+            currentTarget = null;
+            UpdateShootLayerWeight();
+            UpdateAttackFeedback();
+            return;
+        }
         WeaponData weaponData = GetCurrentWeaponData();
         if (weaponData == null)
         {
@@ -204,7 +214,7 @@ private float targetRefreshTimer;
             bodyAnimator.SetTrigger(ShootHash); // release (Recoil), then re-draw and hold until the next shot
         }
 
-        SfxPlayer.Play(weaponData.releaseSounds, transform.position, weaponData.releaseVolume);
+        SfxPlayer.Play(SfxCategory.Combat, weaponData.releaseSounds, transform.position, weaponData.releaseVolume);
         TriggerAttackFeedback();
 
         if (!feedbackInitialized && logAttacksWhenNoFeedbackRoot)

@@ -73,6 +73,8 @@ public class GameManager : MonoBehaviour
     private PlayerHealth boundPlayerHealth;
     private DayCheckpoint lastDayCheckpoint;
     private readonly ResourceNodeRegistry resourceNodeRegistry = new ResourceNodeRegistry();
+    // Gym can drive phase transitions manually even with its GameManager disabled.
+    private bool IsCampaign => gameObject.scene.name == "Day";
     private Coroutine gameOverPanelDelayCoroutine;
     [SerializeField, Min(0f)] private float victoryPanelDelaySeconds = 2f;
     private GamePhase currentPhase = GamePhase.Unknown;
@@ -477,7 +479,7 @@ public class GameManager : MonoBehaviour
     private void EnterVictory()
     {
         LogTransition($"Victory: survived {FinalDay} nights.");
-        SaveSystem.Delete();
+        if (IsCampaign) SaveSystem.Delete();
         currentPhase = GamePhase.Victory;
         SetPlayerInputLocked(true);
         SetZombiesFrozen(true);
@@ -701,9 +703,10 @@ public class GameManager : MonoBehaviour
         }
 
         checkpoint.depletedResourceNodes = resourceNodeRegistry.CaptureState();
+        checkpoint.partialResourceNodes = resourceNodeRegistry.CapturePartialState();
 
         lastDayCheckpoint = checkpoint;
-        SaveSystem.Write(ToSaveData(checkpoint));
+        if (IsCampaign) SaveSystem.Write(ToSaveData(checkpoint));
         LogTransition(
             $"Captured day checkpoint for Day {currentDay}: baseHp={checkpoint.baseCoreHp:0.#}, " +
             $"wood={checkpoint.resourceState.wood} scrap={checkpoint.resourceState.scrap} food={checkpoint.resourceState.food}, " +
@@ -716,7 +719,7 @@ public class GameManager : MonoBehaviour
     /// Returns false when nothing was loaded (new game).</summary>
     private bool LoadSaveIfRequested()
     {
-        if (!SaveSystem.LoadOnNextStart)
+        if (!IsCampaign || !SaveSystem.LoadOnNextStart)
         {
             return false;
         }
@@ -775,6 +778,8 @@ public class GameManager : MonoBehaviour
         {
             data.depletedNodes.Add(new NodeSave { id = kv.Key, respawnDay = kv.Value });
         }
+        foreach (var kv in checkpoint.partialResourceNodes)
+            data.partialNodes.Add(new PartialNodeSave { id = kv.Key, remaining = kv.Value });
 
         return data;
     }
@@ -822,6 +827,13 @@ public class GameManager : MonoBehaviour
         foreach (NodeSave node in data.depletedNodes)
         {
             checkpoint.depletedResourceNodes[node.id] = node.respawnDay;
+        }
+        if (data.partialNodes != null)
+        {
+            foreach (var node in data.partialNodes)
+                if (node != null && !string.IsNullOrEmpty(node.id) && node.remaining > 0 &&
+                    !checkpoint.depletedResourceNodes.ContainsKey(node.id))
+                    checkpoint.partialResourceNodes[node.id] = node.remaining;
         }
 
         return checkpoint;
@@ -885,7 +897,7 @@ public class GameManager : MonoBehaviour
             slot.RestoreTowerInternal(snapshot.hasTower, snapshot.tier, snapshot.currentHp);
         }
 
-        resourceNodeRegistry.RestoreState(lastDayCheckpoint.depletedResourceNodes);
+        resourceNodeRegistry.RestoreState(lastDayCheckpoint.depletedResourceNodes, lastDayCheckpoint.partialResourceNodes);
 
         LogTransition($"Restored day checkpoint: baseHp={lastDayCheckpoint.baseCoreHp:0.#}.");
     }

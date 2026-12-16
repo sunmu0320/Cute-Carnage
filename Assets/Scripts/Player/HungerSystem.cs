@@ -85,7 +85,7 @@ public class HungerSystem : MonoBehaviour
         if (wholeDamage <= 0)
             return;
 
-        playerHealth.TakeDamage(wholeDamage);
+        playerHealth.TakeStarvationDamage(wholeDamage);
         starvationDamageAccumulator -= wholeDamage;
     }
 

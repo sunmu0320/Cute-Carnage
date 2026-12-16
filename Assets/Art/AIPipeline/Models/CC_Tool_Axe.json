@@ -1,0 +1,35 @@
+{
+  "name": "CC_Tool_Axe",
+  "category": "Tool",
+  "fbx": "CC_Tool_Axe.fbx",
+  "triangles": 1155,
+  "source_triangles": 1155,
+  "size": {
+    "x": 0.6,
+    "y": 0.6,
+    "z": 0.1656
+  },
+  "textures": {
+    "albedo": "Textures/CC_Tool_Axe_hand_axe_3d_model_basecolor.jpg",
+    "normal": "Textures/hand_axe_3d_model_normal.png"
+  },
+  "collider": "convex",
+  "lods": [
+    {
+      "name": "CC_Tool_Axe_LOD0",
+      "triangles": 1155
+    },
+    {
+      "name": "CC_Tool_Axe_LOD1",
+      "triangles": 576
+    },
+    {
+      "name": "CC_Tool_Axe_LOD2",
+      "triangles": 288
+    }
+  ],
+  "removed_loose_parts": 0,
+  "warnings": [
+    "fixed 3 inverted faces"
+  ]
+}

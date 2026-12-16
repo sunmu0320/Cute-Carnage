@@ -1,9 +1,10 @@
 using UnityEngine;
 
-/// <summary>Receives the logging clip's axe-contact animation event (set in logging.fbx import settings) on
-/// the Animator's object and forwards it to PlayerInteractor, which counts it as one chop.</summary>
+/// <summary>Forward gathering events only. StructureWork also emits the legacy chop event.</summary>
 public class PlayerChopEventRelay : MonoBehaviour
 {
+    static readonly int WoodState = Animator.StringToHash("Base Layer.GatherWood");
+    static readonly int ScrapState = Animator.StringToHash("Base Layer.GatherScrap");
     private PlayerInteractor interactor;
 
     private void Awake()
@@ -11,9 +12,14 @@ public class PlayerChopEventRelay : MonoBehaviour
         interactor = GetComponentInParent<PlayerInteractor>();
     }
 
-    public void AnimationEvent_ChopHit()
+    public void AnimationEvent_ChopHit(AnimationEvent contact) => AnimationEvent_GatherHit(contact);
+
+    public void AnimationEvent_GatherHit(AnimationEvent contact)
     {
-        if (interactor != null)
-            interactor.OnChopHit();
+        if (interactor == null || !contact.isFiredByAnimator) return;
+        var state = contact.animatorStateInfo;
+        if (state.fullPathHash == WoodState || state.fullPathHash == ScrapState)
+            interactor.OnGatherHit(contact.animatorClipInfo.clip, state.fullPathHash,
+                Mathf.FloorToInt(state.normalizedTime));
     }
 }

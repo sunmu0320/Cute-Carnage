@@ -1,5 +1,9 @@
 # 게임 흐름 · 저장 · 일시정지 · GameOver/재시도
 
+## 2026-12-15 채집 체크포인트
+
+Day 씬의 GameManager만 캠페인 체크포인트를 읽고 쓰거나 승리 시 삭제한다. Gym은 메모리에서만 테스트한다. 기지 체력이 0 이하이고 울타리와 포탑 슬롯이 모두 없는 이전 Gym 저장은 이어하기에서 제외한다. 버전 1에 선택 필드 partialNodes를 추가했다. 파일을 교체할 때 이전 파일 한 개를 save.json.bak으로 남긴다. 자동 복구는 하지 않는다.
+
 관련 코드/에셋: GameManager, SaveSystem, DayCheckpoint, MainMenuUI, PauseMenuUI, GameOverPanelUI, SettingsPanelUI
 
 상태 표기(Verified / Reported implemented / Approved design / Planned)는 CLAUDE.md 규칙 2와 같다. 이 주제를 수정하면 이 파일을 갱신한다.

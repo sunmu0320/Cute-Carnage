@@ -70,3 +70,7 @@ FBX `Mart_Fridge_2Door.fbx` 하나에 오브젝트 4개: `Body`(2×0.86×2.2m, �
 `PlayerInteractor`는 OverlapSphere로 찾으므로 상호작용은 막히지 않음. 배치 안 함. — **Reported implemented** (근접·게임 시점 캡처; 사용자 확인 전).
 **채소 매대 (2026-12-09):** 사용자 GPT 이미지 기준, 빈 매대(상품은 사용자가 올림). 프리팹 `ProduceBin`(2.0×1.2m, 윗면이 앞 0.6m → 뒤 1.0m로 기울어짐, 붉은 나무 몸통 + 0.15m 간격 판자 홈 + 모서리 기둥, 크림 테두리·칸막이로 3×2칸, 칸 바닥(밝은 나무)은 기운 면에서 0.09m 아래, 앞 위 가장자리 빨간 띠; 피벗 바닥 중앙, 앞 = 로컬 +Z, 루트 BoxCollider 2×1×1.2). FBX `Mart_ProduceBin.fbx`(184삼각형), `M_MartProduceBin`(M_MartColumn 사본, smoothness 0.25) = 64px 단색 칸 `T_MartProduceBin_BaseColor.png`. 원본 `.../West_Mart/Mart_ProduceBin/build_mart_produce_bin.py`(기운 면 좌표계 `P3(u, v, n)`으로 칸을 만듦). 배치 안 함. — **Reported implemented** (근접·게임 시점 캡처; 사용자 확인 전).
 
+
+**소품 폴더 정리 (2026-12-10):** 씬 맨 위에 흩어져 있던 소품 59개를 구역 `Props` 아래 종류별 그룹으로 이동(월드 위치 유지, 부모는 단위 변환).
+마트 = `Zone_West_MallStore/Props/{BrokenCars 12, Pallets 9, WoodenBoxes 5, Benches 2, Misc 2, Racks 10, ProduceBins 1}`,
+마을 = 기존 `Zone_South_RuinedVillage/Props/*`에 합침. `Mall_1F` 안쪽 구조와 이름은 그대로. 밭 프리팹(`Farm2&Props`)도 그대로.

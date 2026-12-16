@@ -255,6 +255,6 @@ public class TreeChopFX : MonoBehaviour
         chips.Emit(ThudChips);
 
         CameraFollow.Shake(basePosition + fallDirection * length * 0.5f, ThudShake);
-        SfxPlayer.Play(thudSounds, basePosition + fallDirection * length * 0.5f, thudVolume);
+        SfxPlayer.Play(SfxCategory.Player, thudSounds, basePosition + fallDirection * length * 0.5f, thudVolume);
     }
 }

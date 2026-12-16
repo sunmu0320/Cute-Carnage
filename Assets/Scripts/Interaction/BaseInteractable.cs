@@ -57,13 +57,12 @@ public abstract class BaseInteractable : MonoBehaviour, IInteractable
         if (!CanInteract(interactor))
             return;
 
-        OnInteract(interactor);
-
-        if (oneTimeUse)
+        if (OnInteract(interactor) && oneTimeUse)
             hasBeenUsed = true;
     }
 
-    protected abstract void OnInteract(PlayerInteractor interactor);
+    // A rejected attempt must not consume a one-time interaction.
+    protected abstract bool OnInteract(PlayerInteractor interactor);
 
     /// <summary>Makes a oneTimeUse interactable usable again (e.g. a regrown ResourceNode).</summary>
     protected void ResetUsage()

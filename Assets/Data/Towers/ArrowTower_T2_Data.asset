@@ -21,11 +21,13 @@ MonoBehaviour:
   damage: 10
   attackInterval: 1.3
   attackRange: 13
+  fireSound: {fileID: 8300000, guid: 31e52cde6890f6745bff1e9012599fd3, type: 3}
+  fireVolume: 0.5
   installWoodCost: 1
   installScrapCost: 1
   repairAmount: 30
   repairWoodCost: 1
   repairScrapCost: 1
   nextTower: {fileID: 11400000, guid: cbf55363f9fa60540b1ea269ab9d8cba, type: 2}
-  upgradeWoodCost: 6
+  upgradeWoodCost: 5
   upgradeScrapCost: 4

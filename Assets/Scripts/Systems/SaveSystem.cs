@@ -22,23 +22,27 @@ public static class SaveSystem
         if (File.Exists(FilePath)) File.Delete(FilePath);
     }
 
-    public static void Write(SaveData data)
+    public static void Write(SaveData data) => WriteFile(FilePath, data);
+
+    private static void WriteFile(string path, SaveData data)
     {
         data.version = Version;
         // Write-then-replace so a crash mid-write never leaves a truncated save.
-        string tmp = FilePath + ".tmp";
+        string tmp = path + ".tmp";
         File.WriteAllText(tmp, JsonUtility.ToJson(data, true));
-        if (File.Exists(FilePath)) File.Delete(FilePath);
-        File.Move(tmp, FilePath);
+        if (File.Exists(path)) File.Replace(tmp, path, null); // no .bak: nothing ever reads it
+        else File.Move(tmp, path);
     }
 
-    public static bool TryRead(out SaveData data)
+    public static bool TryRead(out SaveData data) => TryReadFile(FilePath, out data);
+
+    private static bool TryReadFile(string path, out SaveData data)
     {
         data = null;
-        if (!File.Exists(FilePath)) return false;
+        if (!File.Exists(path)) return false;
         try
         {
-            data = JsonUtility.FromJson<SaveData>(File.ReadAllText(FilePath));
+            data = JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
         }
         catch (Exception e)
         {
@@ -46,7 +50,9 @@ public static class SaveSystem
             return false;
         }
 
-        return data != null && data.version == Version && data.day >= 1;
+        // Legacy Gym snapshots have no base or build slots. Never load one into Day.
+        return data != null && data.version == Version && data.day >= 1 &&
+            (data.baseCoreHp > 0 || data.fences?.Count > 0 || data.towers?.Count > 0);
     }
 }
 
@@ -64,8 +70,11 @@ public class SaveData
     public List<FenceSave> fences = new List<FenceSave>();
     public List<TowerSave> towers = new List<TowerSave>();
     public List<NodeSave> depletedNodes = new List<NodeSave>();
+    // Optional in earlier version 1 saves. Missing entries mean full durability.
+    public List<PartialNodeSave> partialNodes = new List<PartialNodeSave>();
 }
 
 [Serializable] public class FenceSave { public string id; public bool hasFence; public int tier; public float hp; }
 [Serializable] public class TowerSave { public string id; public bool hasTower; public int tier; public float hp; } // tier 0 = old save = T1
 [Serializable] public class NodeSave { public string id; public int respawnDay; }
+[Serializable] public class PartialNodeSave { public string id; public int remaining; }

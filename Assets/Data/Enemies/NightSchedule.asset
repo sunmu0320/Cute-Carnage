@@ -15,81 +15,56 @@ MonoBehaviour:
   nights:
   - stream:
       zombies: []
-      intervalStart: 0.8
-      intervalEnd: 1.2
+      intervalStart: 1
+      intervalEnd: 1
     waves:
-    - delayFromPrevious: 10
+    - delayFromPrevious: 1
       groups:
       - zombie: {fileID: 0}
-        count: 10
+        count: 200
         allAround: 1
         from: 0
         arcWidth: 30
-        startDelay: 0.1
-        spawnInterval: 0.1
+        startDelay: 1
+        spawnInterval: 0.3
     - delayFromPrevious: 25
       groups:
       - zombie: {fileID: 0}
-        count: 20
-        allAround: 0
+        count: 15
+        allAround: 1
         from: 1
         arcWidth: 80
-        startDelay: 0
-        spawnInterval: 0.15
-    - delayFromPrevious: 40
-      groups:
-      - zombie: {fileID: 0}
-        count: 25
-        allAround: 0
-        from: 2
-        arcWidth: 90
-        startDelay: 0
-        spawnInterval: 0.15
+        startDelay: 1
+        spawnInterval: 0.2
   - stream:
       zombies: []
       intervalStart: 2.8
       intervalEnd: 1.1
     waves:
-    - delayFromPrevious: 40
+    - delayFromPrevious: 20
       groups:
       - zombie: {fileID: 0}
-        count: 23
+        count: 20
         allAround: 0
         from: 0
         arcWidth: 40
         startDelay: 0
         spawnInterval: 0.2
-    - delayFromPrevious: 90
+    - delayFromPrevious: 50
       groups:
       - zombie: {fileID: 0}
-        count: 40
+        count: 30
         allAround: 0
         from: 1
         arcWidth: 40
         startDelay: 0
-        spawnInterval: 0.15
-    - delayFromPrevious: 140
-      groups:
-      - zombie: {fileID: 0}
-        count: 46
-        allAround: 0
-        from: 2
-        arcWidth: 45
-        startDelay: 0
-        spawnInterval: 0.12
-      - zombie: {fileID: 0}
-        count: 23
-        allAround: 0
-        from: 3
-        arcWidth: 45
-        startDelay: 5
         spawnInterval: 0.15
   - stream:
       zombies: []
       intervalStart: 2.6
       intervalEnd: 1
     waves:
-    - delayFromPrevious: 40
+    - delayFromPrevious: 30
       groups:
       - zombie: {fileID: 0}
         count: 26
@@ -98,7 +73,7 @@ MonoBehaviour:
         arcWidth: 40
         startDelay: 0
         spawnInterval: 0.2
-    - delayFromPrevious: 90
+    - delayFromPrevious: 25
       groups:
       - zombie: {fileID: 0}
         count: 46
@@ -107,10 +82,10 @@ MonoBehaviour:
         arcWidth: 40
         startDelay: 0
         spawnInterval: 0.15
-    - delayFromPrevious: 140
+    - delayFromPrevious: 50
       groups:
       - zombie: {fileID: 0}
-        count: 52
+        count: 40
         allAround: 0
         from: 2
         arcWidth: 45

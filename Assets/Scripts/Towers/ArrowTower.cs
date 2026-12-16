@@ -425,6 +425,11 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
             projectileEndPoint,
             deferredTarget,
             deferredDamage);
+
+        if (towerData != null)
+        {
+            SfxPlayer.Play(SfxCategory.Combat, towerData.FireSound, firePoint.position, towerData.FireVolume);
+        }
     }
 
     private bool TryResolveHitAtFireTime(

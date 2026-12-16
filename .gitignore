@@ -70,3 +70,14 @@ SESSION_HANDOFF.md
 
 # AI pipeline raw downloads
 /AIPipelineGenerated/
+# Local secrets written by `elevenlabs onboard`
+/.env
+
+# Local-only: backups, art sources, tool caches, unused third-party packs (re-import from Asset Store)
+/EditorBackups/
+/ArtSource/
+/.serena/
+/Assets/UnityTechnologies/
+/Assets/UnityTechnologies.meta
+/Assets/ExplosiveLLC/
+/Assets/ExplosiveLLC.meta

@@ -1,5 +1,58 @@
 # 채집 · 자원
 
+## 2026-12-15 게이지 표시 범위 변경 (사용자 요청)
+
+- 부분 채집한 노드의 게이지는 채집 거리(`gatherDistance`)가 아니라 [E] 프롬프트가 뜨는 범위(`interactionRadius`, 가장 가까운 대상)에서 프롬프트와 함께 보인다. 취소 후 제자리에 서 있어도 숨기지 않는다(Phase 7의 "3초 뒤 숨김, 다시 다가와야 표시" 대체). 취소 직후 범위를 벗어나면 3초 동안만 남는다.
+- 이벤트 방식 채집(`timedHitInterval` 0)에서 타격 신호가 2.5초 안에 안 오면 비상 타이머로 진행하면서, 해당 동작마다 한 번 `[Gather] ... fallback timer` 경고를 띄운다. 원인은 Animator 상태 클립과 액션 Clip 불일치, 또는 클립에 이벤트 누락이다.
+- 세이브는 `File.Replace`로 덮어쓰되 `.bak`을 만들지 않는다(읽는 코드 없음).
+- **Reported implemented** — 컴파일만 확인, Play Mode 미확인.
+
+## 2026-12-15 고철 채집
+
+- PickaxeVisual은 Blender의 곡괭이를 AxeSocket 기준으로 변환한 메시와 색상 팔레트를 사용한다. Pickaxe의 기본 작업량은 3이다.
+- GatherScrap은 Chulsoo_Scrap.fbx의 Gather_Scrap_Pickaxe를 사용한다. 원본 30fps 1~30프레임 중 18프레임(17/30초)에 AnimationEvent_GatherHit을 받는다. 기존 벌목 이벤트도 동일한 클립 검사와 마지막 복귀 처리를 통과한다.
+- **Verified** — Gym에서 TryStartGather로 Barrel2와 MetalPile1 각각 고철 1개, Tree3 목재 1개를 얻었다. 배럴 체력 10 → 7 → 4 → 1 → 0과 마지막 동작 후 장착 해제를 확인했다. 전용 금속 타격음은 아직 없다.
+
+## 2026-12-15 Phase 8
+
+- Day 시작 체크포인트에 부분 채집 노드만 PersistentId와 남은 체력으로 기록한다. 당일 추가 진행은 다음 Day 시작 전에 재시도하거나 종료하면 되돌아간다. 획득 자원도 같은 체크포인트로 돌아간다.
+- 소진 상태가 부분 채집보다 우선한다. 재생성된 노드와 저장에 없는 노드는 최대 체력으로 복원한다. 이전 버전 1 파일에는 partialNodes가 없어도 된다.
+- **Verified** — Gym에서 다음 날 4/7/2로 저장한 목재·고철·음식의 JSON 복원, 소진 취소 및 지급량 롤백, 구형 데이터의 6/10/4 복원, 재생성 날짜 전후와 Gym의 캠페인 파일 불변을 확인했다. Day 미리보기에서 자원 ID 707개 모두 비어 있지 않고 고유했다.
+
+## 2026-12-15 Phase 7
+
+- 이동 입력은 채집 시작 후 0.3초부터 취소한다. 이전에 도착한 벌목 이벤트는 반영하고 다음 타격은 적용하지 않는다. 보상 지급 후에는 복귀 동작만 끊긴다. 건설과 수리는 이 규칙에서 제외한다.
+- 피격은 즉시 중단하고 채집 중 자동전투는 보류한다. 허기 피해는 피격으로 취급하지 않는다. 낮에 시작한 대상만 밤에 이어갈 수 있다. 밤에 취소한 뒤에는 다시 시작할 수 없다.
+- 취소 시 3초간 게이지를 유지하고 부분 채집한 노드에 다시 접근하면 남아 있는 진행률을 표시한다. 일시정지는 게임 시간과 작업을 함께 멈춘다. 이 단계에서는 노드 인스턴스에 진행도를 유지한다.
+- **Verified** — Gym에서 이동 판정 함수에 입력을 전달해 0.31초 취소 시 목재 체력 6, 첫 타격 후 4, 3초 후 게이지 숨김 및 재접근 표시, 피격 취소, 밤 전환 후 완료와 새 채집 거부, 복귀 취소 후 목재 1개 유지를 확인했다. 곡괭이 작업량 3 설정에서 게임 시간 0.6초 후 10 → 7, 범위 이탈과 음식 비활성화 시 도구 해제를 확인했다. 실제 키보드 및 Day 전투 검증은 별도다.
+
+## 2026-12-15 Phase 6
+
+- GatherWood는 철수의 Gather_Wood_Chop을 1배속으로 반복한다. 0.5초의 AnimationEvent_ChopHit을 해당 상태에서만 받아 반복 주기당 한 번 처리한다. StructureWork는 기존 logging을 유지한다. 이벤트 누락 시 기존 2.5초 대체 처리가 남아 있다.
+- 마지막 타격에 즉시 목재를 지급하고 나무 쓰러짐을 시작한다. FinishRecovery가 켜져 있으면 현재 주기가 끝날 때까지 도끼와 이동 잠금을 유지한다. WoodImpact 3종은 합성한 임시 효과음이다.
+- **Verified** — Gym 플레이 모드의 TryStartGather로 NoLeafTree와 Tree3에서 0.51, 1.51, 2.51 주기에 체력 4, 2, 0을 확인했다. 각각 목재 1개가 지급됐고 3.01 주기에 장착이 해제됐다. 타격음 재생과 TreeFall 오디오 소스 연결을 확인했다. E키와 Day 실플레이, 소리의 청감과 손 위치는 별도 확인 대상이다.
+
+## 2026-12-15 Phase 5
+
+- PlayerRoot의 PlayerGatherEquipment가 채집 시작 시 RequiredTool을 선택한다. 오른손 기준점은 철수의 AxeSocket, 왼손은 LeftHand 본이다. Tools 폴더의 각 GatherToolData에서 로컬 위치, 회전, 크기를 조정한다. 변경값은 다음 장착 때 반영된다.
+- 기존 손 장비는 채집 동안 숨기고 작업 종료 시 원래 활성 상태를 복구한다. 도구 모델은 플레이어별로 재사용하며 복제한 모델의 충돌체를 비활성화한다.
+- **Verified** — Gym에서 TryStartGather로 도끼와 집게 활성화, 곡괭이 데이터 선택, 충돌체 비활성, 세 보상 지급과 기존 장비 복귀를 확인했다. PlayerInteractor 비활성화 시 도끼가 숨겨졌다.
+- **Planned** — 곡괭이 모델은 미지정이다. 집게의 위치와 크기는 임시 보정값으로 전용 모션 제작 후 재검토한다. E키 직접 입력과 Day 플레이는 별도 확인이 필요하다.
+
+## 2026-12-15 Phase 4
+
+- **Verified** — PlayerLocomotion의 WorkAction(int)은 0 Locomotion, 1 GatherWood, 2 GatherScrap, 3 GatherFood, 4 StructureWork를 선택한다. 기존 IsGathering과 GatherType을 대체한다. 채집은 GatherActionData.ActionType으로 선택하고 건설과 수리는 별도로 시작한다.
+- GatherSpeed(float, 기본 1)는 세 채집 상태와 채집 타이머에만 적용한다. 기존 logging 클립의 기본 배속은 1.5다. 철수 전용 클립 교체 시 기본 배속과 타격 이벤트를 다시 확인한다. 고철과 음식은 임시 pickup 클립을 공유한다.
+- Gym에서 세 자원과 임시 FenceSlot 건설의 상태 진입, 목재·고철·음식 각 1개 지급, 울타리 설치와 이동 상태 복귀를 확인했다. E키와 Day 플레이는 테스트하지 않았다.
+
+## 2026-12-15 Phase 3
+
+- **Verified** — PlayerRoot의 PlayerInteractor가 입력과 대상 선택을 담당한다. PlayerGatherController는 자원별 GatherActionData와 작업량을 사용하고 PlayerStructureWork는 건설과 수리를 처리한다. PlayerWorkSession은 동시 작업을 막고 GatherProgressPresenter는 게이지를 관리한다.
+- **Verified** — Gym 플레이 모드에서 TryStartGather로 Tree3, Barrel2, TunaCan을 채집해 각각 1개를 받았다. 중복 시작은 모두 거절됐다. 임시 슬롯에서 울타리 설치, 체력 90에서 100으로 수리, 포탑 건설 후 IsBusy 해제를 확인했다. E키 입력과 Day 플레이는 이번 검증에서 제외했다.
+- **Planned** — 철수 전용 벌목 클립과 도구 장착은 후속 단계다. 기존 Animator와 타격 이벤트 연결은 유지한다.
+
+## 이전 구현 기록
+
 관련 코드/에셋: PlayerInteractor(채집), ResourceNode, ResourceNodeRegistry, TreeChopFX, ScrapFX, FoodFX, ResourcePickupFX, HUDController(자원 표시)
 
 상태 표기(Verified / Reported implemented / Approved design / Planned)는 CLAUDE.md 규칙 2와 같다. 이 주제를 수정하면 이 파일을 갱신한다.
@@ -73,3 +126,13 @@
     부여(+중복 검사)하는 에디터 메뉴를 만들 것 — 프리팹 에셋에 붙이면 모든
     인스턴스가 같은 ID를 공유하므로 금지.
 
+
+**마을 음식 재배치 (2026-12-10, 사용자 요청):** 남쪽 마을 음식 88 → 50. 밭(`Farm2&Props (1)(2)`)에 5+5, 건물 안 40
+(집 35 + Barn 3 + Church 2; 집은 `InteriorTrigger` 안쪽 바닥에 1개씩, 거리 80m 이내 12 / 80~140m 16 / 140m+ 12). 기존 노드를 옮겼고
+(PersistentId 유지) 38개는 삭제. 교회는 `WaterBlockers`(y=3 보이지 않는 막대)에 레이가 맞지 않게 `WallCollider_Floor`(상단 y≈1.2) 기준으로 놓음.
+— **Reported implemented** (에디터 집계로 확인, Play Mode 미확인).
+
+**자원 노드 폴더 정리 (2026-12-10):** 마을 = `Map_Blockout/Zone_South_RuinedVillage/Resources/{Woods 257, Foods 21, Scraps 50}`,
+마트 = `Zone_West_MallStore/Resources/Foods`(41, `Mall_1F`/프리팹 바깥 형제 그룹이라 PersistentId가 프리팹으로 안 올라감). 코드가 그룹 이름에 의존하지 않고
+PersistentId는 컴포넌트 값이라 계층을 옮겨도 안전. 마을 음식 50 중 29개는 `Farms/Farm2&Props (1)(2)` **프리팹 인스턴스 안**이라 폴더로 못 옮김(언팩 필요).
+홈베이스 근처 노드(나무 25·음식 3·고철 3)와 숲 나무 261은 아직 안 정리.

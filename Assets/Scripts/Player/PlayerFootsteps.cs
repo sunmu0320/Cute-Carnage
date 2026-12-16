@@ -13,7 +13,7 @@ public class PlayerFootsteps : MonoBehaviour
         // Walk and Run share a blend tree and both fire events; only the dominant clip counts.
         if (e.animatorClipInfo.weight > 0.5f)
         {
-            SfxPlayer.Play(footstepClips, transform.position, footstepVolume, 0.05f);
+            SfxPlayer.Play(SfxCategory.Player, footstepClips, transform.position, footstepVolume, 0.05f);
         }
     }
 }

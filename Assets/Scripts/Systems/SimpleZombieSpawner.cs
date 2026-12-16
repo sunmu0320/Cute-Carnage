@@ -264,7 +264,7 @@ public class SimpleZombieSpawner : MonoBehaviour
             }
         }
 
-        SfxPlayer.Play(waveStartScreams, position, waveStartScreamVolume, 0.5f, 0.05f);
+        SfxPlayer.Play(SfxCategory.Alert, waveStartScreams, position, waveStartScreamVolume, 0.5f, 0.05f);
     }
 
     private void UpdateWaveGroups(int waveIndex)

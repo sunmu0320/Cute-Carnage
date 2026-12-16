@@ -15,8 +15,8 @@ MonoBehaviour:
   zombieId: basic
   zombieType: 0
   targetPreference: 0
-  maxHp: 30
-  moveSpeed: 0
+  maxHp: 999
+  moveSpeed: 1
   attackDamage: 10
   attackRange: 1
   attackInterval: 1
@@ -36,16 +36,23 @@ MonoBehaviour:
   - {fileID: 8300000, guid: aac59ed2750f03442806bc6f299eed9e, type: 3}
   - {fileID: 8300000, guid: 20eff054d022eee489f5481fb616d66d, type: 3}
   emergeScreamVolume: 0.8
-  hitSound: {fileID: 0}
-  hitVolume: 0.6
+  hitSound: {fileID: 8300000, guid: e6e29726a71230b43876149a0519e971, type: 3}
+  hitVolume: 0.3
   groanSounds:
   - {fileID: 8300000, guid: daf29de7ab14ad14ea4caa611e45b203, type: 3}
   - {fileID: 8300000, guid: 99b36f09ae491574987afa98aaec869f, type: 3}
   - {fileID: 8300000, guid: 59c431e8fc038fa40a4f059902ab9307, type: 3}
   - {fileID: 8300000, guid: 58c7ab14a828e1e4aa8482ff01295a67, type: 3}
   groanVolume: 0.7
-  deathSound: {fileID: 0}
+  deathSounds:
+  - {fileID: 8300000, guid: 696db4c26a49da44cb7007f3af7af695, type: 3}
+  - {fileID: 8300000, guid: 5faf64bb8e62274448d4260e3586f945, type: 3}
+  - {fileID: 8300000, guid: dac593517e773c04f8d5b6c48a412592, type: 3}
+  - {fileID: 8300000, guid: 69167e6bfc3d9e647841d936684303a9, type: 3}
+  - {fileID: 8300000, guid: 1aca6dfffdbc9cb4ba4ba42e6f0ee38a, type: 3}
   deathVolume: 0.8
+  deathSoundChance: 0.4
+  deathSoundGap: 0.25
   attackSounds:
   - {fileID: 8300000, guid: 508b3705921b20042a634eb18d33cc09, type: 3}
   - {fileID: 8300000, guid: 74f314dad3ac82b4e8494d5c127a0e7b, type: 3}

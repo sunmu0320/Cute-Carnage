@@ -106,7 +106,7 @@ public class ScrapFX : MonoBehaviour
         instance.EmitBits(center + Vector3.up * pile.extents.y * 0.5f, Vector3.zero, CollectBits, 2f, 3f, 5f);
         instance.EmitSparks(center + Vector3.up * pile.extents.y * 0.5f, CollectSparks);
         instance.EmitDust(center, CollectDust, CollectDustSize.x, CollectDustSize.y, pile.extents.x);
-        SfxPlayer.Play(sounds, center, volume);
+        SfxPlayer.Play(SfxCategory.Player, sounds, center, volume);
     }
 
     private static bool EnsureInstance()

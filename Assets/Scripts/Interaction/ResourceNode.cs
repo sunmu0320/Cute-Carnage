@@ -13,6 +13,22 @@ public class ResourceNode : BaseInteractable
     [SerializeField, Tooltip("Amount granted when gathered.")]
     int amount = 1;
 
+    [SerializeField, Min(0), Tooltip("0 uses the resource default (Wood 6, Scrap 10, Food 4). Set a positive value to override it for this node.")]
+    int maxDurability;
+
+    int remaining = -1;
+    bool collected;
+
+    public int MaxDurability => maxDurability > 0 ? maxDurability : resourceType switch
+    {
+        ResourceType.Wood => 6,
+        ResourceType.Scrap => 10,
+        ResourceType.Food => 4,
+        _ => throw new System.ArgumentOutOfRangeException(nameof(resourceType))
+    };
+    public int CurrentDurability => remaining < 0 ? MaxDurability : remaining;
+    public float GatherProgress => 1f - (float)CurrentDurability / MaxDurability;
+
     [SerializeField, Tooltip("Animation style this node should use for gathering.")]
     GatherAnimationType gatherAnimationType = GatherAnimationType.Pickup;
 
@@ -39,7 +55,7 @@ public class ResourceNode : BaseInteractable
     public Transform GatherBarAnchor => gatherBarAnchor;
     public float GatherDistance => gatherDistance;
 
-    /// <summary>Scene-instance PersistentId used by ResourceNodeRegistry. Empty = node never depletes.</summary>
+    /// <summary>Scene-instance ID used to schedule regrowth.</summary>
     public string PersistentNodeId
     {
         get
@@ -54,10 +70,30 @@ public class ResourceNode : BaseInteractable
         AutoAssignAnchorsIfMissing();
     }
 
-    // Regrowth and checkpoint restore re-activate a depleted node; clear oneTimeUse so it can be gathered again.
     private void OnEnable()
     {
+        // Temporarily hiding a partially gathered node must not heal it.
+        if (collected)
+            RestoreDurability();
+    }
+
+    public void RestoreDurability() => RestoreDurability(MaxDurability);
+
+    internal void RestoreDurability(int value)
+    {
+        remaining = value > 0 ? Mathf.Min(value, MaxDurability) : MaxDurability;
+        collected = false;
         ResetUsage();
+    }
+
+    public bool TryApplyWork(PlayerInteractor interactor, int power)
+    {
+        if (power <= 0 || CurrentDurability == 0 || interactor == null ||
+            interactor.ResourceManager == null || !CanInteract(interactor))
+            return false;
+
+        remaining = Mathf.Max(0, CurrentDurability - power);
+        return true;
     }
 
 #if UNITY_EDITOR
@@ -94,9 +130,12 @@ public class ResourceNode : BaseInteractable
 
     public override bool CanInteract(PlayerInteractor interactor)
     {
-        return base.CanInteract(interactor)
+        return isActiveAndEnabled && !collected && amount > 0
+            && base.CanInteract(interactor)
             && GameManager.Instance != null
-            && GameManager.Instance.IsDay;
+            && (GameManager.Instance.IsDay ||
+                (GameManager.Instance.CurrentPhase == GameManager.GamePhase.Night &&
+                 interactor != null && interactor.IsGatheringNode(this)));
     }
 
     private void AutoAssignAnchorsIfMissing()
@@ -125,21 +164,19 @@ public class ResourceNode : BaseInteractable
         return false;
     }
 
-    protected override void OnInteract(PlayerInteractor interactor)
+    protected override bool OnInteract(PlayerInteractor interactor)
     {
+        if (CurrentDurability != 0 || collected)
+            return false;
+
         ResourceManager resourceManager = interactor != null ? interactor.ResourceManager : null;
         if (resourceManager == null)
         {
             Debug.LogWarning($"[{nameof(ResourceNode)}] No {nameof(ResourceManager)} found on {nameof(PlayerInteractor)} for {gameObject.name}.");
-            return;
+            return false;
         }
 
-        if (amount <= 0)
-        {
-            Debug.LogWarning($"[{nameof(ResourceNode)}] Invalid gather amount ({amount}) on {gameObject.name}.");
-            return;
-        }
-
+        collected = true;
         resourceManager.AddResource(resourceType, amount);
         int newTotal = resourceManager.GetAmount(resourceType);
         ResourcePickupFX.Play(resourceType, amount, transform.position + Vector3.up * 0.6f, interactor.transform);
@@ -148,10 +185,12 @@ public class ResourceNode : BaseInteractable
 
         if (string.IsNullOrEmpty(PersistentNodeId))
         {
-            Debug.LogWarning($"[{nameof(ResourceNode)}] {gameObject.name} has no PersistentId; it will not deplete.", this);
-            return;
+            Debug.LogWarning($"[{nameof(ResourceNode)}] {gameObject.name} has no PersistentId; cannot schedule regrowth.", this);
+            gameObject.SetActive(false);
+            return true;
         }
 
         GameManager.Instance.DepleteResourceNode(this);
+        return true;
     }
 }

@@ -33,6 +33,13 @@ public class TowerData : ScriptableObject
     [SerializeField, Min(0.01f), Tooltip("Attack range in world units.")]
     private float attackRange = 6f;
 
+    [Header("Audio")]
+    [SerializeField, Tooltip("Played once per shot at the fire point. Leave empty for silence.")]
+    private AudioClip fireSound;
+
+    [SerializeField, Range(0f, 1f), Tooltip("Fire sound volume. Many towers fire at once, so keep this modest.")]
+    private float fireVolume = 0.5f;
+
     [Header("Install")]
     [SerializeField, Min(0), Tooltip("Wood required to build this tower type.")]
     private int installWoodCost = 1;
@@ -69,6 +76,8 @@ public class TowerData : ScriptableObject
     public float Damage => damage;
     public float AttackInterval => attackInterval;
     public float AttackRange => attackRange;
+    public AudioClip FireSound => fireSound;
+    public float FireVolume => fireVolume;
     public int InstallWoodCost => installWoodCost;
     public int InstallScrapCost => installScrapCost;
     public float RepairAmount => repairAmount;

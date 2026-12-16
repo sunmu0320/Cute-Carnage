@@ -1,0 +1,191 @@
+using System.Collections;
+using UnityEngine;
+
+[DisallowMultipleComponent]
+public sealed class PlayerStructureWork : MonoBehaviour
+{
+    [Header("Building (Fence/Tower install, upgrade, repair)")]
+    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a fence. Hammer hits are spread evenly over this time.")]
+    float fenceBuildSeconds = 2f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a fence. Hammer upgrades can lower this later.")]
+    int fenceBuildHits = 3;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a tower.")]
+    float towerBuildSeconds = 3f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a tower.")]
+    int towerBuildHits = 4;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair). HP fills gradually over this time.")]
+    float repairSeconds = 3f;
+    [SerializeField, Min(1), Tooltip("Hammer sounds during a repair (repairs have no per-hit smoke bursts, just steady smoke).")]
+    int repairHits = 4;
+    [SerializeField, Tooltip("Height (m) above the slot where the progress bar floats.")]
+    float buildBarHeight = 2.2f;
+    [SerializeField] AudioClip[] hammerSounds;
+    [SerializeField, Range(0f, 1f)] float hammerVolume = 0.7f;
+    [SerializeField] AudioClip[] buildCompleteSounds;
+    [SerializeField, Range(0f, 1f)] float buildCompleteVolume = 0.9f;
+
+    Component repairPreviewSlot;
+    bool repairPreviewCanAfford;
+
+    // Repair preview on the night-repair target's HP bar; only touches the bars when the target/affordability changes.
+    internal void ShowRepairPreview(Component slot, bool canAfford)
+    {
+        if (slot == repairPreviewSlot && canAfford == repairPreviewCanAfford)
+            return;
+        SetSlotRepairPreview(repairPreviewSlot, 0f, false);
+        SetSlotRepairPreview(slot, SlotRepairAmount(slot), canAfford);
+        repairPreviewSlot = slot;
+        repairPreviewCanAfford = canAfford;
+    }
+
+    static float SlotRepairAmount(Component slot) =>
+        slot is FenceSlot f ? f.RepairAmount : slot is TowerSlot t ? t.RepairAmount : 0f;
+
+    static void SetSlotRepairPreview(Component slot, float extraHp, bool canAfford)
+    {
+        if (slot is FenceSlot f) f.SetRepairPreview(extraHp, canAfford);
+        else if (slot is TowerSlot t) t.SetRepairPreview(extraHp, canAfford);
+    }
+
+    /// <summary>
+    /// Hammers on a fence/tower slot (install, upgrade or repair): movement locked facing the slot, a progress bar,
+    /// evenly spaced hammer hits with sparks/smoke, then <paramref name="finish"/> runs the real action (which spends
+    /// the resources) on the last hit. Repairs instead pay up front and fill HP over the repair time (steady smoke,
+    /// one burst at the end). Cancelled if the phase changes or the player is disabled (builds spend nothing;
+    /// a cancelled repair keeps the HP healed so far).
+    /// Returns false if already busy.
+    /// </summary>
+    internal bool TryStart(PlayerWorkSession work, Component slot, bool isRepair, System.Func<bool> finish)
+    {
+        if (work.IsBusy || slot == null || !(slot is FenceSlot || slot is TowerSlot) ||
+            finish == null || !isActiveAndEnabled)
+            return false;
+
+        ShowRepairPreview(null, false);
+        work.BeginStructure(HammerStructure(work.Progress, slot, isRepair, finish),
+            slot.transform.position - transform.position);
+        return true;
+    }
+
+    IEnumerator HammerStructure(GatherProgressPresenter progress, Component slot,
+        bool isRepair, System.Func<bool> finish)
+    {
+        try
+        {
+            progress.ShowBuild(slot.transform.position + Vector3.up * buildBarHeight);
+            bool tower = slot is TowerSlot;
+            float seconds = isRepair ? repairSeconds : tower ? towerBuildSeconds : fenceBuildSeconds;
+            int hitsNeeded = isRepair ? repairHits : tower ? towerBuildHits : fenceBuildHits;
+            float interval = seconds / hitsNeeded;
+            GameManager gm = GameManager.Instance;
+            GameManager.GamePhase startPhase = gm != null ? gm.CurrentPhase : default;
+            Component existing = tower ? ((TowerSlot)slot).CurrentTower : ((FenceSlot)slot).CurrentFence;
+            BuildFX.Volume cover = SmokeVolume(slot, tower, isRepair, existing);
+
+            // Repair: pay and heal up front through the normal repair call, then roll HP back and hand the healed
+            // amount out over the repair time, so the HP bar fills while hammering.
+            float healLeft = 0f;
+            if (isRepair)
+            {
+                float before = StructureHp(existing);
+                if (!finish())
+                {
+                    yield break;
+                }
+                healLeft = StructureHp(existing) - before;
+                SetStructureHp(existing, before);
+            }
+            // Fixed speed (one full repair per repairSeconds); a nearly-full structure just finishes sooner.
+            float healTotal = healLeft;
+            float healPerSecond = Mathf.Max(SlotRepairAmount(slot), healTotal) / seconds;
+
+            int hits = 0;
+            float timer = 0f;
+            while (isRepair ? healLeft > 0f && existing != null : hits < hitsNeeded)
+            {
+                if (slot == null || !isActiveAndEnabled || (gm != null && gm.CurrentPhase != startPhase))
+                {
+                    yield break;
+                }
+
+                BuildFX.Tick(cover, Time.deltaTime); // decorative: keeps the cloud boiling only while hammering
+                if (healLeft > 0f && existing != null)
+                {
+                    float step = Mathf.Min(healLeft, healPerSecond * Time.deltaTime);
+                    healLeft -= step;
+                    SetStructureHp(existing, StructureHp(existing) + step);
+                    SetSlotRepairPreview(slot, healLeft, true); // goal line stays put while HP grows into it
+                }
+                timer += Time.deltaTime;
+                if (timer >= interval)
+                {
+                    timer -= interval;
+                    hits++;
+                    if (!isRepair)
+                        progress.SetProgress((float)hits / hitsNeeded);
+                    if (hits < hitsNeeded) // the last hit's effects come with the finish burst below
+                    {
+                        if (!isRepair) // repair smoke stays steady; only the finish bursts
+                            BuildFX.PlayHit(cover, existing != null ? existing.transform : null);
+                        SfxPlayer.Play(SfxCategory.Player, hammerSounds, cover.Center, hammerVolume);
+                    }
+                }
+
+                if (isRepair)
+                    progress.SetProgress(healTotal > 0f ? 1f - healLeft / healTotal : 1f);
+                yield return null;
+            }
+
+            if (isRepair && existing != null)
+                SetStructureHp(existing, StructureHp(existing) + healLeft); // frame-time rounding leftovers
+
+            if (isRepair || finish())
+            {
+                Component built = isRepair ? null
+                    : tower ? ((TowerSlot)slot).CurrentTower
+                    : ((FenceSlot)slot).CurrentFence;
+                BuildFX.PlayFinish(cover, built != null ? built.transform : null);
+                SfxPlayer.Play(SfxCategory.Player, buildCompleteSounds, cover.Center, buildCompleteVolume);
+            }
+        }
+        finally
+        {
+            if (isRepair && slot != null)
+                SetSlotRepairPreview(slot, 0f, false);
+        }
+    }
+
+    static float StructureHp(Component s) =>
+        s is FenceSegment f ? f.CurrentHp : s is ArrowTower t ? t.CurrentHp : 0f;
+
+    static void SetStructureHp(Component s, float hp)
+    {
+        if (s is FenceSegment f) f.SetCurrentHp(hp);
+        else if (s is ArrowTower t) t.SetCurrentHp(hp);
+    }
+
+    // Smoke volume fitted to what stands (or will stand) on the slot: the prefab being built/upgraded to and the
+    // current structure, at the slot's spawn point and facing - so it follows each slot's size, direction and height.
+    BuildFX.Volume SmokeVolume(Component slot, bool tower, bool isRepair, Component existing)
+    {
+        GameObject next = null;
+        Transform origin;
+        if (tower)
+        {
+            TowerSlot t = (TowerSlot)slot;
+            origin = t.SpawnOrigin;
+            if (!isRepair)
+                next = existing == null ? t.StartingTowerPrefab : t.NextTierData != null ? t.NextTierData.TowerPrefab : null;
+        }
+        else
+        {
+            FenceSlot f = (FenceSlot)slot;
+            origin = f.SpawnPoint;
+            if (!isRepair && f.NextTierData != null)
+                next = f.NextTierData.FencePrefab;
+        }
+        BuildFX.Volume v = BuildFX.Measure(origin, next, existing != null ? existing.gameObject : null);
+        v.isTower = tower;
+        return v;
+    }
+}

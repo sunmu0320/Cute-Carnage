@@ -71,9 +71,13 @@ public class ZombieData : ScriptableObject
     [Tooltip("Pain groans: a hit only groans when the shared cooldown (Zombie.GroanGapSeconds) has passed, so they come now and then, not every hit. Random variant; empty = silent.")]
     public AudioClip[] groanSounds;
     [Range(0f, 1f)] public float groanVolume = 0.7f;
-    [Tooltip("Zombie dies; empty = silent.")]
-    public AudioClip deathSound;
+    [Tooltip("Zombie dies: one random variant per death; empty = silent.")]
+    public AudioClip[] deathSounds;
     [Range(0f, 1f)] public float deathVolume = 0.8f;
+    [Range(0f, 1f), Tooltip("Chance a death makes a deathSounds sound (0.4 = about 2 in 5). 0 = never, 1 = always.")]
+    public float deathSoundChance = 0.4f;
+    [Min(0f), Tooltip("After any zombie's death sound, no zombie makes one for this long (s), so mass kills stay readable.")]
+    public float deathSoundGap = 0.25f;
     [Tooltip("Zombie's attack lands on a fence/tower/player/base core (random variant); empty = silent.")]
     public AudioClip[] attackSounds;
     [Range(0f, 1f)] public float attackImpactVolume = 0.7f;

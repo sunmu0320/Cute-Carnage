@@ -1,0 +1,32 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 995891f8ee404244397fc95f83bdd1f9, type: 3}
+  m_Name: GatherWood
+  m_EditorClassIdentifier: Assembly-CSharp::GatherActionData
+  resourceType: 0
+  requiredTool: {fileID: 11400000, guid: dd60d2c8abc33964281b25cea808b7da, type: 2}
+  clip: {fileID: -8170394495536025748, guid: 1523e1d6647fddf4cbfe6aec0c956325, type: 3}
+  basePlaybackSpeed: 1
+  finishRecovery: 1
+  timedHitInterval: 0
+  impactHeight: 0.9
+  wobbleAngles: {x: 3, y: 6}
+  hitSounds:
+  - {fileID: 8300000, guid: bb1cf5f85969c0e499c5f0d8b46c0ffc, type: 3}
+  - {fileID: 8300000, guid: 9c26996b21616d740afae3e4cff959f8, type: 3}
+  - {fileID: 8300000, guid: 508d2eeeba0151742bbc65edcfe113ed, type: 3}
+  hitVolume: 0.7
+  completeSounds:
+  - {fileID: 8300000, guid: 11c45e522443a444a81fb2e1d2dab593, type: 3}
+  - {fileID: 8300000, guid: f1297b1a42a2a1f4c96c726fbe952b61, type: 3}
+  - {fileID: 8300000, guid: 1a89a6e3b23c2884f8027a5e9589a907, type: 3}
+  completeVolume: 0.5

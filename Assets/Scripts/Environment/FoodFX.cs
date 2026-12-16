@@ -43,7 +43,7 @@ public class FoodFX : MonoBehaviour
         Transform proxy = ScrapFX.CopyVisual(node);
         if (proxy != null)
             instance.StartCoroutine(instance.HopRoutine(proxy, ScrapFX.BoundsOf(node)));
-        SfxPlayer.Play(sounds, node.transform.position, volume);
+        SfxPlayer.Play(SfxCategory.Player, sounds, node.transform.position, volume);
     }
 
     private static bool EnsureInstance()

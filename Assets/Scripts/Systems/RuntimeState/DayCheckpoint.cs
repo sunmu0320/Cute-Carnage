@@ -17,6 +17,7 @@ public class DayCheckpoint
     public Dictionary<string, TowerCheckpoint> towerSlots = new Dictionary<string, TowerCheckpoint>();
     /// <summary>Depleted ResourceNodes (PersistentId -> respawnDay), captured after that Day's regrowth.</summary>
     public Dictionary<string, int> depletedResourceNodes = new Dictionary<string, int>();
+    public Dictionary<string, int> partialResourceNodes = new Dictionary<string, int>();
 }
 
 public class FenceCheckpoint

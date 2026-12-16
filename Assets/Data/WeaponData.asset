@@ -20,4 +20,4 @@ MonoBehaviour:
   damage: 9
   releaseSounds:
   - {fileID: 8300000, guid: 5be0fa3a9d650ad4c9b9d55549eeb11b, type: 3}
-  releaseVolume: 0.8
+  releaseVolume: 0.6
