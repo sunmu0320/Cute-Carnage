@@ -4,9 +4,9 @@ using UnityEngine;
 /// <summary>
 /// Scrap rummaging effects. One shared copy of Resources/ScrapRummage (child particle systems Bits, Sparks, Dust)
 /// is created on first use and only Emits on demand, like TreeChopFX. Module settings live in the prefab.
-/// Pull: metal bits pop out of the pile (mostly toward the player) and bounce, sometimes sparks, a little dust.
+/// Impact: sparks and smoke at the pick tip on every strike.
 /// Collect: a copy of the pile swells then shrinks away (the real node is already depleted) with a burst of bits,
-/// a dust puff and sparks. (The "flies into the player/HUD" part is ResourcePickupFX, shared by all resources.)
+/// a dust puff. (The "flies into the player/HUD" part is ResourcePickupFX, shared by all resources.)
 /// </summary>
 public class ScrapFX : MonoBehaviour
 {
@@ -14,16 +14,12 @@ public class ScrapFX : MonoBehaviour
 
     // Pull
     private static readonly Vector2Int PullBits = new Vector2Int(3, 5);
-    private const float SparkChance = 0.75f;
-    private static readonly Vector2Int PullSparks = new Vector2Int(3, 5);
-    private static readonly Vector2Int PullDust = new Vector2Int(1, 2);
 
     // Collect
     private const float SwellSeconds = 0.08f;
     private const float SwellScale = 1.15f;
     private const float ShrinkSeconds = 0.25f;
-    private const int CollectBits = 10;
-    private const int CollectSparks = 5;
+    private const int CollectBits = 15;
     private const int CollectDust = 6;
     private static readonly Vector2 CollectDustSize = new Vector2(0.5f, 0.9f);
 
@@ -43,7 +39,7 @@ public class ScrapFX : MonoBehaviour
         new Vector3(0.05f, 0.05f, 0.05f),
     };
 
-    private ParticleSystem bits, sparks, dust;
+    private ParticleSystem bits, sparks, impactSparks, dust;
 
     /// <summary>Combined renderer bounds of a node (its visual).</summary>
     public static Bounds BoundsOf(Component node)
@@ -57,20 +53,30 @@ public class ScrapFX : MonoBehaviour
         return b;
     }
 
-    /// <summary>One rummage pull. towardPlayer = from the pile to the player.</summary>
-    public static void PlayPull(Bounds pile, Vector3 towardPlayer)
+    public static void PlayImpact(Bounds pile, Vector3 towardPlayer, Transform tip, bool last)
     {
         if (!EnsureInstance())
             return;
 
         towardPlayer.y = 0f;
         towardPlayer = towardPlayer.sqrMagnitude > 0.0001f ? towardPlayer.normalized : Vector3.forward;
-        Vector3 top = pile.center + Vector3.up * pile.extents.y * 0.6f + towardPlayer * pile.extents.x * 0.3f;
-
-        instance.EmitBits(top, towardPlayer, Random.Range(PullBits.x, PullBits.y + 1), 1.5f, 2.5f, 4f);
-        if (Random.value < SparkChance)
-            instance.EmitSparks(top, Random.Range(PullSparks.x, PullSparks.y + 1));
-        instance.EmitDust(top, Random.Range(PullDust.x, PullDust.y + 1), 0.35f, 0.6f);
+        // The swing is in-place. Keep the burst on the visible surface even at max reach.
+        Vector3 at = pile.ClosestPoint(tip ? tip.position : pile.center + towardPlayer);
+        if (pile.extents.y > .45f)
+        {
+            // A tall barrel hides particles inside its rim. Project to its near wall.
+            float radius = Mathf.Min(pile.extents.x, pile.extents.z);
+            float depth = Vector3.Dot(at - pile.center, towardPlayer);
+            at += towardPlayer * Mathf.Max(0f, radius - depth);
+            at.y = Mathf.Max(at.y, pile.center.y - .18f);
+        }
+        else
+            at.y = Mathf.Max(at.y, pile.center.y + pile.extents.y * .45f);
+        at += towardPlayer * .06f + Vector3.up * .055f;
+        if (!last)
+            instance.EmitBits(at, towardPlayer, Random.Range(PullBits.x, PullBits.y + 1), 2.25f, 3f, 4.8f);
+        instance.EmitSparks(at, last);
+        instance.EmitSmoke(at, last ? 16 : 10);
     }
 
     /// <summary>Sparks shooting out (mostly) along <paramref name="toward"/>, tinted by <paramref name="color"/>
@@ -103,8 +109,7 @@ public class ScrapFX : MonoBehaviour
         if (proxy != null)
             instance.StartCoroutine(instance.PopRoutine(proxy));
 
-        instance.EmitBits(center + Vector3.up * pile.extents.y * 0.5f, Vector3.zero, CollectBits, 2f, 3f, 5f);
-        instance.EmitSparks(center + Vector3.up * pile.extents.y * 0.5f, CollectSparks);
+        instance.EmitBits(center + Vector3.up * pile.extents.y * 0.5f, Vector3.zero, CollectBits, 3.4f, 4f, 6.2f);
         instance.EmitDust(center, CollectDust, CollectDustSize.x, CollectDustSize.y, pile.extents.x);
         SfxPlayer.Play(SfxCategory.Player, sounds, center, volume);
     }
@@ -125,6 +130,13 @@ public class ScrapFX : MonoBehaviour
     {
         bits = Find("Bits");
         sparks = Find("Sparks");
+        // Construction still uses the original renderer. Reuse one stretched variant for mining.
+        impactSparks = Instantiate(sparks, transform);
+        impactSparks.name = "PickaxeSparks";
+        var streaks = impactSparks.GetComponent<ParticleSystemRenderer>();
+        streaks.lengthScale = .65f;
+        streaks.velocityScale = .15f;
+        impactSparks.Play();
         dust = Find("Dust");
     }
 
@@ -158,6 +170,7 @@ public class ScrapFX : MonoBehaviour
             Vector3 v = new Vector3(flat.x, Random.Range(upMin, upMax), flat.y) + toward * side * 0.8f;
             emit.position = at + Random.insideUnitSphere * 0.1f;
             emit.velocity = v;
+            emit.startLifetime = toward == Vector3.zero ? Random.Range(2.1f, 2.6f) : Random.Range(1.7f, 2.1f);
             emit.startSize3D = BitShapes[Random.Range(0, BitShapes.Length)] * Random.Range(0.8f, 1.3f);
             emit.rotation3D = new Vector3(Random.Range(0f, 360f), Random.Range(0f, 360f), Random.Range(0f, 360f));
             emit.startColor = MetalColors[Random.Range(0, MetalColors.Length)] * Random.Range(0.9f, 1.1f);
@@ -165,16 +178,38 @@ public class ScrapFX : MonoBehaviour
         }
     }
 
-    private void EmitSparks(Vector3 at, int count)
+    private void EmitSparks(Vector3 at, bool last)
     {
+        int count = last ? Random.Range(9, 12) : Random.Range(5, 8);
         var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
         for (int i = 0; i < count; i++)
         {
             Vector3 dir = Random.onUnitSphere;
             dir.y = Mathf.Abs(dir.y) + 0.3f;
             emit.position = at;
-            emit.velocity = dir.normalized * Random.Range(4f, 8f);
-            sparks.Emit(emit, 1);
+            // Sample each speed band once so short streaks outnumber long ones.
+            float band = (i + Random.Range(.15f, .85f)) / count;
+            float speed = Mathf.Lerp(1.45f, 5.7f, band * band);
+            emit.velocity = dir.normalized * speed * (last ? 1.2f : 1f);
+            emit.startLifetime = last ? Random.Range(.36f, .58f) : Random.Range(.26f, .46f);
+            emit.startSize = Random.Range(.16f, .29f);
+            emit.startColor = Color.Lerp(new Color(1f,.36f,.04f), new Color(1f,.93f,.48f), Random.value);
+            impactSparks.Emit(emit, 1);
+        }
+    }
+
+    private void EmitSmoke(Vector3 at, int count)
+    {
+        var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 drift = Random.insideUnitCircle;
+            emit.position = at + Random.insideUnitSphere * .14f;
+            emit.velocity = new Vector3(drift.x * .94f, Random.Range(.75f, 1.48f), drift.y * .94f);
+            emit.startSize = Random.Range(.465f, .855f);
+            emit.startLifetime = Random.Range(.48f, .8f);
+            emit.startColor = Color.Lerp(new Color(.32f,.34f,.37f,.52f), new Color(.72f,.73f,.75f,.38f), Random.value);
+            dust.Emit(emit, 1);
         }
     }
 

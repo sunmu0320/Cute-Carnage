@@ -9,6 +9,7 @@ using UnityEngine.Audio;
 /// is busy, a new sound replaces a playing one of a less important category, otherwise it is dropped.
 /// Created on first use in the active scene; master volume is AudioListener.volume (SettingsPanelUI).
 /// The listener sits at the player (CameraFollow), so distances are measured from the player.
+/// SfxCategory.UI is the exception: 2D (position ignored), 'UI' group, plays while paused.
 /// Output goes to the GameMixer group named after the category, or 'Indoor' (reverb) for sounds made inside an
 /// IndoorAudioZone; a sound on the other side of a building's walls from the listener is low-passed and quieter.
 /// </summary>
@@ -32,7 +33,7 @@ public class SfxPlayer : MonoBehaviour
     /// voice is busy with equal or more important sounds. Null clip = silent (sound not added yet).</summary>
     public static void Play(SfxCategory category, AudioClip clip, Vector3 position, float volume = 1f, float minGap = 0.08f, float pitchJitter = 0.1f)
     {
-        if (clip == null || Time.timeScale <= 0f)
+        if (clip == null || (Time.timeScale <= 0f && category != SfxCategory.UI))
         {
             return;
         }
@@ -97,7 +98,7 @@ public class SfxPlayer : MonoBehaviour
 
     private void PlayInternal(SfxCategory category, AudioClip clip, Vector3 position, float volume, float minGap, float pitchJitter)
     {
-        if (nextAllowed.TryGetValue(clip, out float t) && Time.time < t)
+        if (nextAllowed.TryGetValue(clip, out float t) && Time.unscaledTime < t)
         {
             return;
         }
@@ -109,7 +110,7 @@ public class SfxPlayer : MonoBehaviour
             return;
         }
 
-        nextAllowed[clip] = Time.time + minGap;
+        nextAllowed[clip] = Time.unscaledTime + minGap; // real time, so UI sounds still space out while paused
         AudioSource s = voices[index];
         s.Stop();
         voiceImportance[index] = profile.importance;
@@ -117,6 +118,20 @@ public class SfxPlayer : MonoBehaviour
         s.minDistance = profile.minDistance;
         s.maxDistance = Mathf.Max(profile.minDistance + 0.01f, profile.maxDistance);
         s.clip = clip;
+        s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
+        bool ui = category == SfxCategory.UI;
+        s.spatialBlend = ui ? 0f : 1f;
+        s.ignoreListenerPause = ui;
+        if (ui)
+        {
+            // 2D HUD sound: no distance, walls or indoor reverb.
+            s.outputAudioMixerGroup = categoryGroups[(int)category];
+            muffles[index].enabled = false;
+            s.volume = volume;
+            s.Play();
+            return;
+        }
+
         IndoorAudioZone sourceZone = IndoorAudioZone.At(position);
         bool muffled = sourceZone != ListenerZone();
         s.outputAudioMixerGroup = sourceZone != null && indoorGroup != null ? indoorGroup : categoryGroups[(int)category];
@@ -129,7 +144,6 @@ public class SfxPlayer : MonoBehaviour
         muffles[index].enabled = cutoff < float.MaxValue;
         muffles[index].cutoffFrequency = Mathf.Min(cutoff, 22000f);
         s.volume = muffled ? volume * settings.muffleVolume : volume;
-        s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
         s.Play();
     }
 

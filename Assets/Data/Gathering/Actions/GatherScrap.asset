@@ -15,13 +15,18 @@ MonoBehaviour:
   resourceType: 2
   requiredTool: {fileID: 11400000, guid: d1cc785c3ccef5145a0c1a4ab3aa52ca, type: 2}
   clip: {fileID: 6325965754262609008, guid: 5a9417e0aeb3faa449a9113d9a21708d, type: 3}
-  basePlaybackSpeed: 1
+  basePlaybackSpeed: 1.2
   finishRecovery: 1
   timedHitInterval: 0
   impactHeight: 0
   wobbleAngles: {x: 0, y: 0}
-  hitSounds: []
-  hitVolume: 0.7
+  hitSounds:
+  - {fileID: 8300000, guid: 5adb43248dfe03648bc8a6649baad1b9, type: 3}
+  hitVolume: 0.515
   completeSounds:
   - {fileID: 8300000, guid: 445c27c7355149d4594fcefdcb1bc069, type: 3}
   completeVolume: 0.5
+  arrivalSounds:
+  - {fileID: 8300000, guid: a6eccbbf2cace8b45a2563d1ba66bb2d, type: 3}
+  - {fileID: 8300000, guid: cea8ca88d53e0e649afa78de50816dfb, type: 3}
+  arrivalVolume: 0.5

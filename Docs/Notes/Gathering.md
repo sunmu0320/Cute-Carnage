@@ -1,5 +1,11 @@
 # 채집 · 자원
 
+## 2026-12-15 철수 음식 채집
+
+- 채집 시작 시 음식 메시 중심과 플레이어 루트의 높이 차이를 `FoodHeight`에 전달한다. `GatherFood`의 1D Blend Tree에서 Low 0.2m, Mid 0.8m, High 1.6m를 기준으로 중간 높이를 섞는다.
+- 세 클립 모두 원본 24fps, 1~24프레임이다. 12프레임(0.458초)에 `AnimationEvent_GatherHit`가 발생한다. Mid를 시간 기준으로 사용하고 혼합 중에도 한 주기에 한 번만 작업량을 적용한다.
+- Gym에서 0.2, 0.5, 0.8, 1.2, 1.6m로 테스트했다. 각 높이에서 집게를 자동 장착하고 내구도 4→2→0 후 해제했다.
+
 ## 2026-12-15 게이지 표시 범위 변경 (사용자 요청)
 
 - 부분 채집한 노드의 게이지는 채집 거리(`gatherDistance`)가 아니라 [E] 프롬프트가 뜨는 범위(`interactionRadius`, 가장 가까운 대상)에서 프롬프트와 함께 보인다. 취소 후 제자리에 서 있어도 숨기지 않는다(Phase 7의 "3초 뒤 숨김, 다시 다가와야 표시" 대체). 취소 직후 범위를 벗어나면 3초 동안만 남는다.
@@ -9,6 +15,8 @@
 - **Reported implemented** — 컴파일만 확인, Play Mode 미확인.
 
 ## 2026-12-15 고철 채집
+
+- 고철 타격마다 PickaxeVisual의 ImpactPoint를 기준으로 ScrapFX.PlayImpact가 불꽃과 회색 연기를 방출한다. 키가 큰 자원은 플레이어 쪽 표면으로 위치를 보정한다. 마지막 타격에서는 불꽃을 한 번만 방출하고 기존 완료 연출과 완료음을 유지한다. Gym의 MetalPile1과 Barrel2에서 확인했다.
 
 - PickaxeVisual은 Blender의 곡괭이를 AxeSocket 기준으로 변환한 메시와 색상 팔레트를 사용한다. Pickaxe의 기본 작업량은 3이다.
 - GatherScrap은 Chulsoo_Scrap.fbx의 Gather_Scrap_Pickaxe를 사용한다. 원본 30fps 1~30프레임 중 18프레임(17/30초)에 AnimationEvent_GatherHit을 받는다. 기존 벌목 이벤트도 동일한 클립 검사와 마지막 복귀 처리를 통과한다.

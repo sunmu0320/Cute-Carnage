@@ -20,6 +20,9 @@ public sealed class GatherActionData : ScriptableObject
     [SerializeField, Range(0, 1)] float hitVolume = .7f;
     [SerializeField] AudioClip[] completeSounds = System.Array.Empty<AudioClip>();
     [SerializeField, Range(0, 1)] float completeVolume = .5f;
+    [SerializeField, Tooltip("UI (2D) sound when the resource icon lands in its HUD slot and the count goes up.")]
+    AudioClip[] arrivalSounds = System.Array.Empty<AudioClip>();
+    [SerializeField, Range(0, 1)] float arrivalVolume = .5f;
 
     // ResourceType orders Food before Scrap. Never cast its integer to an Animator ID.
     public GatherActionType ActionType => resourceType switch
@@ -42,4 +45,6 @@ public sealed class GatherActionData : ScriptableObject
     public float HitVolume => hitVolume;
     public AudioClip[] CompleteSounds => completeSounds;
     public float CompleteVolume => completeVolume;
+    public AudioClip[] ArrivalSounds => arrivalSounds;
+    public float ArrivalVolume => arrivalVolume;
 }

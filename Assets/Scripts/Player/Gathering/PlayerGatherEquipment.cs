@@ -10,6 +10,7 @@ public sealed class PlayerGatherEquipment : MonoBehaviour
 
     readonly Dictionary<GameObject, GameObject> models = new();
     GameObject activeModel;
+    internal Transform ImpactPoint { get; private set; }
     bool restoreHeldItem;
     public GatherToolData CurrentTool { get; private set; }
 
@@ -51,6 +52,7 @@ public sealed class PlayerGatherEquipment : MonoBehaviour
             Destroy(staging);
         }
         var grip = activeModel.transform;
+        ImpactPoint = grip.Find("ImpactPoint");
         if (grip.parent != socket) grip.SetParent(socket, false);
         grip.SetLocalPositionAndRotation(tool.LocalPosition, tool.LocalRotation);
         grip.localScale = tool.LocalScale;
@@ -61,6 +63,7 @@ public sealed class PlayerGatherEquipment : MonoBehaviour
     {
         if (activeModel) activeModel.SetActive(false);
         activeModel = null;
+        ImpactPoint = null;
         CurrentTool = null;
         if (restoreHeldItem && heldItemRoot) heldItemRoot.SetActive(true);
         restoreHeldItem = false;

@@ -18,8 +18,8 @@ MonoBehaviour:
   icon: {fileID: 0}
   toolPrefab: {fileID: 5076410923340833366, guid: 2215cb980f9f64b41b1d47159e61675e, type: 3}
   attachmentSocket: 0
-  localPosition: {x: -0.13, y: 0.36, z: 0}
-  localRotation: {x: 0, y: 0, z: 90}
+  localPosition: {x: -0.0578815, y: 0.3207841, z: 0.0486387}
+  localRotation: {x: 329.16837, y: 310.9453, z: 68.1151}
   localScale: {x: 0.46, y: 0.46, z: 0.46}
   gatherPower: 2
   gatherSpeed: 1

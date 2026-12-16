@@ -15,18 +15,21 @@ MonoBehaviour:
   resourceType: 0
   requiredTool: {fileID: 11400000, guid: dd60d2c8abc33964281b25cea808b7da, type: 2}
   clip: {fileID: -8170394495536025748, guid: 1523e1d6647fddf4cbfe6aec0c956325, type: 3}
-  basePlaybackSpeed: 1
+  basePlaybackSpeed: 1.2
   finishRecovery: 1
   timedHitInterval: 0
   impactHeight: 0.9
   wobbleAngles: {x: 3, y: 6}
   hitSounds:
-  - {fileID: 8300000, guid: bb1cf5f85969c0e499c5f0d8b46c0ffc, type: 3}
-  - {fileID: 8300000, guid: 9c26996b21616d740afae3e4cff959f8, type: 3}
-  - {fileID: 8300000, guid: 508d2eeeba0151742bbc65edcfe113ed, type: 3}
+  - {fileID: 8300000, guid: 3c1182c76e78ece45879aa4527d041f2, type: 3}
+  - {fileID: 8300000, guid: fbcd39e9508ceac4c954bee2b4ae39b9, type: 3}
+  - {fileID: 8300000, guid: f4ab75db346483747ad59b23505d7790, type: 3}
+  - {fileID: 8300000, guid: 04c852c062a035a4a85c6ffe93804304, type: 3}
   hitVolume: 0.7
   completeSounds:
-  - {fileID: 8300000, guid: 11c45e522443a444a81fb2e1d2dab593, type: 3}
-  - {fileID: 8300000, guid: f1297b1a42a2a1f4c96c726fbe952b61, type: 3}
-  - {fileID: 8300000, guid: 1a89a6e3b23c2884f8027a5e9589a907, type: 3}
+  - {fileID: 8300000, guid: c645175c7a6039543ba92c03468b4c0a, type: 3}
+  - {fileID: 8300000, guid: 0ab6715991585744e8006dfa3641e1ac, type: 3}
   completeVolume: 0.5
+  arrivalSounds:
+  - {fileID: 8300000, guid: 6eba25e8898441647b4aaef2c4f3c776, type: 3}
+  arrivalVolume: 0.5

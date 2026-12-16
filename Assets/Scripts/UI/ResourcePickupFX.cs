@@ -36,6 +36,7 @@ public class ResourcePickupFX : MonoBehaviour
     private readonly Dictionary<ResourceType, Material> materials = new Dictionary<ResourceType, Material>();
     private readonly Dictionary<RectTransform, Coroutine> bumps = new Dictionary<RectTransform, Coroutine>();
     private readonly Dictionary<RectTransform, Vector3> iconBaseScale = new Dictionary<RectTransform, Vector3>();
+    private readonly Dictionary<ResourceType, (AudioClip[] clips, float volume)> arrivalSounds = new Dictionary<ResourceType, (AudioClip[], float)>();
     private HUDController hud;
 
     /// <summary>Amount already added to the ResourceManager whose HUD icons haven't landed yet.</summary>
@@ -44,12 +45,19 @@ public class ResourcePickupFX : MonoBehaviour
         return instance != null && instance.pending.TryGetValue(type, out int value) ? value : 0;
     }
 
+    /// <summary>UI sound played each time an icon of this type lands in its HUD slot (same moment the
+    /// slot bumps and the HUD number goes up). Set before the node pays out.</summary>
+    public static void SetArrivalSound(ResourceType type, AudioClip[] clips, float volume)
+    {
+        EnsureInstance();
+        instance.arrivalSounds[type] = (clips, volume);
+    }
+
     public static void Play(ResourceType type, int amount, Vector3 origin, Transform player)
     {
         if (amount <= 0 || player == null)
             return;
-        if (instance == null)
-            instance = new GameObject("ResourcePickupFX").AddComponent<ResourcePickupFX>();
+        EnsureInstance();
 
         instance.pending[type] = PendingDisplay(type) + amount;
         int tokens = Mathf.Min(amount, MaxTokens);
@@ -59,6 +67,12 @@ public class ResourcePickupFX : MonoBehaviour
             int share = i == tokens - 1 ? amount - (tokens - 1) : 1;
             instance.StartCoroutine(instance.TokenRoutine(type, share, origin, player, i * TokenStagger));
         }
+    }
+
+    private static void EnsureInstance()
+    {
+        if (instance == null)
+            instance = new GameObject("ResourcePickupFX").AddComponent<ResourcePickupFX>();
     }
 
     private void OnDestroy()
@@ -158,6 +172,8 @@ public class ResourcePickupFX : MonoBehaviour
         Destroy(icon.gameObject);
         if (target != null)
             Bump(target);
+        if (arrivalSounds.TryGetValue(type, out var sound))
+            SfxPlayer.Play(SfxCategory.UI, sound.clips, Vector3.zero, sound.volume);
     }
 
     private void Release(ResourceType type, int share)

@@ -14,14 +14,20 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::GatherActionData
   resourceType: 1
   requiredTool: {fileID: 11400000, guid: 1136328419fad884ab9fa4c2785bb124, type: 2}
-  clip: {fileID: -203655887218126122, guid: 7e2c45004e2c8dc42b43d28690ae3f81, type: 3}
-  basePlaybackSpeed: 1
+  clip: {fileID: -3944964883152991479, guid: 9a08a7d89acb7734384571a16ecace00, type: 3}
+  basePlaybackSpeed: 0.8
   finishRecovery: 1
-  timedHitInterval: 0.5
+  timedHitInterval: 0
   impactHeight: 0
   wobbleAngles: {x: 10, y: 0}
-  hitSounds: []
-  hitVolume: 0.6
+  hitSounds:
+  - {fileID: 8300000, guid: dbdeb498d83291b42a3782dd2485dbe3, type: 3}
+  - {fileID: 8300000, guid: 149086886271ac14994ac3e937a1e39c, type: 3}
+  - {fileID: 8300000, guid: 49f7d91f5683b65498fe173e1c168667, type: 3}
+  hitVolume: 0.5
   completeSounds:
   - {fileID: 8300000, guid: fb61e37097b904647a4b834d83ad4ffd, type: 3}
   completeVolume: 0.5
+  arrivalSounds:
+  - {fileID: 8300000, guid: 3fee71214b1325e46ab0982f3f4ef480, type: 3}
+  arrivalVolume: 0.23

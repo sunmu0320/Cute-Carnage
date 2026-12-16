@@ -4,6 +4,7 @@ using UnityEngine;
 [DisallowMultipleComponent]
 public sealed class PlayerGatherController : MonoBehaviour
 {
+    static readonly int FoodHeight = Animator.StringToHash("FoodHeight");
     [Header("Gathering Actions")]
     [SerializeField] GatherActionData woodAction;
     [SerializeField] GatherActionData scrapAction;
@@ -28,8 +29,12 @@ public sealed class PlayerGatherController : MonoBehaviour
 
     internal void OnGatherHit(AnimationClip clip, int stateHash, int cycle)
     {
-        if (CurrentNode == null || !expectedClip || clip != expectedClip ||
-            cycle <= lastHitCycle) return;
+        if (CurrentNode == null || !expectedClip || cycle <= lastHitCycle) return;
+        // Food uses Mid as its timing reference. Both weighted children may fire
+        // at the same time, so accept the first event per cycle from this state.
+        if (CurrentNode.ResourceType == ResourceType.Food
+            ? stateHash != PlayerChopEventRelay.FoodState
+            : clip != expectedClip) return;
         hitStateHash = stateHash;
         lastHitCycle = cycle;
         hitPending = true;
@@ -55,6 +60,13 @@ public sealed class PlayerGatherController : MonoBehaviour
             return false;
         }
         var stats = GatherStatCalculator.Calculate(action);
+        if (action.ActionType == GatherActionType.Food && player.WorkAnimator)
+        {
+            // Sample once before the can starts shaking. Ignore the glint and UI.
+            var can = node.GetComponentInChildren<MeshRenderer>();
+            float height = (can ? can.bounds.center.y : node.transform.position.y) - transform.position.y;
+            player.WorkAnimator.SetFloat(FoodHeight, height);
+        }
         work.BeginGather(Gather(player, work.Progress, node, action, stats),
             node.transform.position - transform.position, action.ActionType, stats.PlaybackSpeed);
         return true;
@@ -179,7 +191,8 @@ public sealed class PlayerGatherController : MonoBehaviour
             {
                 if (shake != null && !last)
                     shake.Shake(.2f, .06f);
-                ScrapFX.PlayPull(bounds, transform.position - bounds.center);
+                var tip = equipment ? equipment.ImpactPoint : null;
+                ScrapFX.PlayImpact(bounds, transform.position - bounds.center, tip, last);
             }
         }
         SfxPlayer.Play(SfxCategory.Player, action.HitSounds, soundPosition, action.HitVolume);
@@ -189,6 +202,7 @@ public sealed class PlayerGatherController : MonoBehaviour
     {
         var clips = action.CompleteSounds;
         float volume = action.CompleteVolume;
+        ResourcePickupFX.SetArrivalSound(node.ResourceType, action.ArrivalSounds, action.ArrivalVolume);
         switch (node.ResourceType)
         {
             case ResourceType.Wood:

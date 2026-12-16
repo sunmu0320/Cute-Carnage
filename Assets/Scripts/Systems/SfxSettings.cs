@@ -7,6 +7,7 @@ public enum SfxCategory
     Combat,      // arrows, slingshot, hits, claw strikes
     Alert,       // wave-start scream: never cut for game sounds, but sounds far away (lowpass + Alert group reverb)
     Player,      // footsteps, chopping, hammering: right at the listener
+    UI,          // HUD/menu feedback: 2D (no distance, walls or indoor reverb), plays while paused, never cut
 }
 
 /// <summary>
@@ -44,6 +45,8 @@ public class SfxSettings : ScriptableObject
     [UnityEngine.Serialization.FormerlySerializedAs("loud")]
     public Profile alert = new Profile { minDistance = 10f, maxDistance = 80f, importance = 3, lowpassHz = 2500f };
     public Profile player = new Profile { minDistance = 3f, maxDistance = 20f, importance = 2 };
+    [Tooltip("2D: distances and lowpass are ignored; only importance is used.")]
+    public Profile ui = new Profile { importance = 4 };
 
     public Profile Get(SfxCategory category)
     {
@@ -52,6 +55,7 @@ public class SfxSettings : ScriptableObject
             case SfxCategory.ZombieVoice: return zombieVoice;
             case SfxCategory.Combat: return combat;
             case SfxCategory.Alert: return alert;
+            case SfxCategory.UI: return ui;
             default: return player;
         }
     }
