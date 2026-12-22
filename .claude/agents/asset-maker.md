@@ -17,7 +17,7 @@ Add `--background` if the request is large (several props or a full set). Add `-
 
 Stages (Codex's own skills drive 1–2; each stage stops for Sean):
 1. Preview — `$cute-carnage-visual-director` + `$preview-to-model-views`: one reference image, then stop for approval.
-2. Views — after approval: orthographic views from the approved image.
+2. Views — after approval: orthographic front, side, rear from the approved image; add top when the top shape matters (most props, seen from the ~65° game camera).
 3. Model — Sean makes the Tripo model from the views (web, manual) and gives the file path.
 4. Import — Blender cleanup via ai-3d-pipeline `blender_scripts/clean.py`, then Unity prefab.
 
