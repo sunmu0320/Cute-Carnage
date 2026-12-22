@@ -29,5 +29,15 @@
 3. 깨끗한 트리에서 `git add --renormalize .` → 확인 → 단독 커밋. 그 다음에 에이전트 시작.
 4. LFS: 보류. 레포가 실제로 무거워지면 큰 바이너리만 선택 적용, 히스토리 마이그레이션 X.
 5. 리뷰 게이트: Codex는 켜기 권장. Claude 의견: 게이트는 매 턴 종료마다 리뷰 → Codex 사용량 큼. 평소 off, 에이전트 결과 통합 diff에만 `/codex:review` 수동.
-6. **최대 위험 = `Day.unity` 동시 수정.** 씬은 lead만 수정. 하위 에이전트는 프리팹/스크립트/SO만 만들고, lead가 순서대로 씬에 통합.
+6. **최대 위험 = `Day.unity` 동시 수정.** 씬 작성자는 한 번에 하나: `world-dresser`가 돌 때 lead는 씬을 안 건드림. 다른 에이전트는 프리팹/스크립트/SO만.
+
+## 에이전트 (`.claude/agents/`, 2026-12-21 생성, 미사용)
+| 이름 | 모델 | 역할 | 쓰기 범위 |
+|---|---|---|---|
+| `world-dresser` | opus | 지형 텍스처·데칼·배치 | `Day.unity`, `Assets/Scripts/World/`, `Assets/Editor/World/` |
+| `asset-maker` | sonnet | Blender 5.2 CLI + AI 파이프라인 프롭 | `Assets/Art/Props/`, `Assets/Prefabs/Props/` |
+| `world-research` | sonnet | 기법 조사 노트 (≤3KB) | `Docs/Research/` |
+| `scout` | haiku | 읽기 전용 탐색 | 없음 |
+
+Blender MCP 미설치 → `asset-maker`는 Blender CLI(`--background --python`) 사용. 좀비/타워 에이전트는 나중에.
 7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
