@@ -69,6 +69,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
 | CliffShape/CliffMeshBuilder, PerimeterCliffBuilder | `Map_Tools.md` |
 | `Prefabs/Map/Mart/`, `Art/Buildings/Mart/`, `Mall_1F` | `Map_WestMart.md` |
+| git 설정, 병합 드라이버, 하위 에이전트/Codex 분업 | `Agent_Workflow.md` |
 | 좀비 죽는 방식 쓰러짐/터짐(Planned, 센 타워 추가 때) | `Zombie_Death_Styles.md` |
 
 `Single_Scene_Migration_Proposal.md`는 이 마이그레이션이 완료되기 전에

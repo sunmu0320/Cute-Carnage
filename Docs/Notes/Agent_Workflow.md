@@ -1,0 +1,32 @@
+# Agent Workflow (Claude lead + sub-agents + Codex)
+
+상태: **Proposed** (2026-12-21, Claude+Codex 협의). 적용 전 사용자 승인 필요.
+
+## 현재 (2026-12-21 확인)
+- `.gitattributes` = `* text=auto` 뿐. `core.autocrlf=true`. LFS 설치됨, 추적 없음.
+- UnityYAMLMerge: `C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/Tools/UnityYAMLMerge.exe` 있음, 드라이버 미설정.
+- Codex 플러그인 ready (ChatGPT 로그인). 리뷰 게이트 off.
+
+## 제안
+1. `.gitattributes`
+   ```
+   * text=auto eol=lf
+   *.unity  text merge=unityyamlmerge
+   *.prefab text merge=unityyamlmerge
+   *.asset  text merge=unityyamlmerge
+   *.fbx binary
+   *.png binary
+   *.wav binary
+   ```
+2. git config (local, 모든 worktree 공유)
+   ```
+   git config core.autocrlf false
+   git config merge.unityyamlmerge.name "Unity SmartMerge"
+   git config merge.unityyamlmerge.driver "'C:/Program Files/Unity/Hub/Editor/6000.3.11f1/Editor/Data/Tools/UnityYAMLMerge.exe' merge -p %O %B %A %A"
+   git config merge.unityyamlmerge.recursive binary
+   ```
+3. 깨끗한 트리에서 `git add --renormalize .` → 확인 → 단독 커밋. 그 다음에 에이전트 시작.
+4. LFS: 보류. 레포가 실제로 무거워지면 큰 바이너리만 선택 적용, 히스토리 마이그레이션 X.
+5. 리뷰 게이트: Codex는 켜기 권장. Claude 의견: 게이트는 매 턴 종료마다 리뷰 → Codex 사용량 큼. 평소 off, 에이전트 결과 통합 diff에만 `/codex:review` 수동.
+6. **최대 위험 = `Day.unity` 동시 수정.** 씬은 lead만 수정. 하위 에이전트는 프리팹/스크립트/SO만 만들고, lead가 순서대로 씬에 통합.
+7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
