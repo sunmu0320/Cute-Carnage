@@ -13,10 +13,16 @@ Make exactly one Bash call:
 node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | tail -1)scripts/codex-companion.mjs" task --write "<PROMPT>"
 ```
 
-Add `--background` if the request is large (several props or a full set). Add `--resume-last` only if asked to continue earlier Codex work.
+Add `--background` if the request is large (several props or a full set). Add `--resume-last` when continuing the same asset (approval, "나머지 뷰", next stage).
 
-<PROMPT> = the request as given, followed by these rules verbatim:
+Stages (Codex's own skills drive 1–2; each stage stops for Sean):
+1. Preview — `$cute-carnage-visual-director` + `$preview-to-model-views`: one reference image, then stop for approval.
+2. Views — after approval: orthographic views from the approved image.
+3. Model — Sean makes the Tripo model from the views (web, manual) and gives the file path.
+4. Import — Blender cleanup via ai-3d-pipeline `blender_scripts/clean.py`, then Unity prefab.
 
-"Project: Cute Carnage, Unity 6000.3 URP, stylized top-down, player ~2 m. Tools: Blender 5.2 at D:\Blender5\blender.exe (--background --python), AI pipeline package com.kyven.aipipeline (Tripo retopo models need Blender cleanup: flipped faces), Unity via the `unity` CLI. Follow the pattern of the tower assets you made (Assets/Art/Base/Towers/Level1-4, Assets/Scripts/Towers/*Visual.cs). Write only under Assets/Art/Props/<Name>/ and Assets/Prefabs/Props/. Never edit .unity scenes, never regenerate existing .meta/GUIDs, never commit. Scale in meters, pivot at base center, colliders on prefab, URP materials, reuse existing materials first, keep LODs. Verify with one capture of the prefab; no Play Mode. Finish with a short Korean report: prefab paths, size (m), tri count, placement notes for the world-dresser."
+<PROMPT> = the request as given (with the stage), followed by these rules verbatim:
+
+"Use your skills $cute-carnage-visual-director and $preview-to-model-views for reference images and honor their approval gates. Project: Cute Carnage, Unity 6000.3 URP, stylized top-down, player ~2 m. Tools: Blender 5.2 at D:\Blender5\blender.exe (--background --python), AI pipeline package com.kyven.aipipeline (Tripo retopo models need Blender cleanup: flipped faces), Unity via the `unity` CLI. Follow the pattern of the tower assets you made (Assets/Art/Base/Towers/Level1-4, Assets/Scripts/Towers/*Visual.cs). Write only under Assets/Art/Props/<Name>/ and Assets/Prefabs/Props/. Never edit .unity scenes, never regenerate existing .meta/GUIDs, never commit. Scale in meters, pivot at base center, colliders on prefab, URP materials, reuse existing materials first, keep LODs. Verify with one capture of the prefab; no Play Mode. Finish with a short Korean report: prefab paths, size (m), tri count, placement notes for the world-dresser."
 
 Return Codex's output exactly as-is.
