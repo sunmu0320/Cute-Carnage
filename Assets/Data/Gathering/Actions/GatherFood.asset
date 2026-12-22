@@ -24,10 +24,10 @@ MonoBehaviour:
   - {fileID: 8300000, guid: dbdeb498d83291b42a3782dd2485dbe3, type: 3}
   - {fileID: 8300000, guid: 149086886271ac14994ac3e937a1e39c, type: 3}
   - {fileID: 8300000, guid: 49f7d91f5683b65498fe173e1c168667, type: 3}
-  hitVolume: 0.5
+  hitVolume: 0.4
   completeSounds:
   - {fileID: 8300000, guid: fb61e37097b904647a4b834d83ad4ffd, type: 3}
-  completeVolume: 0.5
+  completeVolume: 0.4
   arrivalSounds:
   - {fileID: 8300000, guid: 3fee71214b1325e46ab0982f3f4ef480, type: 3}
-  arrivalVolume: 0.23
+  arrivalVolume: 0.2
