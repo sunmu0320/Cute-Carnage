@@ -35,9 +35,9 @@
 | 이름 | 모델 | 역할 | 쓰기 범위 |
 |---|---|---|---|
 | `world-dresser` | opus | 지형 텍스처·데칼·배치 | `Day.unity`, `Assets/Scripts/World/`, `Assets/Editor/World/` |
-| `asset-maker` | sonnet | Blender 5.2 CLI + AI 파이프라인 프롭 | `Assets/Art/Props/`, `Assets/Prefabs/Props/` |
+| `asset-maker` | haiku→**Codex** | Codex에 전달만 (Blender 5.2 CLI + AI 파이프라인 프롭) | `Assets/Art/Props/`, `Assets/Prefabs/Props/` |
 | `world-research` | sonnet | 기법 조사 노트 (≤3KB) | `Docs/Research/` |
 | `scout` | haiku | 읽기 전용 탐색 | 없음 |
 
-Blender MCP 미설치 → `asset-maker`는 Blender CLI(`--background --python`) 사용. 좀비/타워 에이전트는 나중에.
+Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 에셋은 Codex 담당(타워 T1~T4 비주얼도 Codex 작업). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
 7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
