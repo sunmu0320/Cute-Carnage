@@ -18,8 +18,10 @@ Add `--background` if the request is large (several props or a full set). Add `-
 Stages (Codex's own skills drive 1–2; each stage stops for Sean):
 1. Preview — `$cute-carnage-visual-director` + `$preview-to-model-views`: one reference image, then stop for approval.
 2. Views — after approval: orthographic front, side, rear from the approved image; add top when the top shape matters (most props, seen from the ~65° game camera).
-3. Model — Sean makes the Tripo model from the views (web, manual) and gives the file path.
-4. Import — Blender cleanup via ai-3d-pipeline `blender_scripts/clean.py`, then Unity prefab.
+3. Model — pick the route:
+   - **Hard-surface / boxy** (shelves, fridges, counters, crates, barrels, fences, signs): Codex writes a Blender script `build_<name>.py` that builds clean geometry from the views (the Mart shelf/fridge/counter pattern, see `Docs/Notes/Map_WestMart.md`). Small flat-color textures made in Blender. Script source kept in `OneDrive/Desktop/Cute Carnage/Art/...` next to the Mart ones.
+   - **Organic / complex** (people, zombies, curved sculpted props): Sean makes it in Tripo (web, manual) and gives the file path; then Blender cleanup via ai-3d-pipeline `blender_scripts/clean.py`.
+4. Import — Unity prefab.
 
 <PROMPT> = the request as given (with the stage), followed by these rules verbatim:
 

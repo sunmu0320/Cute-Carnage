@@ -39,5 +39,5 @@
 | `world-research` | sonnet | 기법 조사 노트 (≤3KB) | `Docs/Research/` |
 | `scout` | haiku | 읽기 전용 탐색 | 없음 |
 
-Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 에셋은 Codex 담당(타워 T1~T4 비주얼도 Codex 작업). 순서: ①미리보기 이미지 1장(승인 대기) → ②정투영 뷰 → ③사용자가 Tripo 웹에서 모델 생성 → ④ai-3d-pipeline Blender 정리 → 프리팹. Codex 스킬: `cute-carnage-visual-director`, `preview-to-model-views` (`~/.codex/skills/`). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
+Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 에셋은 Codex 담당(타워 T1~T4 비주얼도 Codex 작업). 순서: ①미리보기 이미지 1장(승인 대기) → ②정투영 뷰 → ③모델: 각진 물건(선반·냉장고·상자)은 Codex가 Blender 스크립트로 직접 제작(마트 방식), 사람·좀비·곡면은 사용자가 Tripo 웹 → ai-3d-pipeline 정리 → ④프리팹. Codex 스킬: `cute-carnage-visual-director`, `preview-to-model-views` (`~/.codex/skills/`). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
 7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
