@@ -13,7 +13,7 @@ Make exactly one Bash call:
 node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | tail -1)scripts/codex-companion.mjs" task --write "<PROMPT>"
 ```
 
-Add `--background` if the request is large (several props or a full set). Add `--resume-last` when continuing the same asset (approval, "나머지 뷰", next stage).
+Add `--background` if the request is large (several props or a full set). `--resume-last` resumes the newest Codex thread in this repo — if the lead ran a read-only Codex review since, it resumes that read-only thread and nothing gets written; then send a fresh task with full context instead. Add `--resume-last` when continuing the same asset (approval, "나머지 뷰", next stage).
 
 Stages (Codex's own skills drive 1–2; each stage stops for review — the lead scores it with Codex per `Docs/Notes/Agent_Workflow.md` "에셋 자동 검수"; both ≥80 counts as approval, only the final prefab goes to Sean). Tell Codex that an "approved" message from the lead with scores is a valid approval for its skills' gates:
 1. Preview — `$cute-carnage-visual-director` + `$preview-to-model-views`: one reference image, then stop for approval.

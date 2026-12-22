@@ -74,3 +74,4 @@ FBX `Mart_Fridge_2Door.fbx` 하나에 오브젝트 4개: `Body`(2×0.86×2.2m, �
 **소품 폴더 정리 (2026-12-10):** 씬 맨 위에 흩어져 있던 소품 59개를 구역 `Props` 아래 종류별 그룹으로 이동(월드 위치 유지, 부모는 단위 변환).
 마트 = `Zone_West_MallStore/Props/{BrokenCars 12, Pallets 9, WoodenBoxes 5, Benches 2, Misc 2, Racks 10, ProduceBins 1}`,
 마을 = 기존 `Zone_South_RuinedVillage/Props/*`에 합침. `Mall_1F` 안쪽 구조와 이름은 그대로. 밭 프리팹(`Farm2&Props`)도 그대로.
+**반쯤 열린 상자 (2026-12-22):** `Prefabs/Props/HalfOpenCardboardBox`(0.60×0.31×0.33m, LOD 204/108/26 tris, 덮개 40°, 앞왼쪽 윗모서리 찌그러짐, 얼룩 없음 — 데칼로 나중에). Codex가 Blender 스크립트로 제작(`Art/Props/HalfOpenCardboardBox/Source~/build_half_open_box.py`, OneDrive 사본), Unity 확인은 `Tools/West Mart/Verify and Capture HalfOpenCardboardBox`. 검수 기록 `Reference~/Review.md`, 이미지는 OneDrive. — **Verified**(Unity 캡처, 사용자 최종 승인). 씬 배치 전.
