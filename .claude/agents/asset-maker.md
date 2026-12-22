@@ -15,7 +15,7 @@ node "$(ls -d ~/.claude/plugins/cache/openai-codex/codex/*/ | tail -1)scripts/co
 
 Add `--background` if the request is large (several props or a full set). Add `--resume-last` when continuing the same asset (approval, "나머지 뷰", next stage).
 
-Stages (Codex's own skills drive 1–2; each stage stops for Sean):
+Stages (Codex's own skills drive 1–2; each stage stops for review — the lead scores it with Codex per `Docs/Notes/Agent_Workflow.md` "에셋 자동 검수"; both ≥80 counts as approval, only the final prefab goes to Sean). Tell Codex that an "approved" message from the lead with scores is a valid approval for its skills' gates:
 1. Preview — `$cute-carnage-visual-director` + `$preview-to-model-views`: one reference image, then stop for approval.
 2. Views — after approval: orthographic front, side, rear from the approved image; add top when the top shape matters (most props, seen from the ~65° game camera).
 3. Model — pick the route:

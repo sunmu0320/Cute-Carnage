@@ -39,5 +39,12 @@
 | `world-research` | sonnet | 기법 조사 노트 (≤3KB) | `Docs/Research/` |
 | `scout` | haiku | 읽기 전용 탐색 | 없음 |
 
-Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 에셋은 Codex 담당(타워 T1~T4 비주얼도 Codex 작업). 순서: ①미리보기 이미지 1장(승인 대기) → ②정투영 뷰 → ③모델: 각진 물건(선반·냉장고·상자)은 Codex가 Blender 스크립트로 직접 제작(마트 방식), 사람·좀비·곡면은 사용자가 Tripo 웹 → ai-3d-pipeline 정리 → ④프리팹. 스타일 기준: `Docs/StyleRefs/README.md`(로우폴리, 이미지 7장). Codex 스킬: `cute-carnage-visual-director`, `preview-to-model-views` (`~/.codex/skills/`). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
+Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 에셋은 Codex 담당(타워 T1~T4 비주얼도 Codex 작업). 순서: ①미리보기 이미지 1장(승인 대기) → ②정투영 뷰 → ③모델: 각진 물건(선반·냉장고·상자)은 Codex가 Blender 스크립트로 직접 제작(마트 방식), 사람·좀비·곡면은 사용자가 Tripo 웹 → ai-3d-pipeline 정리 → ④프리팹. 스타일 기준: `Docs/StyleRefs/README.md`(로우폴리, 이미지 7장).
+
+**에셋 자동 검수 (2026-12-21 사용자 결정)** — 단계(미리보기·뷰·모델)마다 사용자 승인 대신:
+1. lead(Claude)가 결과 이미지/캡처를 보고 100점 채점: 요청 형태 30 · 스타일(StyleRefs) 30 · 위 ~65° 가독성 20 · 기술(크기·tris·피벗) 20.
+2. Codex가 같은 기준으로 따로 채점 (`codex-companion.mjs task`, `--write` 없이, 이미지 경로 전달).
+3. 둘 다 ≥80 → 자동 승인, 다음 단계. 미달 → 두 채점 이유 합쳐 수정 요청. 단계당 재시도 2회, 그래도 미달이면 사용자에게 질문.
+4. 점수·이유는 에셋 `Reference~/Review.md`에 한 줄씩 기록, 이미지는 버전별 보존.
+5. **최종 승인은 사용자** — 프리팹 캡처 + Review.md 요약을 보여 줌. 승인 전엔 커밋 안 함. Codex 스킬: `cute-carnage-visual-director`, `preview-to-model-views` (`~/.codex/skills/`). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
 7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
