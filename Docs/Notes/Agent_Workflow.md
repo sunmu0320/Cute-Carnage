@@ -1,6 +1,7 @@
 # Agent Workflow (Claude lead + sub-agents + Codex)
 
-상태: **Proposed** (2026-12-21, Claude+Codex 협의). 적용 전 사용자 승인 필요.
+상태: 1~3 **적용됨** (2026-12-21, `d9dfdf6`). 4~7 Proposed.
+주의: `*.asset`에 `text`를 강제하지 말 것 — Terrain/Lighting `.asset`은 바이너리라 깨진다. `text=auto` 감지에 맡김.
 
 ## 현재 (2026-12-21 확인)
 - `.gitattributes` = `* text=auto` 뿐. `core.autocrlf=true`. LFS 설치됨, 추적 없음.
@@ -11,9 +12,9 @@
 1. `.gitattributes`
    ```
    * text=auto eol=lf
-   *.unity  text merge=unityyamlmerge
-   *.prefab text merge=unityyamlmerge
-   *.asset  text merge=unityyamlmerge
+   *.unity  merge=unityyamlmerge
+   *.prefab merge=unityyamlmerge
+   *.asset  merge=unityyamlmerge
    *.fbx binary
    *.png binary
    *.wav binary
