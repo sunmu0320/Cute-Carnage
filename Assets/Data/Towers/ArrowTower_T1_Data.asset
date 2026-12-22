@@ -13,15 +13,15 @@ MonoBehaviour:
   m_Name: ArrowTower_T1_Data
   m_EditorClassIdentifier: Assembly-CSharp::TowerData
   towerId: ArrowTower
-  displayName: Arrow Tower
+  displayName: Slingshot Tower
   tierNumber: 1
   uiIcon: {fileID: 0}
-  towerPrefab: {fileID: 2005347959993295351, guid: 7563e4bf939dd0b4899651e1634f0dcb, type: 3}
+  towerPrefab: {fileID: 2005347959993295351, guid: 1bdeafa4d2ebda74eaf3c23d12beaca0, type: 3}
   maxHp: 80
   damage: 7
   attackInterval: 0.77
   attackRange: 12
-  fireSound: {fileID: 8300000, guid: 31e52cde6890f6745bff1e9012599fd3, type: 3}
+  fireSound: {fileID: 8300000, guid: 5be0fa3a9d650ad4c9b9d55549eeb11b, type: 3}
   fireVolume: 0.487
   installWoodCost: 1
   installScrapCost: 1

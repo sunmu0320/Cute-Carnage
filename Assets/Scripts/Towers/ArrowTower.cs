@@ -38,6 +38,8 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
     public bool IsDestroyed => isDestroyed;
     public Transform HpAnchorTransform => hpAnchor != null ? hpAnchor : transform;
     public TowerData Data => towerData;
+    public event System.Action Fired;
+    public float SecondsUntilShot => currentTarget != null ? AttackInterval - attackTimer : float.PositiveInfinity;
 
     private float AttackRange => towerData != null ? Mathf.Max(0.01f, towerData.AttackRange) : 0.01f;
     private float AttackInterval => towerData != null ? Mathf.Max(0.05f, towerData.AttackInterval) : 0.05f;
@@ -425,6 +427,8 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
             projectileEndPoint,
             deferredTarget,
             deferredDamage);
+
+        Fired?.Invoke();
 
         if (towerData != null)
         {
