@@ -15,7 +15,7 @@ ModelImporter:
       name: M_StreetKit_Markings
     second: {fileID: 2100000, guid: a9db9cb477644d8bb2dce3a8a9d57f96, type: 2}
   materials:
-    materialImportMode: 1
+    materialImportMode: 0
     materialName: 1
     materialSearch: 1
     materialLocation: 0
