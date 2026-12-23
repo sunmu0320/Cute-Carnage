@@ -23,3 +23,5 @@
   프리팹 23개(마트 벽·기둥·선반·계산대·냉장고·랙·매대, StreetKit 인도)의 렌더러 아래 자식 `Grime`(같은 메시 한 번 더 그림). 월드 좌표 noise라 모듈마다 무늬가 다름. 모델 메시를 바꾸면 `Grime` 메시도 바꿀 것.
   조절: `_Coverage`(양), `_Strength`(진하기), `_Size`(큰 얼룩 크기 m), `_Streaks`(벽 흘러내림).
 - 투명 URP Lit 얼룩은 `Preserve Specular`를 끌 것 — 켜면 판 전체가 희미한 네모로 비침.
+- **서쪽 언덕 (2026-12-22)** — Reported implemented(캡처·길 막힘 검사, 플레이 확인 전). `Filler/West/Terrain/Hill_*` 7개: `CliffShape` 3~4개를 크기·높이 다르게 비껴 겹침(마을 `Hills/Cliff2` 방식). 둘레에 `Filler/West/Trees` 41그루(채집 가능, ID 있음), `Rocks` 40개.
+- 얼룩 추가: 마트 뒤편 `Filler/West/Stains/BackLot` 62개, 마을 도로 `Zone_South_RuinedVillage/Stains` 110개.

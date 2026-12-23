@@ -156,12 +156,40 @@ internal static class MartYardImport
                     throw new InvalidDataException("Check enabled doors in " + asset.name);
             }
 
-            foreach (string state in new[] { "Closed", "Damaged" })
+            // Mirrored dock (ramp to the west), so the lane between the warehouses stays open.
+            var dockWest = Node("YardDock_West");
+            var flip = new Vector3(-1, 1, 1);
+            Part(dockWest, "YardDock", red, "Platform").transform.localScale = flip;
+            Box(dockWest, 2.5f, .6f, 0, 10, 1.2f, 6);
+            var rampWest = Part(dockWest, "YardDock_Ramp", rampMat, "Ramp").AddComponent<MeshCollider>();
+            rampWest.transform.localScale = flip;
+            rampWest.sharedMesh = meshes["YardDock_Ramp"];
+            rampWest.convex = true;
+            var dockWestAsset = Save(dockWest, 2);
+
+            // Concrete base: a cube whose UVs all sit on the ramp's concrete swatch.
+            const string plinthPath = Art + "YardPlinth.asset";
+            var plinthMesh = AssetDatabase.LoadAssetAtPath<Mesh>(plinthPath);
+            if (!plinthMesh)
             {
+                plinthMesh = Object.Instantiate(Resources.GetBuiltinResource<Mesh>("Cube.fbx"));
+                plinthMesh.uv = Enumerable.Repeat(meshes["YardDock_Ramp"].uv[0], plinthMesh.vertexCount).ToArray();
+                AssetDatabase.CreateAsset(plinthMesh, plinthPath);
+            }
+            meshes["YardPlinth"] = plinthMesh;
+
+            var shutters = new System.Collections.Generic.Dictionary<string, GameObject>();
+            // "Dock" comes last: it reuses both shutters, raised to the dock's height.
+            foreach (string state in new[] { "Closed", "Damaged", "Dock" })
+            {
+                bool raised = state == "Dock";
+                if (!raised)
+                {
                 var shutter = Node("YardShutter_" + state);
                 Part(shutter, shutter.name, red, "Shutter");
                 Box(shutter, 0, 1.6f, 0, 3.4f, 3.2f, .5f);
-                var shutterAsset = Save(shutter, 1);
+                shutters[state] = Save(shutter, 1);
+                }
                 var warehouse = Node("YardWarehouse_" + state);
                 void Nest(GameObject source, string name, float x, float z, float yaw = 0)
                 {
@@ -175,8 +203,15 @@ internal static class MartYardImport
                 }
                 for (int i = 0; i < 3; ++i)
                 {
-                    Nest(modules[i == 1 ? "Wall_OpenFrame_4m" : "Wall_4m"], "South_" + i, -6 + 4*i, -7);
+                    if (!raised) Nest(modules[i == 1 ? "Wall_OpenFrame_4m" : "Wall_4m"], "South_" + i, -6 + 4*i, -7);
                     Nest(modules["Wall_4m"], "North_" + i, 6 - 4*i, 7, 180);
+                }
+                if (raised)
+                {
+                    Nest(modules["Wall_2m"], "South_0", -6, -7);
+                    Nest(modules["Wall_OpenFrame_4m"], "South_1", -4, -7);
+                    Nest(modules["Wall_OpenFrame_4m"], "South_2", 0, -7);
+                    Nest(modules["Wall_2m"], "South_3", 4, -7);
                 }
                 foreach (int side in new[] { -1, 1 })
                 {
@@ -190,6 +225,22 @@ internal static class MartYardImport
                 Nest(roofAsset, Roof, 0, 0);
                 // Trim the eaves so the shutter shows from the 74.5 degree game camera.
                 warehouse.transform.Find(Roof).localScale = new Vector3(1, 1, .965f);
+                if (raised)
+                {
+                    Nest(shutters["Closed"], "Shutter_Closed", -2, -7);
+                    Nest(shutters["Damaged"], "Shutter_Damaged", 2, -7);
+                    foreach (Transform child in warehouse.transform) child.localPosition += Vector3.up * 1.2f;
+                    var plinth = Part(warehouse, "YardPlinth", red, "Plinth");
+                    plinth.transform.localPosition = Vector3.up * .6f;
+                    plinth.transform.localScale = new Vector3(12.7f, 1.2f, 14.7f);
+                    plinth.AddComponent<BoxCollider>();
+                    Nest(dockWestAsset, "YardDock_West", -2.5f, -10.35f);
+                    // 13 solid walls, 2 x 3 frame boxes, 4 pillars, 2 shutters, plinth, 2 dock.
+                    var tall = Save(warehouse, 28);
+                    if (tall.transform.childCount != 24)
+                        throw new InvalidDataException("Incomplete warehouse " + tall.name);
+                    continue;
+                }
                 var line = Load<GameObject>("Assets/Prefabs/Props/StreetKit/Mark_EdgeLine_4m.prefab");
                 Nest(line, "Bay_West", -2.15f, -7.4f, 90);
                 Nest(line, "Bay_East", 2f, -7.4f, 90);
@@ -199,7 +250,7 @@ internal static class MartYardImport
                 var track = warehouse.transform.Find("Bay_Tracks");
                 track.localPosition += Vector3.up * .03f;
                 track.localScale = new Vector3(2.6f, 1, 6.5f);
-                Nest(shutterAsset, shutterAsset.name, 0, -7);
+                if (!raised) Nest(shutters[state], shutters[state].name, 0, -7);
                 int extra = 0, colliders = 0;
                 if (state == "Damaged")
                 {
@@ -222,7 +273,7 @@ internal static class MartYardImport
                     if (!PrefabUtility.GetCorrespondingObjectFromSource(child.gameObject))
                         throw new InvalidDataException("Missing nested prefab link on " + child.name);
             }
-            Debug.Log("Built ten West Mart yard prefabs in " + Output);
+            Debug.Log("Built twelve West Mart yard prefabs in " + Output);
         }
         finally { EditorSceneManager.ClosePreviewScene(scene); }
     }
