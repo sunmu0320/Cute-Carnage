@@ -29,7 +29,7 @@ MonoBehaviour:
   completeSounds:
   - {fileID: 8300000, guid: c645175c7a6039543ba92c03468b4c0a, type: 3}
   - {fileID: 8300000, guid: 0ab6715991585744e8006dfa3641e1ac, type: 3}
-  completeVolume: 0.7
+  completeVolume: 0.6
   arrivalSounds:
   - {fileID: 8300000, guid: 6eba25e8898441647b4aaef2c4f3c776, type: 3}
   arrivalVolume: 0.4
