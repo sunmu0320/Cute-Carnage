@@ -69,6 +69,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
 | CliffShape/CliffMeshBuilder, PerimeterCliffBuilder | `Map_Tools.md` |
 | `Prefabs/Map/Mart/`, `Art/Buildings/Mart/`, `Mall_1F` | `Map_WestMart.md` |
+| 마트 지붕 재질·때 | `Map_WestMart_Roof.md` |
 | 빈 공간 채우기(지형·랜드마크·나무 군락·숨은 요소), 북/동 차단 | `Map_Fill_Plan.md` |
 | git 설정, 병합 드라이버, 하위 에이전트/Codex 분업 | `Agent_Workflow.md` |
 | 좀비 죽는 방식 쓰러짐/터짐(Planned, 센 타워 추가 때) | `Zombie_Death_Styles.md` |

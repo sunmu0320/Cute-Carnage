@@ -16,3 +16,6 @@
 - 구조 참고: `Docs/Concepts/West_Mart/`(그대로 베끼지 않음, 기존 에셋 우선). 주유소는 보류, 자리 = `Reserved_GasStation` (-73.5, 73.2).
 - 편의점은 (-59.8, 46)으로 이동. 아스팔트 z 25.1~31.1, 연석 사이 6.25m. 표시는 y 0.02(0.01은 멀리서 사라짐).
 - 편의점 정문 막힘은 해결(2026-12-22, 사용자): 높이 y -0.56, 콜라이더 180도 회전. 캡슐 캐스트로 정문 통과 확인, 플레이 확인 전.
+- **도로 정리·얼룩 (2026-12-22)** — Reported implemented(캡처 확인, 플레이 확인 전). 마을길 입구 아스팔트를 연석까지 넓힘, 도로·인도 위 지형 풀 제거(`New Terrain 3.asset`).
+  얼룩 = `Filler/West/Stains` 105개, 프리팹 `Prefabs/Props/GroundStains/Stain_*` 8종(바닥 y 0.03 평면, 콜라이더 없음, 재질 진함/`_Faint`). 크기를 섞고 noise로 배치할 것(같은 크기 반복 금지 — 사용자).
+  그림은 `Art/Props/GroundStains/Source~/make_ground_stains.py`. Decal Renderer Feature는 꺼져 있어 안 씀.
