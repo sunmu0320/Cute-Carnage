@@ -67,6 +67,8 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | PlayerAutoCombat, 사격 애니, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, Bloom | `Combat_VFX_Audio.md` |
 | ResourceNode(Registry), PlayerInteractor 채집, TreeChopFX/ScrapFX/FoodFX, ResourcePickupFX | `Gathering.md` |
 | FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
+| 건설 망치, `Build_Hammer` 클립, 망치질 박자 | `Build_Hammer.md` |
+| PlayerConsume, 먹는 모션·소리, 체력 회복 | `Eating.md` |
 | CliffShape/CliffMeshBuilder, PerimeterCliffBuilder | `Map_Tools.md` |
 | `Prefabs/Map/Mart/`, `Art/Buildings/Mart/`, `Mall_1F` | `Map_WestMart.md` |
 | 마트 지붕 재질·때 | `Map_WestMart_Roof.md` |
@@ -111,9 +113,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 
 ## Backlog (정리 후보, 아직 미착수)
 
-- `HUDController.ResolveMissingSources()` (Assets/Scripts/UI/HUDController.cs)
-  — `Update()`에서 ~1초 간격(`nextSourceResolveTime`)으로 self-heal 폴링 중.
-  규칙 6 위반. 단일 씬 마이그레이션과 무관하게 별도 작업으로 리팩터할 것.
+- `HUDController` 폴링 제거 — **Reported implemented** (2026-12-23, 값 변경 이벤트로만 갱신. 플레이 확인 전).
 - 자원 노드 소진 + 재생성 — **Verified**. 확정 설계(1회 채집 소진, 3~5일 재생성, delta save)는 `Docs/Notes/Gathering.md` 끝.
 
 

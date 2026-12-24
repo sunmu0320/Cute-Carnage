@@ -121,6 +121,8 @@ MonoBehaviour:
   overlapBufferSize: 32
   playerAnimator: {fileID: 902382456698424084}
   playerMovement: {fileID: 8668083628741614758}
+  moveCancelGrace: 0.3
+  cancelledBarDuration: 3
   worldGatherBarPrefab: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   gatherOverlayCanvasRect: {fileID: 0}
   gatherProgressUIRoot: {fileID: 0}
@@ -140,7 +142,7 @@ MonoBehaviour:
   woodAction: {fileID: 11400000, guid: 8a8ff396d23638544bcabf1584707333, type: 2}
   scrapAction: {fileID: 11400000, guid: 6b0c92e14f6c8ed45a0e2c7f4e6bedd7, type: 2}
   foodAction: {fileID: 11400000, guid: 7347e7faca836314988c17b2507bda7b, type: 2}
-  chopFallbackSeconds: 2.5
+  hitFallbackSeconds: 2.5
 --- !u!114 &7013483159128013312
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -160,8 +162,12 @@ MonoBehaviour:
   repairSeconds: 3
   repairHits: 4
   buildBarHeight: 2.2
-  hammerSounds: []
-  hammerVolume: 0.7
+  hammer: {fileID: 11400000, guid: 97384b29ba3d61345bad87ec5b1085a4, type: 2}
+  hammerSounds:
+  - {fileID: 8300000, guid: d283f3f75f9d9514098a5eed691c5028, type: 3}
+  - {fileID: 8300000, guid: 351cc5641bf825d4fbbfc7fe4f8e953b, type: 3}
+  - {fileID: 8300000, guid: 32ed637fe285b1b40b6d7c36e425f611, type: 3}
+  hammerVolume: 0.35
   buildCompleteSounds:
   - {fileID: 8300000, guid: 68a03dd37ce967d4f9b475decaf2c483, type: 3}
   buildCompleteVolume: 0.5
@@ -225,6 +231,16 @@ MonoBehaviour:
   consumeKey: 113
   hungerRestoreAmount: 20
   consumeCooldownSeconds: 0.5
+  heldFood: {fileID: 11400000, guid: 0019f6ed946d935419488942d2676f4b, type: 2}
+  eatLayerName: Eat
+  eatSeconds: 1
+  eatBlendSeconds: 0.12
+  biteSeconds: 0.3
+  eatSounds:
+  - {fileID: 8300000, guid: c4684494c9436a049986f86505508879, type: 3}
+  - {fileID: 8300000, guid: 47433a42241eecb43afb447974a23c11, type: 3}
+  - {fileID: 8300000, guid: dd82285360ffc4a4f8b6cea1aa0c8910, type: 3}
+  eatVolume: 0.35
   logWhenNoFood: 1
 --- !u!136 &5845222328586336022
 CapsuleCollider:

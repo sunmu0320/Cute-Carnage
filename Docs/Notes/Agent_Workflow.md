@@ -48,3 +48,4 @@ Blender MCP 미설치 → Codex가 Blender CLI(`--background --python`) 사용. 
 4. 점수·이유는 에셋 `Reference~/Review.md`에 한 줄씩 기록, 이미지는 버전별 보존.
 5. **최종 승인은 사용자** — 프리팹 캡처 + Review.md 요약을 보여 줌. 승인 전엔 커밋 안 함. Codex 스킬: `cute-carnage-visual-director`, `preview-to-model-views` (`~/.codex/skills/`). 사용량은 ChatGPT 플랜에서 차감. 좀비/타워 에이전트는 나중에.
 7. SmartMerge는 보조 수단. 병합된 씬/프리팹은 Unity에서 Missing 참조·오버라이드 확인.
+- 주의: `AssetDatabase.CopyAsset`과 `EditorSceneManager.SaveScene`은 저장 안 된 다른 에셋까지 디스크에 저장한다(2026-12-23 확인). 사용자가 에디터에서 값을 바꾸는 중이면 `SaveAssetIfDirty`만 쓸 것.

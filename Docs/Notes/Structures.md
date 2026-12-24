@@ -12,7 +12,7 @@
   `TryUpgradeFence/TryUpgradeTower/TryRepairFence/TryRepairTower`를 그대로 호출(자원은 이때 소모, 시작 땐 패널 버튼 활성 조건만).
   수치는 `PlayerInteractor` 인스펙터: 펜스 `fenceBuildSeconds`(2)/`fenceBuildHits`(3), 타워 `towerBuildSeconds`(3)/`towerBuildHits`(4),
   수리 `repairSeconds`(3)/`repairHits`(4, 망치 소리 횟수만) — 간격 = 시간÷횟수, 망치 업그레이드는 횟수 줄이기(**Planned**). 이동 잠금 + 슬롯 바라보기,
-  슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니는 임시로 도끼질(GatherTypeLogging) — 망치 클립은 **Planned**.
+  슬롯 위 `buildBarHeight`(2.2m)에 채집 게이지, 애니·망치는 `Build_Hammer.md`.
   이펙트는 `BuildFX`(동물의 숲 DIY 제작 구름 참고, `Resources/BuildCloud` 자식 Cloud/Pops, 머티리얼 `Art/VFX/Build/BuildCloud.mat` =
   TreeDust.mat 사본(SmokeySteam 그대로, Base Color 알파 0.75 — 사용자 요청으로 조금 옅게; 알파 올린 텍스처 사본 시도는 되돌림)).
   2026-12-02 "구름 사이 빈틈 줄이기": 퍼프를 크게(min(짧은 폭+0.8, 높이) → 펜스 1.41m, 타워 2.35m), 많이(`PuffDensity` 0.35→0.12 →
@@ -58,6 +58,7 @@
   T2는 한 덩어리 메시라 미적용(**Planned**, HP 0도 임시 큐브).
   규칙(사용자 확정): **HP > 0이면 막고, 0이면 파괴되어 길이 열림** — `SetCurrentHp(0)`도 파괴 처리(예전엔 Continue 복원·업그레이드 때 HP 0 펜스가 길을 막았음). — 손상 단계·HP 0 모양 **Verified** (사용자 Play Mode); 높이 올림·수리량 25·Continue 복원은 **Reported implemented**.
 
+- **보강 T2 펜스 (2026-12-23):** `Fence2_Reinforced.prefab`(T1 + 가운데 기둥·덧댄 판자·쇠 띠, 손상 3단계). `WoodFence_T2_Data`에 연결됨(사용자 승인). 플레이 확인 전. 옛 모델 = `Fence2_Root`.
 - **펜스·타워 피격 이펙트 (2026-12-23):** `StructureHitFX.Play`(펜스/타워 `TakeDamage`에서 호출) — 맞으면 `TreeChopFX`의 나뭇조각·먼지 재사용 +
   `Visual`이 맞은 반대쪽으로 3.5° 흔들림(0.3초), 구조물당 0.35초 간격. HP 0 = 조각 45개·먼지 18개 + `CameraFollow.Shake`(1.0).
   수치는 스크립트 상단 const. 소리는 미추가(카테고리 승인 필요). — **Reported implemented** (컴파일·정지 화면 확인, Play Mode 미확인).

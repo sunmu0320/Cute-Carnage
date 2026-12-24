@@ -42,10 +42,12 @@ private float targetRefreshTimer;
     private readonly Collider[] hitBuffer = new Collider[64];
 
     private PlayerInteractor interactor;
+    private PlayerConsume consume;
 
     private void Awake()
     {
         interactor = GetComponent<PlayerInteractor>();
+        consume = GetComponent<PlayerConsume>();
         if (weaponController == null)
         {
             weaponController = GetComponent<PlayerWeaponController>();
@@ -109,7 +111,7 @@ private float targetRefreshTimer;
 
     private void Update()
     {
-        if (interactor != null && interactor.IsGathering)
+        if ((interactor != null && interactor.IsGathering) || (consume != null && consume.IsEating))
         {
             currentTarget = null;
             UpdateShootLayerWeight();

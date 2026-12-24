@@ -3,13 +3,15 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Builds the T1 fence's cracked / broken meshes by cutting the original model's own planks and posts.
+/// <summary>Builds the T1 fence's cracked / broken meshes by cutting the original model's own planks and posts, and the
+/// T2 fence (T1 plus a middle post, a diagonal plank and two iron straps) with the same three damage looks.
 /// Re-run after changing a pose below; meshes are updated in place so prefab references survive.
-/// ponytail: poses are hand-set for this one model. T2 is a single fused mesh and needs its own broken models.</summary>
+/// ponytail: poses are hand-set for this one model.</summary>
 public static class FenceDamageMeshBuilder
 {
     const string PrefabPath = "Assets/Prefabs/Interactables/Defense/Fences/Fence1_Root.prefab";
     const string Folder = "Assets/Art/Base/Fences/Fence1Damage";
+    const string FolderT2 = "Assets/Art/Base/Fences/Fence2";
     const float WidthScale = 2f; // the prefab stretches the model x2 sideways; pose in real metres, then undo
 
     // Every FenceSlot spawn point sits this far below the terrain, so anything lying on the ground starts here.
@@ -45,7 +47,7 @@ public static class FenceDamageMeshBuilder
             Turn(pivot, Quaternion.FromToRotation(from - pivot, to - pivot));
     }
 
-    [MenuItem("Tools/Cute Carnage/Build Fence T1 Damage Meshes")]
+    [MenuItem("Tools/Cute Carnage/Build Fence T1 and T2 Meshes")]
     public static void Build()
     {
         var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(PrefabPath);
@@ -63,13 +65,103 @@ public static class FenceDamageMeshBuilder
         Piece Nail(bool right, bool top) => nails.Where(n => n.Center.x > 0 == right)
             .OrderBy(n => top ? -n.Center.y : n.Center.y).First();
 
-        if (!AssetDatabase.IsValidFolder(Folder))
-            AssetDatabase.CreateFolder("Assets/Art/Base/Fences", "Fence1Damage");
+        foreach (string folder in new[] { Folder, FolderT2 })
+            if (!AssetDatabase.IsValidFolder(folder))
+                AssetDatabase.CreateFolder("Assets/Art/Base/Fences", System.IO.Path.GetFileName(folder));
 
-        Save("Fence1_Damaged1", Cracked(rails, posts, Nail));
-        Save("Fence1_Damaged2", Broken(rails, posts, Nail));
-        Save("Fence1_Destroyed", Wreck(rails, posts, nails));
-        AssetDatabase.SaveAssets();
+        Save($"{Folder}/Fence1_Damaged1", Cracked(rails, posts, Nail));
+        Save($"{Folder}/Fence1_Damaged2", Broken(rails, posts, Nail));
+        Save($"{Folder}/Fence1_Destroyed", Wreck(rails, posts, nails));
+
+        var extra = new Extras(rails, posts);
+        Save($"{FolderT2}/Fence2", pieces.Concat(new[] { extra.post, extra.brace, extra.strapL, extra.strapR }).ToList());
+        Save($"{FolderT2}/Fence2_Damaged1", Cracked(rails, posts, Nail).Concat(extra.Cracked(posts)).ToList());
+        Save($"{FolderT2}/Fence2_Damaged2", Broken(rails, posts, Nail).Concat(extra.Broken(posts)).ToList());
+        Save($"{FolderT2}/Fence2_Destroyed", Wreck(rails, posts, nails).Concat(extra.Wreck()).ToList());
+    }
+
+    // What T2 adds on top of T1. Each damage look adds its own pose of these to the T1 one.
+    class Extras
+    {
+        static readonly Vector2 Iron = new Vector2(.925f, .792f);
+        const float BraceFront = .11f; // the diagonal plank is nailed over the rails
+
+        public readonly Piece post, brace, strapL, strapR;
+        readonly Vector3 low, high; // brace ends
+
+        public Extras(Piece[] rails, Piece[] posts)
+        {
+            post = posts[0].Turn(posts[0].Center, Quaternion.Euler(0f, 180f, 0f));
+            post = post.Turn(post.Center, Quaternion.identity, new Vector3(.05f - post.Center.x, 0f, posts[0].Center.z - post.Center.z));
+
+            Vector3 c = rails[0].Center;
+            low = new Vector3(-2.15f, .4f, c.z + BraceFront);
+            high = new Vector3(2.1f, .98f, c.z + BraceFront);
+            float length = Vector3.Distance(low, high) / Width(rails[0]);
+            brace = new Piece
+            {
+                v = rails[0].v.Select(p => (low + high) * .5f + Quaternion.FromToRotation(Vector3.right, high - low)
+                    * Vector3.Scale(p - c, new Vector3(length, .72f, .8f))).ToList(),
+                uv = rails[0].uv.Select(u => u.y > .9f ? DarkWood : new Vector2(.612f, .833f)).ToList(),
+            };
+            strapL = Strap(posts[0].Center.x);
+            strapR = Strap(posts[1].Center.x);
+        }
+
+        static Piece Strap(float x) => Box(new Vector3(x, .66f, .235f), new Vector3(.2f, 1.02f, .03f), Iron);
+
+        // Diagonal plank has lost its upper nail and hangs from the lower one; right strap leans with its post.
+        public Piece[] Cracked(Piece[] posts)
+        {
+            var rng = new System.Random(21);
+            return new[]
+            {
+                post, strapL, strapR.Turn(Base(posts[1]), Quaternion.Euler(4f, 0f, -5f)),
+                WithCracks(brace, new[] { .4f }, rng, .3f).Swing(low, high, new Vector3(2.05f, StandingGroundY + .28f, low.z + .55f)),
+            };
+        }
+
+        // Middle post snapped, diagonal plank in two on the ground, right strap bent away.
+        public Piece[] Broken(Piece[] posts)
+        {
+            var rng = new System.Random(22);
+            Vector3 cut = Base(post) + Vector3.up * (StandingGroundY + .42f);
+            Snap(post, cut, new Vector3(-.4f, 1f, 0f), Vector3.up, rng, out Piece stump, out Piece top);
+            Snap(brace, (low + high) * .5f, new Vector3(1f, .3f, 0f), Vector3.right, rng, out Piece left, out Piece right);
+            return new[]
+            {
+                stump, top.Turn(cut, Quaternion.Euler(-24f, 0f, 14f), new Vector3(0f, -.02f, -.03f)),
+                strapL, strapR.Turn(strapR.Center, Quaternion.Euler(-82f, 35f, 0f), new Vector3(-.5f, StandingGroundY + .06f - strapR.Center.y, .95f)),
+                Lay(left, -1.25f, .75f, 14f, StandingGroundY), Lay(right, 1.7f, 1.35f, -24f, StandingGroundY),
+            };
+        }
+
+        public Piece[] Wreck()
+        {
+            var rng = new System.Random(23);
+            Snap(post, Base(post) + Vector3.up * (GroundY + .12f), new Vector3(.3f, 1f, 0f), Vector3.up, rng, out Piece stump, out Piece top);
+            Snap(brace, (low + high) * .5f, new Vector3(1f, .3f, 0f), Vector3.right, rng, out Piece left, out Piece right);
+            return new[]
+            {
+                stump, Lay(top, .35f, 1.15f, 64f), Lay(left, -1.9f, 1.3f, 24f), Lay(right, .95f, -.65f, -9f),
+                Lay(strapL, -2.45f, .25f, 80f), Lay(strapR, 1.95f, .45f, 28f),
+            };
+        }
+    }
+
+    static Piece Box(Vector3 center, Vector3 size, Vector2 uv)
+    {
+        var p = new Piece();
+        for (int axis = 0; axis < 3; axis++)
+            for (int sign = -1; sign <= 1; sign += 2)
+            {
+                Vector3 n = Vector3.zero, a = Vector3.zero, b = Vector3.zero;
+                n[axis] = sign; a[(axis + 1) % 3] = sign; b[(axis + 2) % 3] = 1f;
+                Vector3 Corner(float s, float t) => center + Vector3.Scale(n + a * s + b * t, size * .5f);
+                p.Tri(Corner(-1, -1), Corner(1, -1), Corner(1, 1), uv, uv, uv);
+                p.Tri(Corner(-1, -1), Corner(1, 1), Corner(-1, 1), uv, uv, uv);
+            }
+        return p;
     }
 
     // Top rail snapped in the middle but still hanging on both nails; right post pushed over a little.
@@ -162,11 +254,11 @@ public static class FenceDamageMeshBuilder
     }
 
     /// <summary>Drops a piece flat on its back at (x, z), turned by yaw, resting on the terrain.</summary>
-    static Piece Lay(Piece p, float x, float z, float yaw)
+    static Piece Lay(Piece p, float x, float z, float yaw, float groundY = GroundY)
     {
         Piece flat = p.Turn(p.Center, Quaternion.Euler(0f, yaw, 0f) * Quaternion.Euler(-90f, 0f, 0f));
         Vector3 c = flat.Center;
-        return flat.Turn(c, Quaternion.identity, new Vector3(x - c.x, GroundY - flat.v.Min(a => a.y), z - c.z));
+        return flat.Turn(c, Quaternion.identity, new Vector3(x - c.x, groundY - flat.v.Min(a => a.y), z - c.z));
     }
 
     static float Width(Piece p) => p.v.Max(a => a.x) - p.v.Min(a => a.x);
@@ -240,7 +332,7 @@ public static class FenceDamageMeshBuilder
     }
 
     /// <summary>Dark zigzag cracks over the front and back faces plus a raised light splinter on top at each x.</summary>
-    static Piece WithCracks(Piece rail, float[] xs, System.Random rng)
+    static Piece WithCracks(Piece rail, float[] xs, System.Random rng, float middleZ = .17f)
     {
         var p = new Piece { v = new List<Vector3>(rail.v), uv = new List<Vector2>(rail.uv) };
         float front = rail.v.Max(a => a.z) + .004f, back = rail.v.Min(a => a.z) - .004f;
@@ -255,7 +347,7 @@ public static class FenceDamageMeshBuilder
                 {
                     Vector2 n = Vector2.Perpendicular(e - s).normalized * .035f;
                     Vector3 A = new Vector3(s.x + n.x, s.y + n.y, z), B = new Vector3(s.x - n.x, s.y - n.y, z), C = new Vector3(e.x, e.y, z);
-                    if (Vector3.Cross(B - A, C - A).z > 0f != z > .17f) (A, B) = (B, A);
+                    if (Vector3.Cross(B - A, C - A).z > 0f != z > middleZ) (A, B) = (B, A);
                     p.Tri(A, B, C, DarkWood, DarkWood, DarkWood);
                 }
             }
@@ -295,9 +387,9 @@ public static class FenceDamageMeshBuilder
         return pieces.Values.ToList();
     }
 
-    static void Save(string name, List<Piece> pieces)
+    static void Save(string assetPath, List<Piece> pieces)
     {
-        string path = $"{Folder}/{name}.asset";
+        string path = assetPath + ".asset", name = System.IO.Path.GetFileName(assetPath);
         Mesh mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
         bool isNew = mesh == null;
         if (isNew) mesh = new Mesh { name = name };
@@ -311,6 +403,7 @@ public static class FenceDamageMeshBuilder
         mesh.RecalculateBounds();
         if (isNew) AssetDatabase.CreateAsset(mesh, path);
         EditorUtility.SetDirty(mesh);
+        AssetDatabase.SaveAssetIfDirty(mesh); // only this mesh, never everything else that happens to be unsaved
         Debug.Log($"[FenceDamageMeshBuilder] {path}: {mesh.vertexCount / 3} tris, bounds {mesh.bounds}");
     }
 }

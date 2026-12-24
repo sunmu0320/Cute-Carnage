@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Wooden Fence 2
   tierNumber: 2
   uiIcon: {fileID: 0}
-  fencePrefab: {fileID: 925577397612135249, guid: 861d4abbb0a6da7468782eff45ffa398, type: 3}
+  fencePrefab: {fileID: 925577397612135249, guid: 400feef2df1363e4d9507d31f50a29ab, type: 3}
   maxHp: 160
   installWoodCost: 0
   installScrapCost: 0

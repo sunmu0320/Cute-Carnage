@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class PlayerStructureWork : MonoBehaviour
 {
     [Header("Building (Fence/Tower install, upgrade, repair)")]
-    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a fence. Hammer hits are spread evenly over this time.")]
+    [SerializeField, Min(0.1f), Tooltip("Seconds to install/upgrade a fence. Progress steps are spread evenly over this time.")]
     float fenceBuildSeconds = 2f;
     [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a fence. Hammer upgrades can lower this later.")]
     int fenceBuildHits = 3;
@@ -15,17 +15,35 @@ public sealed class PlayerStructureWork : MonoBehaviour
     int towerBuildHits = 4;
     [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair). HP fills gradually over this time.")]
     float repairSeconds = 3f;
-    [SerializeField, Min(1), Tooltip("Hammer sounds during a repair (repairs have no per-hit smoke bursts, just steady smoke).")]
+    [SerializeField, Min(1), Tooltip("Unused by effects: repairs show steady smoke, and tap sounds follow the animation.")]
     int repairHits = 4;
     [SerializeField, Tooltip("Height (m) above the slot where the progress bar floats.")]
     float buildBarHeight = 2.2f;
-    [SerializeField] AudioClip[] hammerSounds;
+    [SerializeField, Tooltip("Held in the hand while building and repairing.")] GatherToolData hammer;
+    [SerializeField, Tooltip("One is picked per tap, on the contact frames of the Build_Hammer clip.")] AudioClip[] hammerSounds;
     [SerializeField, Range(0f, 1f)] float hammerVolume = 0.7f;
     [SerializeField] AudioClip[] buildCompleteSounds;
     [SerializeField, Range(0f, 1f)] float buildCompleteVolume = 0.9f;
 
+    // The Build_Hammer clip loops bursts of taps (right, left, middle), each this long at speed 1. Longer jobs get
+    // more bursts, not slower taps: the speed only stretches enough to end the job on a whole burst.
+    const float ClipBurstSeconds = 0.8f;
+    const float BurstSeconds = 0.7f;    // wanted length in game
+
+    PlayerGatherEquipment equipment;
+    bool hammering;
+    Vector3 hammerPoint;
     Component repairPreviewSlot;
     bool repairPreviewCanAfford;
+
+    void Awake() => equipment = GetComponent<PlayerGatherEquipment>();
+
+    /// <summary>One hammer tap: the Build_Hammer clip's events call this on every contact frame.</summary>
+    internal void OnHammerTap()
+    {
+        if (hammering)
+            SfxPlayer.Play(SfxCategory.Player, hammerSounds, hammerPoint, hammerVolume);
+    }
 
     // Repair preview on the night-repair target's HP bar; only touches the bars when the target/affordability changes.
     internal void ShowRepairPreview(Component slot, bool canAfford)
@@ -63,24 +81,36 @@ public sealed class PlayerStructureWork : MonoBehaviour
 
         ShowRepairPreview(null, false);
         work.BeginStructure(HammerStructure(work.Progress, slot, isRepair, finish),
-            slot.transform.position - transform.position);
+            slot.transform.position - transform.position, HammerClipSpeed(WorkSeconds(slot, isRepair)));
         return true;
     }
+
+    float WorkSeconds(Component slot, bool isRepair) =>
+        isRepair ? repairSeconds : slot is TowerSlot ? towerBuildSeconds : fenceBuildSeconds;
+
+    int WorkHits(Component slot, bool isRepair) =>
+        isRepair ? repairHits : slot is TowerSlot ? towerBuildHits : fenceBuildHits;
+
+    static float HammerClipSpeed(float seconds) =>
+        Mathf.Max(1, Mathf.RoundToInt(seconds / BurstSeconds)) * ClipBurstSeconds / seconds;
 
     IEnumerator HammerStructure(GatherProgressPresenter progress, Component slot,
         bool isRepair, System.Func<bool> finish)
     {
         try
         {
+            if (equipment) equipment.Equip(hammer);
             progress.ShowBuild(slot.transform.position + Vector3.up * buildBarHeight);
             bool tower = slot is TowerSlot;
-            float seconds = isRepair ? repairSeconds : tower ? towerBuildSeconds : fenceBuildSeconds;
-            int hitsNeeded = isRepair ? repairHits : tower ? towerBuildHits : fenceBuildHits;
+            float seconds = WorkSeconds(slot, isRepair);
+            int hitsNeeded = WorkHits(slot, isRepair);
             float interval = seconds / hitsNeeded;
             GameManager gm = GameManager.Instance;
             GameManager.GamePhase startPhase = gm != null ? gm.CurrentPhase : default;
             Component existing = tower ? ((TowerSlot)slot).CurrentTower : ((FenceSlot)slot).CurrentFence;
             BuildFX.Volume cover = SmokeVolume(slot, tower, isRepair, existing);
+            hammerPoint = cover.Center;
+            hammering = true;
 
             // Repair: pay and heal up front through the normal repair call, then roll HP back and hand the healed
             // amount out over the repair time, so the HP bar fills while hammering.
@@ -127,7 +157,6 @@ public sealed class PlayerStructureWork : MonoBehaviour
                     {
                         if (!isRepair) // repair smoke stays steady; only the finish bursts
                             BuildFX.PlayHit(cover, existing != null ? existing.transform : null);
-                        SfxPlayer.Play(SfxCategory.Player, hammerSounds, cover.Center, hammerVolume);
                     }
                 }
 
@@ -150,6 +179,8 @@ public sealed class PlayerStructureWork : MonoBehaviour
         }
         finally
         {
+            hammering = false;
+            if (equipment) equipment.Unequip();
             if (isRepair && slot != null)
                 SetSlotRepairPreview(slot, 0f, false);
         }

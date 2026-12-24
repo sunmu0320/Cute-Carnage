@@ -25,8 +25,8 @@ internal sealed class PlayerWorkSession : IDisposable
     public void BeginGather(IEnumerator steps, Vector3 facing, GatherActionType action, float speed)
         => Begin(steps, facing, (int)action, speed);
 
-    public void BeginStructure(IEnumerator steps, Vector3 facing)
-        => Begin(steps, facing, StructureAction, 1f);
+    public void BeginStructure(IEnumerator steps, Vector3 facing, float speed)
+        => Begin(steps, facing, StructureAction, speed);
 
     void Begin(IEnumerator steps, Vector3 facing, int action, float speed)
     {
