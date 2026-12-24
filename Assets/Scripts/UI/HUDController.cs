@@ -40,54 +40,29 @@ public class HUDController : MonoBehaviour
     [SerializeField] private TextMeshProUGUI scrapText;
     [SerializeField] private TextMeshProUGUI woodText;
 
-    private PlayerHealth subscribedPlayerHealth;
-    private bool hpCacheValid;
-    private int lastHpCurrent;
-    private int lastHpMax;
-    private bool hungerCacheValid;
-    private int lastHungerCurrent;
-    private int lastHungerMax;
-    private bool resourceCacheValid;
-    private int lastFood;
-    private int lastScrap;
-    private int lastWood;
-    private BaseCore lastBaseCore;
-    private bool baseHpFillCacheValid;
-    private float lastBaseHpFill;
-    private int lastBaseHpCurrent;
-    private int lastBaseHpMax;
-    private float nextSourceResolveTime;
+    // What the listeners below are currently attached to.
+    private PlayerHealth boundHealth;
+    private HungerSystem boundHunger;
+    private ResourceManager boundResources;
+    private BaseCore boundBase;
     private bool subscribedToPhaseChanges;
-    private float sourcePollingStartTime;
 
-    private const float SourceRetryInterval = 1f;
-    private const float SlowSourceRetryInterval = 2.5f;
-    private const float FastSourceRetryWindowSeconds = 5f;
-    private const float BaseHpFillEpsilon = 0.0001f;
-
-    private void Awake()
-    {
-        ApplyPlaceholderText();
-
-        if (Application.isPlaying)
-        {
-            sourcePollingStartTime = Time.unscaledTime;
-            RefreshFromSources(); // Replace placeholders when sources are assigned.
-        }
-    }
+    private void Awake() => ApplyPlaceholderText();
 
     private void OnEnable()
     {
         if (!Application.isPlaying)
             return;
 
-        sourcePollingStartTime = Time.unscaledTime;
+        ResourcePickupFX.PendingChanged += RefreshResources;
+        ConnectSources();
+    }
 
-        TrySubscribeToPhaseChanges();
-        InvalidateDisplayCaches();
-        ResolveMissingSources();
-        BindPlayerHealth();
-        RefreshCurrentValues();
+    // Again once every Awake in the scene has run: GameManager.Instance and starting values exist by now.
+    private void Start()
+    {
+        if (Application.isPlaying)
+            ConnectSources();
     }
 
     private void OnDisable()
@@ -95,30 +70,61 @@ public class HUDController : MonoBehaviour
         if (!Application.isPlaying)
             return;
 
+        ResourcePickupFX.PendingChanged -= RefreshResources;
         if (subscribedToPhaseChanges && GameManager.Instance != null)
             GameManager.Instance.OnPhaseChanged -= HandlePhaseChanged;
         subscribedToPhaseChanges = false;
-
-        if (subscribedPlayerHealth != null)
-            subscribedPlayerHealth.onHealthChanged.RemoveListener(UpdateHP);
-        subscribedPlayerHealth = null;
+        Unbind();
     }
 
-    private void TrySubscribeToPhaseChanges()
-    {
-        if (subscribedToPhaseChanges || GameManager.Instance == null)
-            return;
+    private void HandlePhaseChanged(GameManager.GamePhase phase) => ConnectSources();
 
-        GameManager.Instance.OnPhaseChanged += HandlePhaseChanged;
-        subscribedToPhaseChanges = true;
+    /// <summary>Finds any missing source, listens to it and shows its current value. Runs on enable, start and
+    /// phase change only; in between, each value updates from its own change event.</summary>
+    private void ConnectSources()
+    {
+        if (!subscribedToPhaseChanges && GameManager.Instance != null)
+        {
+            GameManager.Instance.OnPhaseChanged += HandlePhaseChanged;
+            subscribedToPhaseChanges = true;
+        }
+
+        if (playerHealth == null)
+            playerHealth = FindFirstObjectByType<PlayerHealth>();
+        if (hungerSystem == null)
+            hungerSystem = FindFirstObjectByType<HungerSystem>();
+        if (resourceManager == null)
+            resourceManager = ResourceManager.FindInActiveLoadedScene();
+        if (!IsValidActiveSceneBaseCore(baseCore))
+            baseCore = FindBaseCoreInActiveScene();
+
+        Unbind();
+        boundHealth = playerHealth;
+        boundHunger = hungerSystem;
+        boundResources = resourceManager;
+        boundBase = baseCore;
+        if (boundHealth != null) boundHealth.onHealthChanged.AddListener(UpdateHP);
+        if (boundHunger != null) boundHunger.OnHungerChanged += RefreshHunger;
+        if (boundResources != null) boundResources.OnResourcesChanged += RefreshResources;
+        if (boundBase != null) boundBase.OnHpChanged += RefreshBaseHp;
+
+        if (playerHealth != null)
+            UpdateHP(playerHealth.CurrentHealth, playerHealth.MaxHealth);
+        RefreshHunger();
+        RefreshResources();
+        RefreshBaseHp();
     }
 
-    private void HandlePhaseChanged(GameManager.GamePhase phase)
+    private void Unbind()
     {
-        InvalidateBaseHpCache();
-        ResolveMissingSources();
-        BindPlayerHealth();
-        RefreshCurrentValues();
+        if (boundHealth != null) boundHealth.onHealthChanged.RemoveListener(UpdateHP);
+        if (boundHunger != null) boundHunger.OnHungerChanged -= RefreshHunger;
+        if (boundResources != null) boundResources.OnResourcesChanged -= RefreshResources;
+        if (boundBase != null) boundBase.OnHpChanged -= RefreshBaseHp;
+        boundHealth = null;
+        boundHunger = null;
+        boundResources = null;
+        boundBase = null;
     }
 
 #if UNITY_EDITOR
@@ -129,24 +135,6 @@ public class HUDController : MonoBehaviour
         ApplyPlaceholderText();
     }
 #endif
-
-    private void Update()
-    {
-        // Simple and safe: if sources are assigned, keep HUD in sync.
-        // If sources are missing, it will just keep the fallback placeholders.
-        if (!Application.isPlaying)
-            return;
-
-        TrySubscribeToPhaseChanges();
-
-        if (HasMissingSource() && Time.unscaledTime >= nextSourceResolveTime)
-        {
-            ResolveMissingSources();
-            BindPlayerHealth();
-        }
-
-        RefreshCurrentValues();
-    }
 
     /// <summary>The slot icon (sibling "Icon" of the count text) that pickup icons fly into.</summary>
     public RectTransform GetResourceIcon(ResourceType type)
@@ -160,14 +148,8 @@ public class HUDController : MonoBehaviour
 
     public void UpdateHP(int current, int max)
     {
-        if (hpCacheValid && lastHpCurrent == current && lastHpMax == max)
-            return;
-
         SetTextOrIgnore(hpText, $"{current} / {max}");
         SetFillOrIgnore(hpBarFillImage, current, max);
-        lastHpCurrent = current;
-        lastHpMax = max;
-        hpCacheValid = true;
     }
 
     private void ApplyPlaceholderText()
@@ -179,179 +161,38 @@ public class HUDController : MonoBehaviour
         SetTextOrIgnore(woodText, "0");
     }
 
-    private void RefreshFromSources()
+    private void RefreshResources()
     {
-        ResolveMissingSources();
-        BindPlayerHealth();
-        RefreshCurrentValues();
+        SetTextOrIgnore(foodText, ShownAmount(ResourceType.Food));
+        SetTextOrIgnore(scrapText, ShownAmount(ResourceType.Scrap));
+        SetTextOrIgnore(woodText, ShownAmount(ResourceType.Wood));
     }
 
-    private void RefreshCurrentValues()
+    // Pickup icons still flying to the HUD: their amount is shown when they land.
+    private string ShownAmount(ResourceType type) => resourceManager == null
+        ? "0"
+        : Mathf.Max(0, resourceManager.GetAmount(type) - ResourcePickupFX.PendingDisplay(type)).ToString();
+
+    private void RefreshHunger()
     {
-        if (playerHealth != null)
-            UpdateHP(playerHealth.CurrentHealth, playerHealth.MaxHealth);
-
-        RefreshBaseHp();
-
-        // Resources
-        if (resourceManager != null)
-        {
-            // Pickup icons still flying to the HUD: their amount is shown when they land.
-            int food = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Food) - ResourcePickupFX.PendingDisplay(ResourceType.Food));
-            int scrap = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Scrap) - ResourcePickupFX.PendingDisplay(ResourceType.Scrap));
-            int wood = Mathf.Max(0, resourceManager.GetAmount(ResourceType.Wood) - ResourcePickupFX.PendingDisplay(ResourceType.Wood));
-
-            if (!resourceCacheValid || lastFood != food)
-                SetTextOrIgnore(foodText, food.ToString());
-            if (!resourceCacheValid || lastScrap != scrap)
-                SetTextOrIgnore(scrapText, scrap.ToString());
-            if (!resourceCacheValid || lastWood != wood)
-                SetTextOrIgnore(woodText, wood.ToString());
-
-            lastFood = food;
-            lastScrap = scrap;
-            lastWood = wood;
-            resourceCacheValid = true;
-        }
-        else
-        {
-            if (!resourceCacheValid || lastFood != 0)
-                SetTextOrIgnore(foodText, "0");
-            if (!resourceCacheValid || lastScrap != 0)
-                SetTextOrIgnore(scrapText, "0");
-            if (!resourceCacheValid || lastWood != 0)
-                SetTextOrIgnore(woodText, "0");
-
-            lastFood = 0;
-            lastScrap = 0;
-            lastWood = 0;
-            resourceCacheValid = true;
-        }
-
-        // Hunger (optional). HungerSystem owns values; HUD only displays rounded integers.
-        if (hungerSystem != null)
-        {
-            int cur = Mathf.RoundToInt(hungerSystem.CurrentHunger);
-            int max = Mathf.RoundToInt(hungerSystem.MaxHunger);
-            if (!hungerCacheValid || lastHungerCurrent != cur || lastHungerMax != max)
-            {
-                SetTextOrIgnore(hungerText, $"{cur} / {max}");
-                SetFillOrIgnore(hungerBarFillImage, cur, max);
-            }
-
-            lastHungerCurrent = cur;
-            lastHungerMax = max;
-            hungerCacheValid = true;
-        }
-        else
-        {
-            if (!hungerCacheValid || lastHungerCurrent != 100 || lastHungerMax != 100)
-            {
-                SetTextOrIgnore(hungerText, GetFallbackHungerText());
-                SetFillOrIgnore(hungerBarFillImage, 100, 100);
-            }
-
-            lastHungerCurrent = 100;
-            lastHungerMax = 100;
-            hungerCacheValid = true;
-        }
-    }
-
-    private void ResolveMissingSources()
-    {
-        if (playerHealth == null)
-            playerHealth = FindFirstObjectByType<PlayerHealth>();
-        if (hungerSystem == null)
-            hungerSystem = FindFirstObjectByType<HungerSystem>();
-        if (resourceManager == null)
-            resourceManager = ResourceManager.FindInActiveLoadedScene();
-        if (!IsValidActiveSceneBaseCore(baseCore))
-            SetBaseCore(FindBaseCoreInActiveScene());
-
-        // Fast retries for the first few seconds (init-order edge cases resolve almost immediately);
-        // beyond that, back off to a slower interval but keep retrying indefinitely - never stop outright,
-        // since a legitimately slow load (asset loading delays, etc.) shouldn't leave the HUD stuck forever.
-        bool withinFastWindow = Time.unscaledTime - sourcePollingStartTime < FastSourceRetryWindowSeconds;
-        float retryInterval = withinFastWindow ? SourceRetryInterval : SlowSourceRetryInterval;
-        nextSourceResolveTime = Time.unscaledTime + retryInterval;
-    }
-
-    private bool HasMissingSource()
-    {
-        return playerHealth == null
-            || hungerSystem == null
-            || resourceManager == null
-            || !IsValidActiveSceneBaseCore(baseCore);
-    }
-
-    private void BindPlayerHealth()
-    {
-        if (subscribedPlayerHealth == playerHealth)
-            return;
-
-        if (subscribedPlayerHealth != null)
-            subscribedPlayerHealth.onHealthChanged.RemoveListener(UpdateHP);
-
-        subscribedPlayerHealth = playerHealth;
-        if (subscribedPlayerHealth != null)
-            subscribedPlayerHealth.onHealthChanged.AddListener(UpdateHP);
-    }
-
-    private void InvalidateDisplayCaches()
-    {
-        hpCacheValid = false;
-        hungerCacheValid = false;
-        resourceCacheValid = false;
-        InvalidateBaseHpCache();
+        int current = hungerSystem != null ? Mathf.RoundToInt(hungerSystem.CurrentHunger) : 100;
+        int max = hungerSystem != null ? Mathf.RoundToInt(hungerSystem.MaxHunger) : 100;
+        SetTextOrIgnore(hungerText, $"{current} / {max}");
+        SetFillOrIgnore(hungerBarFillImage, current, max);
     }
 
     private void RefreshBaseHp()
     {
-        bool hasValidBaseCore = IsValidActiveSceneBaseCore(baseCore);
-        if (lastBaseCore != baseCore)
-        {
-            lastBaseCore = baseCore;
-            baseHpFillCacheValid = false;
-        }
-
-        if (baseHpBarRoot != null && baseHpBarRoot.activeSelf != hasValidBaseCore)
-            baseHpBarRoot.SetActive(hasValidBaseCore);
-
-        if (!hasValidBaseCore)
+        bool hasBase = IsValidActiveSceneBaseCore(baseCore);
+        if (baseHpBarRoot != null)
+            baseHpBarRoot.SetActive(hasBase);
+        if (!hasBase)
             return;
 
-        float fill = baseCore.MaxHp > 0f ? Mathf.Clamp01(baseCore.CurrentHp / baseCore.MaxHp) : 0f;
-        if (baseHpBarFillImage != null
-            && (!baseHpFillCacheValid || Mathf.Abs(lastBaseHpFill - fill) > BaseHpFillEpsilon))
-        {
-            baseHpBarFillImage.fillAmount = fill;
-        }
-
+        if (baseHpBarFillImage != null)
+            baseHpBarFillImage.fillAmount = baseCore.MaxHp > 0f ? Mathf.Clamp01(baseCore.CurrentHp / baseCore.MaxHp) : 0f;
         // Ceil so a non-destroyed base never reads 0.
-        int current = Mathf.CeilToInt(baseCore.CurrentHp);
-        int max = Mathf.RoundToInt(baseCore.MaxHp);
-        if (!baseHpFillCacheValid || lastBaseHpCurrent != current || lastBaseHpMax != max)
-            SetTextOrIgnore(baseHpText, $"{current} / {max}");
-
-        lastBaseHpCurrent = current;
-        lastBaseHpMax = max;
-        lastBaseHpFill = fill;
-        baseHpFillCacheValid = true;
-    }
-
-    private void SetBaseCore(BaseCore resolvedBaseCore)
-    {
-        if (baseCore == resolvedBaseCore)
-            return;
-
-        baseCore = resolvedBaseCore;
-        InvalidateBaseHpCache();
-    }
-
-    private void InvalidateBaseHpCache()
-    {
-        lastBaseCore = null;
-        baseHpFillCacheValid = false;
+        SetTextOrIgnore(baseHpText, $"{Mathf.CeilToInt(baseCore.CurrentHp)} / {Mathf.RoundToInt(baseCore.MaxHp)}");
     }
 
     private static BaseCore FindBaseCoreInActiveScene()

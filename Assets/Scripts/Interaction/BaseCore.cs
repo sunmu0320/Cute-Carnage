@@ -22,6 +22,9 @@ public class BaseCore : MonoBehaviour, IStructureHpSource
     /// <summary>Fires once when CurrentHp reaches 0. Single-shot, not re-raised until SetCurrentHp() above 0.</summary>
     public event Action OnBaseDestroyed;
 
+    /// <summary>Fires whenever CurrentHp is set or damaged.</summary>
+    public event Action OnHpChanged;
+
     private void Awake()
     {
         maxHp = Mathf.Max(1f, maxHp);
@@ -46,6 +49,7 @@ public class BaseCore : MonoBehaviour, IStructureHpSource
 
         StructureDamageEvents.Report(this, attackerPosition);
         currentHp = Mathf.Clamp(currentHp - amount, 0f, maxHp);
+        OnHpChanged?.Invoke();
 
         if (currentHp > 0f)
         {
@@ -75,5 +79,6 @@ public class BaseCore : MonoBehaviour, IStructureHpSource
             hasLoggedDestroyed = false;
             hasNotifiedDestroyed = false;
         }
+        OnHpChanged?.Invoke();
     }
 }

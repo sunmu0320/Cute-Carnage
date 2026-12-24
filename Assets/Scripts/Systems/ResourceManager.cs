@@ -10,6 +10,9 @@ public class ResourceManager : MonoBehaviour
     [SerializeField] private int startingScrap;
     [SerializeField] private int startingFood;
 
+    /// <summary>Fires after any amount changes.</summary>
+    public event Action OnResourcesChanged;
+
     private readonly Dictionary<ResourceType, int> resources = new Dictionary<ResourceType, int>();
 
     /// <summary>
@@ -238,6 +241,7 @@ public class ResourceManager : MonoBehaviour
         InitializeIfNeeded();
 
         resources[type] += amount;
+        OnResourcesChanged?.Invoke();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"[ResourceManager] AddResource {type} +{amount} on instance={GetInstanceID()} values: wood={GetAmount(ResourceType.Wood)} scrap={GetAmount(ResourceType.Scrap)} food={GetAmount(ResourceType.Food)}",
@@ -273,6 +277,7 @@ public class ResourceManager : MonoBehaviour
         }
 
         resources[type] -= amount;
+        OnResourcesChanged?.Invoke();
 #if UNITY_EDITOR || DEVELOPMENT_BUILD
         Debug.Log(
             $"[ResourceManager] TrySpendResource {type} -{amount} on instance={GetInstanceID()} values: wood={GetAmount(ResourceType.Wood)} scrap={GetAmount(ResourceType.Scrap)} food={GetAmount(ResourceType.Food)}",
@@ -320,6 +325,7 @@ public class ResourceManager : MonoBehaviour
     {
         InitializeIfNeeded();
         resources[type] = Mathf.Max(0, amount);
+        OnResourcesChanged?.Invoke();
     }
 
     private void InitializeIfNeeded()

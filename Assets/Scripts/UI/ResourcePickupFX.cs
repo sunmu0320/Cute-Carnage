@@ -39,6 +39,9 @@ public class ResourcePickupFX : MonoBehaviour
     private readonly Dictionary<ResourceType, (AudioClip[] clips, float volume)> arrivalSounds = new Dictionary<ResourceType, (AudioClip[], float)>();
     private HUDController hud;
 
+    /// <summary>Fires when PendingDisplay of any type changes.</summary>
+    public static event System.Action PendingChanged;
+
     /// <summary>Amount already added to the ResourceManager whose HUD icons haven't landed yet.</summary>
     public static int PendingDisplay(ResourceType type)
     {
@@ -60,6 +63,7 @@ public class ResourcePickupFX : MonoBehaviour
         EnsureInstance();
 
         instance.pending[type] = PendingDisplay(type) + amount;
+        PendingChanged?.Invoke();
         int tokens = Mathf.Min(amount, MaxTokens);
         for (int i = 0; i < tokens; i++)
         {
@@ -178,8 +182,10 @@ public class ResourcePickupFX : MonoBehaviour
 
     private void Release(ResourceType type, int share)
     {
-        if (pending.TryGetValue(type, out int value))
-            pending[type] = Mathf.Max(0, value - share);
+        if (!pending.TryGetValue(type, out int value))
+            return;
+        pending[type] = Mathf.Max(0, value - share);
+        PendingChanged?.Invoke();
     }
 
     private void Bump(RectTransform icon)

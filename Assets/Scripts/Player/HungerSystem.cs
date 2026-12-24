@@ -37,6 +37,10 @@ public class HungerSystem : MonoBehaviour
     [SerializeField]
     private float currentHunger = 100f;
     private float starvationDamageAccumulator;
+    private int notifiedHunger = int.MinValue;
+
+    /// <summary>Fires when the whole-number hunger the HUD shows changes (not on every bit of drain).</summary>
+    public event System.Action OnHungerChanged;
 
     public float MaxHunger => Mathf.Max(0.0001f, maxHunger);
     public float CurrentHunger => Mathf.Clamp(currentHunger, 0f, MaxHunger);
@@ -67,9 +71,7 @@ public class HungerSystem : MonoBehaviour
             return;
 
         if (hungerDrainPerSecond > 0f)
-            currentHunger -= hungerDrainPerSecond * Time.deltaTime;
-
-        currentHunger = Mathf.Clamp(currentHunger, 0f, maxHunger);
+            SetCurrentHunger(currentHunger - hungerDrainPerSecond * Time.deltaTime);
 
         if (!IsHungerEmpty || healthDamagePerSecondWhenStarving <= 0f)
         {
@@ -89,13 +91,23 @@ public class HungerSystem : MonoBehaviour
         starvationDamageAccumulator -= wholeDamage;
     }
 
+    private void SetCurrentHunger(float value)
+    {
+        currentHunger = Mathf.Clamp(value, 0f, maxHunger);
+        int shown = Mathf.RoundToInt(currentHunger);
+        if (shown == notifiedHunger)
+            return;
+        notifiedHunger = shown;
+        OnHungerChanged?.Invoke();
+    }
+
     /// <summary>Increase hunger by amount (e.g. eating). Clamps to max.</summary>
     public void RestoreHunger(float amount)
     {
         if (amount <= 0f)
             return;
 
-        currentHunger = Mathf.Clamp(currentHunger + amount, 0f, maxHunger);
+        SetCurrentHunger(currentHunger + amount);
     }
 
     /// <summary>Decrease hunger by amount (e.g. exertion). Clamps to 0.</summary>
@@ -104,25 +116,25 @@ public class HungerSystem : MonoBehaviour
         if (amount <= 0f)
             return;
 
-        currentHunger = Mathf.Clamp(currentHunger - amount, 0f, maxHunger);
+        SetCurrentHunger(currentHunger - amount);
     }
 
     /// <summary>Sets CurrentHunger directly (clamped to [0, MaxHunger]), for day-checkpoint restore.</summary>
     public void SetHunger(float value)
     {
-        currentHunger = Mathf.Clamp(value, 0f, maxHunger);
+        SetCurrentHunger(value);
         starvationDamageAccumulator = 0f;
     }
 
     public void ResetToStartingHunger()
     {
-        currentHunger = Mathf.Clamp(startingHunger, 0f, maxHunger);
+        SetCurrentHunger(startingHunger);
         starvationDamageAccumulator = 0f;
     }
 
     public void ResetToMaxHunger()
     {
-        currentHunger = maxHunger;
+        SetCurrentHunger(maxHunger);
         starvationDamageAccumulator = 0f;
     }
 
