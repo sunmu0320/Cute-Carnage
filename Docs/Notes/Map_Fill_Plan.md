@@ -25,3 +25,9 @@
 - 투명 URP Lit 얼룩은 `Preserve Specular`를 끌 것 — 켜면 판 전체가 희미한 네모로 비침.
 - **서쪽 언덕 (2026-12-22)** — Reported implemented(캡처·길 막힘 검사, 플레이 확인 전). `Filler/West/Terrain/Hill_*` 7개: `CliffShape` 3~4개를 크기·높이 다르게 비껴 겹침(마을 `Hills/Cliff2` 방식). 둘레에 `Filler/West/Trees` 41그루(채집 가능, ID 있음), `Rocks` 40개.
 - 얼룩 추가: 마트 뒤편 `Filler/West/Stains/BackLot` 62개, 마을 도로 `Zone_South_RuinedVillage/Stains` 110개.
+
+## 남쪽 마을 (2026-12-23) — Reported implemented (캡처·물리 검사, 플레이 확인 전)
+- **길 경계석:** `Zone_South_RuinedVillage/VillageCurbs`(61조각), 메시 `Art/Props/StreetKit/VillageCurbs.asset`. 칠해진 `TL_Road` 가장자리를 따라 뽑음(높이 0.15, 폭 0.3), 흙길·광장 입구는 비움. 지형은 안 건드림.
+  플레이어 캡슐로 11곳 양방향 넘기 확인. 끄려면 이 오브젝트만 비활성화. 마을 길 자료 `village_roads.json`은 지금 칠해진 길과 다르니 쓰지 말 것.
+- **분수 광장 소품:** `Fountain/PlazaProps` — 수레·탁자·상자·벤치·가로등·자전거·화초. 네 방향 길목은 비워 둠.
+- **자원:** 음식 51 → 34(몰린 곳부터), 스크랩 53 → 69(`Resources/Scraps`).

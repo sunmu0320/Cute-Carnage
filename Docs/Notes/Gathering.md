@@ -141,6 +141,8 @@
 (PersistentId 유지) 38개는 삭제. 교회는 `WaterBlockers`(y=3 보이지 않는 막대)에 레이가 맞지 않게 `WallCollider_Floor`(상단 y≈1.2) 기준으로 놓음.
 — **Reported implemented** (에디터 집계로 확인, Play Mode 미확인).
 
+**(2026-12-23, 사용자 요청) 마을 음식 51 → 34, 스크랩 53 → 69.** 아래 개수는 옛 값.
+
 **자원 노드 폴더 정리 (2026-12-10):** 마을 = `Map_Blockout/Zone_South_RuinedVillage/Resources/{Woods 257, Foods 21, Scraps 50}`,
 마트 = `Zone_West_MallStore/Resources/Foods`(41, `Mall_1F`/프리팹 바깥 형제 그룹이라 PersistentId가 프리팹으로 안 올라감). 코드가 그룹 이름에 의존하지 않고
 PersistentId는 컴포넌트 값이라 계층을 옮겨도 안전. 마을 음식 50 중 29개는 `Farms/Farm2&Props (1)(2)` **프리팹 인스턴스 안**이라 폴더로 못 옮김(언팩 필요).
