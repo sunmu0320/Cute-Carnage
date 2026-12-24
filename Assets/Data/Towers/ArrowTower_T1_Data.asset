@@ -19,7 +19,7 @@ MonoBehaviour:
   towerPrefab: {fileID: 2005347959993295351, guid: 1bdeafa4d2ebda74eaf3c23d12beaca0, type: 3}
   maxHp: 80
   damage: 7
-  attackInterval: 0.77
+  attackInterval: 1.3
   attackRange: 12
   fireSound: {fileID: 8300000, guid: 5be0fa3a9d650ad4c9b9d55549eeb11b, type: 3}
   fireVolume: 0.487

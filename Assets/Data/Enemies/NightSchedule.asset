@@ -21,7 +21,7 @@ MonoBehaviour:
     - delayFromPrevious: 5
       groups:
       - zombie: {fileID: 0}
-        count: 20
+        count: 200
         allAround: 0
         from: 0
         arcWidth: 30
