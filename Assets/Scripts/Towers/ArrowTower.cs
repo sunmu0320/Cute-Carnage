@@ -107,6 +107,11 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
         StructureDamageEvents.Report(this, attackerPosition);
         currentHp = Mathf.Clamp(currentHp - damageAmount, 0f, MaxHp);
 
+        if (activeVisualRoot != null && cachedColliders != null && cachedColliders.Length > 0)
+        {
+            StructureHitFX.Play(activeVisualRoot.transform, cachedColliders[0], attackerPosition, currentHp <= 0f);
+        }
+
         if (currentHp <= 0f)
         {
             SetDestroyed();
@@ -329,7 +334,8 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
         }
 
         Quaternion lookRot = Quaternion.LookRotation(direction);
-        aimYawPivot.rotation = Quaternion.Euler(0f, lookRot.eulerAngles.y, 0f);
+        // Local, so the head leans with the body while StructureHitFX rocks it.
+        aimYawPivot.localRotation = Quaternion.Euler(0f, lookRot.eulerAngles.y - transform.eulerAngles.y, 0f);
     }
 
     private Vector3 GetTargetAimPoint()

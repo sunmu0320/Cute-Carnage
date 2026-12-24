@@ -20,7 +20,7 @@ MonoBehaviour:
   maxHp: 160
   installWoodCost: 0
   installScrapCost: 0
-  repairAmount: 20
+  repairAmount: 25
   repairWoodCost: 2
   repairScrapCost: 0
   nextFence: {fileID: 0}

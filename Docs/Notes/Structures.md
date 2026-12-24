@@ -48,8 +48,19 @@
 - **카메라 look-ahead (2026-12-10, **Verified** 2026-12-10 사용자 Play Mode "괜찮음"):** 타겟 이동속도(수평)를 `lookAheadFullSpeed`(5m/s)로 나눠 최대 1,
   × 리드 거리만큼 앞으로. `lookAheadSmoothTime` 0.8초 SmoothDamp라 짧은 방향 전환은 무시, 멈추면 천천히 복귀.
   낮 `lookAheadDay` 2.5m / 밤 `lookAheadNight` 0(꺼짐) — `GameManager.OnPhaseChanged`로 한 번만 전환(Start에서 구독). 원거리 줌으로 갈수록 0으로 줄어듦.
-  설정 `Screen Shake` 토글(`SettingsPanelUI`, PlayerPrefs `settings.screenShake`, 메인·일시정지 메뉴 둘 다). 부서질 때도 같은 세기
-  — 부서질 때 더 세게는 **Planned**. — **Reported implemented** (Play Mode: 세기·쿨다운·거리 감쇠·끄기 값 확인; 체감은 사용자 확인 전).
+  설정 `Screen Shake` 토글(`SettingsPanelUI`, PlayerPrefs `settings.screenShake`, 메인·일시정지 메뉴 둘 다). 부서질 때는 `StructureHitFX`가 더 세게 한 번(1.0). — **Reported implemented** (Play Mode: 세기·쿨다운·거리 감쇠·끄기 값 확인; 체감은 사용자 확인 전).
+
+- **T1 펜스 손상 단계 (2026-12-23, 시험):** `FenceSegment.damageStages`(HP 비율 + 메시) — 66% 이하 `Fence1_Damaged1`(위 판자 꺾임·금·기둥 살짝 기움),
+  33% 이하 `Fence1_Damaged2`(기둥·판자 부러짐), 0 = `DestroyedVisual/Wreck`의 `Fence1_Destroyed`(판자가 바닥에 널브러짐). HP가 바뀔 때만 `damageMeshTarget` 메시 교체, 수리하면 되돌아옴, 충돌체 그대로.
+  메시는 `Tools/Cute Carnage/Build Fence T1 Damage Meshes`(`FenceDamageMeshBuilder` — 원본 판자를 잘라 만듦, 포즈는 `Cracked()`/`Broken()`)로 재생성.
+  ⚠️ 펜스 슬롯 spawn point는 지면보다 0.36m 아래(17개 모두) — 바닥에 놓는 조각은 빌더 `GroundY`(0.36) 위에 둘 것.
+  T1 `Visual`은 아래 판자가 땅 위로 나오게 0.24m 올림 = 빌더 `VisualRaise`(둘을 같이 바꿀 것). 펜스 수리량 T1·T2 = 25(사용자 결정).
+  T2는 한 덩어리 메시라 미적용(**Planned**, HP 0도 임시 큐브).
+  규칙(사용자 확정): **HP > 0이면 막고, 0이면 파괴되어 길이 열림** — `SetCurrentHp(0)`도 파괴 처리(예전엔 Continue 복원·업그레이드 때 HP 0 펜스가 길을 막았음). — 손상 단계·HP 0 모양 **Verified** (사용자 Play Mode); 높이 올림·수리량 25·Continue 복원은 **Reported implemented**.
+
+- **펜스·타워 피격 이펙트 (2026-12-23):** `StructureHitFX.Play`(펜스/타워 `TakeDamage`에서 호출) — 맞으면 `TreeChopFX`의 나뭇조각·먼지 재사용 +
+  `Visual`이 맞은 반대쪽으로 3.5° 흔들림(0.3초), 구조물당 0.35초 간격. HP 0 = 조각 45개·먼지 18개 + `CameraFollow.Shake`(1.0).
+  수치는 스크립트 상단 const. 소리는 미추가(카테고리 승인 필요). — **Reported implemented** (컴파일·정지 화면 확인, Play Mode 미확인).
 
 - `StructureActionPanelUI` (Day 패널) — Fence/Tower 둘 다 단일 Upgrade
   버튼(Empty면 INSTALL)으로 설치/업그레이드, Repair 버튼, 핫키 E=Upgrade,

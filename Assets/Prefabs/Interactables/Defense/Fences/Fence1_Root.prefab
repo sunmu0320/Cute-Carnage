@@ -49,32 +49,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::FenceSegment
   fenceData: {fileID: 11400000, guid: 99c2b77b495c6e448bc820f1e3c331d0, type: 2}
-  tiers:
-  - tierName: Tier 1
-    maxHp: 100
-    repairAmount: 30
-    woodCost: 1
-    scrapCost: 0
-  - tierName: Tier 2
-    maxHp: 160
-    repairAmount: 30
-    woodCost: 2
-    scrapCost: 0
-  - tierName: Tier 3
-    maxHp: 210
-    repairAmount: 30
-    woodCost: 1
-    scrapCost: 1
-  - tierName: Tier 4
-    maxHp: 260
-    repairAmount: 30
-    woodCost: 1
-    scrapCost: 2
-  currentTierIndex: 0
   currentHp: 100
   isDestroyed: 0
   normalVisualRoot: {fileID: 6280712035377559087}
   destroyedVisualRoot: {fileID: 8068668065197581285}
+  damageMeshTarget: {fileID: 6219634871746446899}
+  damageStages:
+  - hpRatio: 0.66
+    mesh: {fileID: 4300000, guid: 69f9085a6ff31e244b893c01b8bf0805, type: 2}
+  - hpRatio: 0.33
+    mesh: {fileID: 4300000, guid: fe1f88a8518438345a7a2cb9251979a5, type: 2}
   uiAnchor: {fileID: 7531420260362432085}
   hpBarAnchor: {fileID: 1596408671585042020}
   structureHpBarPrefab: {fileID: 2006212489256310441, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
@@ -103,7 +87,7 @@ Transform:
   m_GameObject: {fileID: 6280712035377559087}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalPosition: {x: 0, y: 0.24, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -122,7 +106,7 @@ GameObject:
   - component: {fileID: 4569530121637383750}
   - component: {fileID: 1226262269898585138}
   m_Layer: 0
-  m_Name: Cube
+  m_Name: Wreck
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -136,9 +120,9 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8047060672486703533}
   serializedVersion: 2
-  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.27, z: 0.09}
-  m_LocalScale: {x: 2.65, y: 0.66, z: 0.43}
+  m_LocalRotation: {x: -0, y: 1, z: -0, w: 0}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
   m_Father: {fileID: 3523449859917463963}
@@ -150,7 +134,7 @@ MeshFilter:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 8047060672486703533}
-  m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+  m_Mesh: {fileID: 4300000, guid: 0c67354402f7f784d8286f6245d6608b, type: 2}
 --- !u!23 &1226262269898585138
 MeshRenderer:
   m_ObjectHideFlags: 0
@@ -176,7 +160,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 8525db4de6315ce45830a6ce3932fc7d, type: 2}
+  - {fileID: 2100000, guid: 58d53420af384224ea4cfee8973d18cb, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -288,7 +272,7 @@ Transform:
   m_GameObject: {fileID: 8493355647270690952}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 1, z: 0, w: 0}
-  m_LocalPosition: {x: 0, y: 1.03, z: -0.27}
+  m_LocalPosition: {x: 0, y: 1.27, z: -0.27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -362,6 +346,11 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 5743587046629136416}
   m_SourcePrefab: {fileID: 100100000, guid: 8973d278752e1ac44a8f392b039ad7dd, type: 3}
+--- !u!33 &6219634871746446899 stripped
+MeshFilter:
+  m_CorrespondingSourceObject: {fileID: 4546895215273962525, guid: 8973d278752e1ac44a8f392b039ad7dd, type: 3}
+  m_PrefabInstance: {fileID: 7586671935288224302}
+  m_PrefabAsset: {fileID: 0}
 --- !u!4 &7061450028385782166 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 627700806813803448, guid: 8973d278752e1ac44a8f392b039ad7dd, type: 3}

@@ -22,6 +22,22 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
     [SerializeField, Tooltip("Destroyed fence visual root. Active only while the fence is destroyed.")]
     private GameObject destroyedVisualRoot;
 
+    [System.Serializable]
+    private struct DamageStage
+    {
+        [Range(0f, 1f), Tooltip("Shown while HP / MaxHp is at or below this.")]
+        public float hpRatio;
+        public Mesh mesh;
+    }
+
+    [SerializeField, Tooltip("Mesh swapped as the fence loses HP. Leave empty for a fence without damage models.")]
+    private MeshFilter damageMeshTarget;
+
+    [SerializeField, Tooltip("Lightest damage first (e.g. 0.66 cracked, 0.33 broken). Above the first ratio the original mesh shows.")]
+    private DamageStage[] damageStages;
+
+    private Mesh undamagedMesh;
+
     /// <summary>Non-trigger colliders: disabled when <see cref="isDestroyed"/> is true.</summary>
     private Collider[] cachedBarrierColliders;
 
@@ -108,10 +124,16 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
             StructureDamageEvents.Report(this, attackerPosition);
         }
 
+        bool wasDestroyed = isDestroyed;
         currentHp = Mathf.Max(0f, currentHp - amount);
         if (currentHp <= 0f && !isDestroyed)
         {
             isDestroyed = true;
+        }
+
+        if (!wasDestroyed && normalVisualRoot != null && cachedBarrierColliders != null && cachedBarrierColliders.Length > 0)
+        {
+            StructureHitFX.Play(normalVisualRoot.transform, cachedBarrierColliders[0], attackerPosition, isDestroyed);
         }
 
         ApplyDestroyedState();
@@ -179,12 +201,12 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
         }
     }
 
-    /// <summary>Sets CurrentHp directly (clamped to [0, MaxHp]). Used by FenceSlot.TryUpgradeFence to
-    /// carry the pre-upgrade HP ratio over to the newly instantiated tier.</summary>
+    /// <summary>Sets CurrentHp directly (clamped to [0, MaxHp]): tier upgrades, gradual repair, day-checkpoint
+    /// restore. Any HP left blocks the way; exactly 0 is destroyed and open.</summary>
     public void SetCurrentHp(float hp)
     {
         currentHp = Mathf.Clamp(hp, 0f, MaxHp);
-        ClearDestroyedStateIfRepaired();
+        isDestroyed = currentHp <= 0f;
         ApplyDestroyedState();
         RefreshScreenSpaceHpBar();
     }
@@ -419,8 +441,40 @@ public class FenceSegment : MonoBehaviour, IStructureHpSource
             hpBarPresenter.SetRepairPreview(extraHp / Mathf.Max(0.01f, MaxHp), canAfford);
     }
 
+    /// <summary>Picks the cracked/broken mesh for the current HP. The collider is separate, so blocking never changes.</summary>
+    void RefreshDamageMesh()
+    {
+        if (!Application.isPlaying || damageMeshTarget == null || damageStages == null)
+        {
+            return;
+        }
+
+        if (undamagedMesh == null)
+        {
+            undamagedMesh = damageMeshTarget.sharedMesh;
+        }
+
+        float ratio = currentHp / MaxHp;
+        Mesh mesh = undamagedMesh;
+        for (int i = 0; i < damageStages.Length; i++)
+        {
+            if (ratio <= damageStages[i].hpRatio && damageStages[i].mesh != null)
+            {
+                mesh = damageStages[i].mesh;
+            }
+        }
+
+        if (damageMeshTarget.sharedMesh != mesh)
+        {
+            damageMeshTarget.sharedMesh = mesh;
+        }
+    }
+
+    // Every HP change ends here, so the damage mesh follows the same calls as the HP bar.
     void RefreshScreenSpaceHpBar()
     {
+        RefreshDamageMesh();
+
         if (hpBarPresenter == null)
         {
             return;

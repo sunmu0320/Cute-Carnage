@@ -70,6 +70,22 @@ public class TreeChopFX : MonoBehaviour
         instance.chips.Emit(count);
     }
 
+    /// <summary>Just dust puffs drifting out and up from around a point (used by structure hits).</summary>
+    public static void PlayDust(Vector3 at, float spread, int count, Vector2 size)
+    {
+        if (!EnsureInstance())
+            return;
+        var emit = new ParticleSystem.EmitParams { applyShapeToPosition = false };
+        for (int i = 0; i < count; i++)
+        {
+            Vector2 flat = Random.insideUnitCircle;
+            emit.position = at + new Vector3(flat.x, 0f, flat.y) * spread;
+            emit.velocity = new Vector3(flat.x * 1.5f, Random.Range(0.3f, 1f), flat.y * 1.5f);
+            emit.startSize = Random.Range(size.x, size.y);
+            instance.dust.Emit(emit, 1);
+        }
+    }
+
     /// <summary>The last hit: the tree falls away from the player. Call before the node is deactivated.</summary>
     public static void PlayFall(ResourceNode node, Vector3 fallDirection, AudioClip[] thudSounds, float thudVolume)
     {
