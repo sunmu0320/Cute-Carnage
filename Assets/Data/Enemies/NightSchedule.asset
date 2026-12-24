@@ -15,23 +15,23 @@ MonoBehaviour:
   nights:
   - stream:
       zombies: []
-      intervalStart: 1
-      intervalEnd: 1
+      intervalStart: 1.5
+      intervalEnd: 0.5
     waves:
-    - delayFromPrevious: 1
+    - delayFromPrevious: 5
       groups:
       - zombie: {fileID: 0}
-        count: 200
-        allAround: 1
+        count: 20
+        allAround: 0
         from: 0
         arcWidth: 30
         startDelay: 1
-        spawnInterval: 0.3
-    - delayFromPrevious: 25
+        spawnInterval: 0.5
+    - delayFromPrevious: 15
       groups:
       - zombie: {fileID: 0}
-        count: 15
-        allAround: 1
+        count: 30
+        allAround: 0
         from: 1
         arcWidth: 80
         startDelay: 1

@@ -21,5 +21,5 @@ MonoBehaviour:
   localPosition: {x: 0, y: 0, z: 0}
   localRotation: {x: 0, y: 0, z: 0}
   localScale: {x: 1, y: 1, z: 1}
-  gatherPower: 5
+  gatherPower: 3
   gatherSpeed: 1
