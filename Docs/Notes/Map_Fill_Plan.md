@@ -12,7 +12,7 @@
 - 제약: 기지 반경 ~20m 비움, 좀비 경로·큰길 막지 않기.
 
 ## 서쪽 길·마트 록아웃 (2026-12-22) — 배치는 사용자 확인(캡처), 플레이 확인 전
-- `Map_Blockout/Filler/West/{Roads,Markings,Buildings,Landmarks,Props,Graybox}`. 인도·표시는 `Prefabs/Props/StreetKit`, `BO_*` = 새 에셋으로 교체할 박스.
+- `Map_Blockout/Filler/West/{Roads,Markings,Buildings,Landmarks,Props,Graybox}`. 인도·표시는 `Prefabs/Props/StreetKit`, `BO_*` = 임시 박스(전부 교체됨, 꺼 둠).
 - 구조 참고: `Docs/Concepts/West_Mart/`(그대로 베끼지 않음, 기존 에셋 우선). 주유소는 보류, 자리 = `Reserved_GasStation` (-73.5, 73.2).
 - 편의점은 (-59.8, 46)으로 이동. 아스팔트 z 25.1~31.1, 연석 사이 6.25m. 표시는 y 0.02(0.01은 멀리서 사라짐).
 - 편의점 정문 막힘은 해결(2026-12-22, 사용자): 높이 y -0.56, 콜라이더 180도 회전. 캡슐 캐스트로 정문 통과 확인, 플레이 확인 전.
@@ -22,6 +22,9 @@
 - **표면 때 (2026-12-22)** — Reported implemented(캡처 확인, 플레이 확인 전). `Art/Materials/SurfaceGrime/`: 셰이더 1개 + 재질 `M_Grime_{Pavement,Wall,Fixture}`.
   프리팹 23개(마트 벽·기둥·선반·계산대·냉장고·랙·매대, StreetKit 인도)의 렌더러 아래 자식 `Grime`(같은 메시 한 번 더 그림). 월드 좌표 noise라 모듈마다 무늬가 다름. 모델 메시를 바꾸면 `Grime` 메시도 바꿀 것.
   조절: `_Coverage`(양), `_Strength`(진하기), `_Size`(큰 얼룩 크기 m), `_Streaks`(벽 흘러내림).
+- **회색 상자 교체 (2026-12-28)** — Reported implemented(캡처·길 막힘 검사, 플레이 확인 전). 프리팹 `Prefabs/Props/WestRoad/`, 원본(git 제외) `ArtSource/WestRoad/`(`RoadBlocks/build_roadblocks.py`의 함수를 빌려 씀).
+  타이어 수리점 `Buildings/TyreShop_Lot`(5.1k tris, 못 들어감, 셔터 앞 흙 진입로), 정류장 `Props/BusShelter_Stop`(유리만 투명 재질), 캠프 `TentYard`(천막·모닥불·고철 울타리, 입구 3m). 앞면은 -Z(카메라 쪽).
+  `place.cs.txt`를 다시 돌리면 이 세 그룹을 새로 만들어 손으로 옮긴 건 사라짐.
 - 투명 URP Lit 얼룩은 `Preserve Specular`를 끌 것 — 켜면 판 전체가 희미한 네모로 비침.
 - **서쪽 언덕 (2026-12-22)** — Reported implemented(캡처·길 막힘 검사, 플레이 확인 전). `Filler/West/Terrain/Hill_*` 7개: `CliffShape` 3~4개를 크기·높이 다르게 비껴 겹침(마을 `Hills/Cliff2` 방식). 둘레에 `Filler/West/Trees` 41그루(채집 가능, ID 있음), `Rocks` 40개.
 - 얼룩 추가: 마트 뒤편 `Filler/West/Stains/BackLot` 62개, 마을 도로 `Zone_South_RuinedVillage/Stains` 110개.
