@@ -117,6 +117,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 
 - `HUDController` 폴링 제거 — **Reported implemented** (2026-12-23, 값 변경 이벤트로만 갱신. 플레이 확인 전).
 - 자원 노드 소진 + 재생성 — **Verified**. 확정 설계(1회 채집 소진, 3~5일 재생성, delta save)는 `Docs/Notes/Gathering.md` 끝.
+- 원거리 최적화 — **Planned**(데모 뒤), `Map_Foliage.md`.
 
 
 ## graphify
