@@ -75,6 +75,8 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | 마트 뒷마당(창고·하차장·컨테이너), `MartYard/` | `Map_WestMart_Yard.md` |
 | 마트 주차장(아스팔트 모양·인도·화단·안전봉·카트), `MartFront/` | `Map_WestMart_Lot.md` |
 | 빈 공간 채우기(지형·랜드마크·나무 군락·숨은 요소), 북/동 차단 | `Map_Fill_Plan.md` |
+| 덤불·꽃(`Art/Nature/Foliage/`) | `Map_Foliage.md` |
+| 마을 흙길·잔디(`Art/Nature/Paths/`) | `Map_Village_Paths.md` |
 | git 설정, 병합 드라이버, 하위 에이전트/Codex 분업 | `Agent_Workflow.md` |
 | 좀비 죽는 방식 쓰러짐/터짐(Planned, 센 타워 추가 때) | `Zombie_Death_Styles.md` |
 
