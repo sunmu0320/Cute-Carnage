@@ -31,3 +31,12 @@
   플레이어 캡슐로 11곳 양방향 넘기 확인. 끄려면 이 오브젝트만 비활성화. 마을 길 자료 `village_roads.json`은 지금 칠해진 길과 다르니 쓰지 말 것.
 - **분수 광장 소품:** `Fountain/PlazaProps` — 수레·탁자·상자·벤치·가로등·자전거·화초. 네 방향 길목은 비워 둠.
 - **자원:** 음식 51 → 34(몰린 곳부터), 스크랩 53 → 69(`Resources/Scraps`).
+
+## 북·동 차단: 부서진 다리 (2026-12-28) — Reported implemented (캡처·길 막힘 검사, 플레이 확인 전)
+- `Terrain_Features/Bridges/BrokenBridge_{North,East}`(기지 북 z 78, 동 x 45). 프리팹 `Prefabs/Props/BrokenBridge/BrokenBridge_{A,B}`, 3.7~3.9k tris, 재질 하나(2048 색·노멀, 1024 AO). 물 위 잔해는 징검다리로 보여 줄임.
+- 끊긴 데까지 걸을 수 있고, 가운데는 투명 `GapBlocker`가 막음. 옛 회색 `Bridge_0/1`은 꺼 둠(`MapGreyboxBuilder`로 다리를 다시 만들면 되살아남). `Bridge_2`(82, 162)는 그대로.
+- 원본(git 제외): `ArtSource/BrokenBridge/build_bridge.py`.
+- **마을 동쪽 우회로 3곳도 막음 (2026-12-28):** `Map_Blockout/RoadBlocks/{PondRoad_North, PondRoad_South, EastField}`. 도로 (87, -36)·(136, -66) = 차·바리케이드·콘크리트, 빈 땅 (165~201, -104) = 바위 능선 + 부서진 차. 나무는 캘 수 있으므로 길을 막는 데 쓰지 않음(사용자).
+  틈마다 투명 `GapBlocker`가 있음. 길 검사로 북·동 전체가 닫힌 것 확인(그쪽 자원 190개는 데모에서 못 감, 마을·서쪽 자원은 잃은 것 없음).
+- 장애물 프리팹 `Prefabs/Props/RoadBlocks/RoadBlock_{Jersey, JerseyBroken, Tooth, Barricade, Spikes}`: 104~660 tris, 재질 하나(1024). 원본(git 제외) `ArtSource/RoadBlocks/`: `build_roadblocks.py`, `place_blocks.cs.txt`(다시 돌리면 `RoadBlocks` 그룹을 새로 만들어 손으로 옮긴 건 사라짐).
+- 다시 열려면 `RoadBlocks`와 `BrokenBridge_*`를 끄면 됨.

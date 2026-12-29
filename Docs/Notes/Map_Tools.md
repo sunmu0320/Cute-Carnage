@@ -31,3 +31,13 @@ Create Spline 도구로 점을 찍음 (Inspector `Draw Points` 버튼이 켜 줌
 — **Reported implemented** (자동 확인: 남쪽 마을/HomeBase 아래 지형 높이·페인트 변경 0, 보호 콜라이더와 생성 콜라이더 겹침 0, 위/게임 각도 캡처;
 사용자 직접 확인 전. Day.unity 저장 안 함).
 
+
+## 절벽 바위 (`Art/Nature/CliffRocks/`) — Reported implemented (2026-12-28)
+
+- 바위 8종(판석 2, 큰 바위 2, 중간 2, 턱, 잔돌). LOD0 224~545 tris, LOD1 42%, LOD2 16%(그림자 없음). 재질 하나 `M_CliffRock`
+  (1024 색·노멀, 512 AO). 색은 `CliffWall`에 맞춘 갈회색. 밝기는 재질 Base Color, 요철은 Normal 세기(0.6)로 조절.
+- 배치: `Map_Blockout/CliffRocks/{Hills, Perimeter}` 총 2440개. 잔돌 외에는 LOD1 convex collider. 강가 돌은 그대로.
+- 원본(git 제외) `ArtSource/CliffRocks/`: `build_rocks.py`(Blender, 모델+텍스처) → `find_edges.py`(지형 낭떠러지 찾기, `h.bin` 필요) →
+  `place_rocks.cs.txt`(@MODE = Hills/Perimeter) → `cleanup.cs.txt`(묻히거나 뜬 바위 삭제).
+  다시 배치하면 그 그룹을 지우고 새로 만드므로 손으로 옮긴 바위도 사라진다.
+- 배치 스크립트는 길·흙길·자원 노드·다른 물체를 피한다. 언덕이나 외곽 지형을 바꾸면 바위도 다시 배치할 것.

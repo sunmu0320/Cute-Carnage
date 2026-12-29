@@ -69,7 +69,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
 | 건설 망치, `Build_Hammer` 클립, 망치질 박자 | `Build_Hammer.md` |
 | PlayerConsume, 먹는 모션·소리, 체력 회복 | `Eating.md` |
-| CliffShape/CliffMeshBuilder, PerimeterCliffBuilder | `Map_Tools.md` |
+| CliffShape/CliffMeshBuilder, PerimeterCliffBuilder, 절벽 바위 | `Map_Tools.md` |
 | `Prefabs/Map/Mart/`, `Art/Buildings/Mart/`, `Mall_1F` | `Map_WestMart.md` |
 | 마트 지붕 재질·때 | `Map_WestMart_Roof.md` |
 | 마트 뒷마당(창고·하차장·컨테이너), `MartYard/` | `Map_WestMart_Yard.md` |
