@@ -30,8 +30,9 @@ public class SfxPlayer : MonoBehaviour
     private int cursor;
 
     /// <summary>Plays clip at position unless the same clip played less than minGap seconds ago or every
-    /// voice is busy with equal or more important sounds. Null clip = silent (sound not added yet).</summary>
-    public static void Play(SfxCategory category, AudioClip clip, Vector3 position, float volume = 1f, float minGap = 0.08f, float pitchJitter = 0.1f)
+    /// voice is busy with equal or more important sounds. Null clip = silent (sound not added yet).
+    /// distanceScale shrinks or widens the category's hearing range for this one sound.</summary>
+    public static void Play(SfxCategory category, AudioClip clip, Vector3 position, float volume = 1f, float minGap = 0.08f, float pitchJitter = 0.1f, float distanceScale = 1f)
     {
         if (clip == null || (Time.timeScale <= 0f && category != SfxCategory.UI))
         {
@@ -43,15 +44,15 @@ public class SfxPlayer : MonoBehaviour
             instance = new GameObject("SfxPlayer").AddComponent<SfxPlayer>();
         }
 
-        instance.PlayInternal(category, clip, position, volume, minGap, pitchJitter);
+        instance.PlayInternal(category, clip, position, volume, minGap, pitchJitter, distanceScale);
     }
 
     /// <summary>Same as Play, with a random variant from clips (empty/null = silent).</summary>
-    public static void Play(SfxCategory category, AudioClip[] clips, Vector3 position, float volume = 1f, float minGap = 0.08f, float pitchJitter = 0.1f)
+    public static void Play(SfxCategory category, AudioClip[] clips, Vector3 position, float volume = 1f, float minGap = 0.08f, float pitchJitter = 0.1f, float distanceScale = 1f)
     {
         if (clips != null && clips.Length > 0)
         {
-            Play(category, clips[Random.Range(0, clips.Length)], position, volume, minGap, pitchJitter);
+            Play(category, clips[Random.Range(0, clips.Length)], position, volume, minGap, pitchJitter, distanceScale);
         }
     }
 
@@ -96,7 +97,7 @@ public class SfxPlayer : MonoBehaviour
         }
     }
 
-    private void PlayInternal(SfxCategory category, AudioClip clip, Vector3 position, float volume, float minGap, float pitchJitter)
+    private void PlayInternal(SfxCategory category, AudioClip clip, Vector3 position, float volume, float minGap, float pitchJitter, float distanceScale)
     {
         if (nextAllowed.TryGetValue(clip, out float t) && Time.unscaledTime < t)
         {
@@ -115,8 +116,8 @@ public class SfxPlayer : MonoBehaviour
         s.Stop();
         voiceImportance[index] = profile.importance;
         s.transform.position = position;
-        s.minDistance = profile.minDistance;
-        s.maxDistance = Mathf.Max(profile.minDistance + 0.01f, profile.maxDistance);
+        s.minDistance = profile.minDistance * distanceScale;
+        s.maxDistance = Mathf.Max(s.minDistance + 0.01f, profile.maxDistance * distanceScale);
         s.clip = clip;
         s.pitch = 1f + Random.Range(-pitchJitter, pitchJitter);
         bool ui = category == SfxCategory.UI;

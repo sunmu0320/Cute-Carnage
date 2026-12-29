@@ -58,4 +58,4 @@
   (낮 0.2 / 밤 0.35, `OnPhaseChanged`에 3초 교차, 실내는 절반 크기+700Hz, 0.5초마다 실내 검사), SfxPlayer 24채널 밖.
   새소리 7개는 낮에만 4~13초 간격, 플레이어 주변 8~20m, `SfxCategory.Ambience`(5~30m, 중요도 -1, 크기 0.3). 믹서 `Master→Ambience`.
   파일 `Assets/Audio/Ambience/`, 자르는 코드 `ArtSource/Audio/Ambience/cut_ambience.py`. 출처 OpenGameArt CC0: ambient-bird-sounds,
-  bird-chirping-sounds, park-ambiences. (storm-arwen-2022는 빗소리로 들려 제외.) 배경 음악은 보류, 앉았다 날아가는 새는 Planned.
+  bird-chirping-sounds, park-ambiences. (storm-arwen-2022는 빗소리로 들려 제외.) 배경 음악은 보류, 까마귀는 `Map_Fill_Plan.md`.

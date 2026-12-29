@@ -43,3 +43,13 @@
   틈마다 투명 `GapBlocker`가 있음. 길 검사로 북·동 전체가 닫힌 것 확인(그쪽 자원 190개는 데모에서 못 감, 마을·서쪽 자원은 잃은 것 없음).
 - 장애물 프리팹 `Prefabs/Props/RoadBlocks/RoadBlock_{Jersey, JerseyBroken, Tooth, Barricade, Spikes}`: 104~660 tris, 재질 하나(1024). 원본(git 제외) `ArtSource/RoadBlocks/`: `build_roadblocks.py`, `place_blocks.cs.txt`(다시 돌리면 `RoadBlocks` 그룹을 새로 만들어 손으로 옮긴 건 사라짐).
 - 다시 열려면 `RoadBlocks`와 `BrokenBridge_*`를 끄면 됨.
+
+## 까마귀 무리 (2026-12-29, Reported implemented — 플레이 확인 전)
+- 씬 `Map_Blockout/Crows`: 무리 10개(34마리) + 앉을 자리 `Spots` 43곳(`CrowSpot`). 장식일 뿐 충돌체·저장 없음.
+- `CrowFlock`(트리거 구, Ignore Raycast 레이어): 매 Day·재시도마다 빈 자리를 무작위로 고름. 플레이어가 약 12m(지붕 14m) 안에 오거나 50~140초 쉬면
+  날아가고, 12~30초 뒤 다른 자리에 내려앉음(절반은 플레이어 16~32m 근처). 밤에는 없음. 50m보다 멀면 바로 앉아 있고, 가까우면 화면 밖에서 날아옴.
+- 자리 추가: `Spots`의 `CrowSpot`을 복제해 옮김(발 위치는 `Perches`, 나무·소품·자원 노드 피하기).
+- `Crow`: 앉아 있을 땐 0.8~3.5초마다 쪼기/두리번/방향 틀기, 화면 밖이면 쉼. 날아가면 4.5초 뒤 사라짐, 착지는 약 6초. 조절값은 `Prefabs/Animals/Crow`.
+- 모델 `Art/Animals/Crow/`(앉음 964·비행 1164 tris, 재질 1개), 소스 `ArtSource/Crow/build_crow.py`. 마을 집 지붕은 충돌체가 없고 숨겨지므로 새를 두지 않음.
+- 날갯짓 소리 `Audio/Animals/CrowTakeOff_01~03`(OpenGameArt large-wings-flap, CC0): `SfxCategory.Ambience`, 크기 0.5, `distanceScale` 0.6 = 3~18m.
+  원본이 휘두르는 소리라 새처럼 들리는 점수는 낮음 — 진짜 녹음을 구하면 `Crow` 프리팹의 `Take Off Sounds`만 교체.
