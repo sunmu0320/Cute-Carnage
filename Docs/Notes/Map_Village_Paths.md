@@ -35,3 +35,10 @@
 - `build_paths.py`(길 모양) → `apply_terrain.cs.txt`, `apply_scene.cs.txt`(Unity 적용). 백업 지형에서 다시 칠하므로 여러 번 돌려도 같지만, 연석 위치 데이터는 낮추기 전 원본에서 뽑아야 함(낮춘 연석으로 뽑으면 길 끝이 휨). **그 뒤 마을에 손칠한 내용은 덮어씀**.
 - 원본 백업: `ArtSource/Backups/`의 `New Terrain 3.before_paths…`, `VillageCurbs.before_paths…`.
 - `SouthVillageGroundDresser` 메뉴 7은 쓰지 말 것: 옛 얼룩 흙으로 덮고, 집 경로도 바뀌어 집을 못 찾음.
+
+## 기지 바닥 (2026-12-28, Reported implemented, 플레이 확인 전)
+- 씬 `Zone_HomeBase/GroundWear`: 바퀴 자국·닳은 길·발자국(안쪽 신발, 펜스 밖 좀비 맨발)·재·기름·톱밥·흙 얼룩을 메시 하나로(4,160 tris, 콜라이더 없음). 에셋 `Art/Props/BaseGround/`.
+- 핏자국 밑에 그려야 해서 `M_BaseGround`는 `_QueueOffset -10`(2990). `renderQueue`만 바꾸면 URP가 3000으로 되돌림.
+- 길은 펜스 슬롯 사이 틈(동 z=29.7, 북 x=-2.7, 서 z=29, 남 x=0.4)을 지나고 타워 슬롯을 피함. 슬롯을 옮기면 `hubs`도 수정.
+- 지형: 칼로 자른 듯한 자갈 부채꼴과 잔디 경계를 흐트러뜨림(반경 36m). 풀도 경계에 맞춤.
+- 다시 만들기 `ArtSource/BaseGround/`(로컬만): `build_base_ground.py` → `apply_scene.cs.txt`, `apply_terrain.cs.txt`(원본 `.bin`에서 다시 칠해 그 범위의 손칠은 덮어씀). 지형 백업 `ArtSource/Backups/New Terrain 3.before_base_ground.asset`.
