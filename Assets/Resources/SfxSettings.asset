@@ -35,3 +35,13 @@ MonoBehaviour:
     maxDistance: 20
     importance: 2
     lowpassHz: 0
+  ui:
+    minDistance: 0
+    maxDistance: 0
+    importance: 4
+    lowpassHz: 0
+  ambience:
+    minDistance: 5
+    maxDistance: 30
+    importance: -1
+    lowpassHz: 0

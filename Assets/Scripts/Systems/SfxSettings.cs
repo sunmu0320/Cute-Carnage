@@ -8,6 +8,7 @@ public enum SfxCategory
     Alert,       // wave-start scream: never cut for game sounds, but sounds far away (lowpass + Alert group reverb)
     Player,      // footsteps, chopping, hammering: right at the listener
     UI,          // HUD/menu feedback: 2D (no distance, walls or indoor reverb), plays while paused, never cut
+    Ambience,    // bird calls, wing flaps: first to be dropped when voices run out (wind loops: AmbiencePlayer)
 }
 
 /// <summary>
@@ -47,6 +48,7 @@ public class SfxSettings : ScriptableObject
     public Profile player = new Profile { minDistance = 3f, maxDistance = 20f, importance = 2 };
     [Tooltip("2D: distances and lowpass are ignored; only importance is used.")]
     public Profile ui = new Profile { importance = 4 };
+    public Profile ambience = new Profile { minDistance = 5f, maxDistance = 30f, importance = -1 };
 
     public Profile Get(SfxCategory category)
     {
@@ -56,6 +58,7 @@ public class SfxSettings : ScriptableObject
             case SfxCategory.Combat: return combat;
             case SfxCategory.Alert: return alert;
             case SfxCategory.UI: return ui;
+            case SfxCategory.Ambience: return ambience;
             default: return player;
         }
     }

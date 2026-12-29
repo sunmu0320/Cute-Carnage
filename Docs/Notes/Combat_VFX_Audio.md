@@ -1,6 +1,6 @@
 # 전투 · 이펙트 · 사운드
 
-관련 코드/에셋: PlayerAutoCombat, CharacterVisual, BowAimTwist, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, DefaultVolumeProfile
+관련 코드/에셋: PlayerAutoCombat, CharacterVisual, BowAimTwist, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, AmbiencePlayer(환경음), DefaultVolumeProfile
 
 상태 표기(Verified / Reported implemented / Approved design / Planned)는 CLAUDE.md 규칙 2와 같다. 이 주제를 수정하면 이 파일을 갱신한다.
 
@@ -54,3 +54,8 @@
   `BirdShot(Clone)` Transform으로 맞춰 보고 오프셋에 옮겨 적을 것). 뒷걸음/옆걸음 애니는 보류(Planned).
   — **Verified** (Play Mode 확인 + 사용자가 조준 방향·손 위치 확인).
 
+- **환경음 (2026-12-29, Reported implemented — 플레이 확인 전):** Day 씬 루트 `Ambience`의 `AmbiencePlayer`. 바람은 2D 반복음 2개
+  (낮 0.2 / 밤 0.35, `OnPhaseChanged`에 3초 교차, 실내는 절반 크기+700Hz, 0.5초마다 실내 검사), SfxPlayer 24채널 밖.
+  새소리 7개는 낮에만 4~13초 간격, 플레이어 주변 8~20m, `SfxCategory.Ambience`(5~30m, 중요도 -1, 크기 0.3). 믹서 `Master→Ambience`.
+  파일 `Assets/Audio/Ambience/`, 자르는 코드 `ArtSource/Audio/Ambience/cut_ambience.py`. 출처 OpenGameArt CC0: ambient-bird-sounds,
+  bird-chirping-sounds, park-ambiences. (storm-arwen-2022는 빗소리로 들려 제외.) 배경 음악은 보류, 앉았다 날아가는 새는 Planned.
