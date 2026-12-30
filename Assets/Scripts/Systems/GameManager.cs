@@ -76,6 +76,7 @@ public class GameManager : MonoBehaviour
     // Gym can drive phase transitions manually even with its GameManager disabled.
     private bool IsCampaign => gameObject.scene.name == "Day";
     private Coroutine gameOverPanelDelayCoroutine;
+    private static TowerPadRegistry TowerPads => TowerPadRegistry.Instance;
     [SerializeField, Min(0f)] private float victoryPanelDelaySeconds = 2f;
     private GamePhase currentPhase = GamePhase.Unknown;
     private RunRuntimeState currentRunState;
@@ -351,6 +352,21 @@ public class GameManager : MonoBehaviour
         if (panel != null)
         {
             panel.Close();
+        }
+
+        if (HomeBasePanelUI.Instance != null)
+        {
+            HomeBasePanelUI.Instance.Close();
+        }
+
+        if (RemoveConfirmUI.Instance != null)
+        {
+            RemoveConfirmUI.Instance.Close();
+        }
+
+        if (BuildModeController.Instance != null)
+        {
+            BuildModeController.Instance.Cancel();
         }
     }
 
@@ -664,42 +680,9 @@ public class GameManager : MonoBehaviour
             checkpoint.playerYaw = player.transform.eulerAngles.y;
         }
 
-        FenceSlot[] fenceSlots = FindObjectsByType<FenceSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        for (int i = 0; i < fenceSlots.Length; i++)
+        if (TowerPads != null)
         {
-            FenceSlot slot = fenceSlots[i];
-            string id = slot.PersistentSlotId;
-            if (string.IsNullOrEmpty(id))
-            {
-                continue;
-            }
-
-            FenceSegment fence = slot.CurrentFence;
-            checkpoint.fenceSlots[id] = new FenceCheckpoint
-            {
-                hasFence = slot.HasFence,
-                fenceData = fence != null ? fence.Data : null,
-                currentHp = fence != null ? fence.CurrentHp : 0f
-            };
-        }
-
-        TowerSlot[] towerSlots = FindObjectsByType<TowerSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        for (int i = 0; i < towerSlots.Length; i++)
-        {
-            TowerSlot slot = towerSlots[i];
-            string id = slot.PersistentSlotId;
-            if (string.IsNullOrEmpty(id))
-            {
-                continue;
-            }
-
-            ArrowTower tower = slot.CurrentTower;
-            checkpoint.towerSlots[id] = new TowerCheckpoint
-            {
-                hasTower = slot.HasTower,
-                tier = slot.CurrentTierNumber,
-                currentHp = tower != null ? tower.CurrentHp : 0f
-            };
+            TowerPads.Capture(checkpoint);
         }
 
         checkpoint.depletedResourceNodes = resourceNodeRegistry.CaptureState();
@@ -747,6 +730,7 @@ public class GameManager : MonoBehaviour
         SaveData data = new SaveData
         {
             day = currentDay,
+            baseLevel = checkpoint.baseLevel,
             baseCoreHp = checkpoint.baseCoreHp,
             wood = checkpoint.resourceState.wood,
             scrap = checkpoint.resourceState.scrap,
@@ -765,13 +749,25 @@ public class GameManager : MonoBehaviour
                 id = kv.Key,
                 hasFence = kv.Value.hasFence,
                 tier = kv.Value.fenceData != null ? kv.Value.fenceData.TierNumber : 0,
-                hp = kv.Value.currentHp
+                hp = kv.Value.currentHp,
+                placed = true,
+                position = kv.Value.position,
+                yaw = kv.Value.yaw
             });
         }
 
         foreach (KeyValuePair<string, TowerCheckpoint> kv in checkpoint.towerSlots)
         {
-            data.towers.Add(new TowerSave { id = kv.Key, hasTower = kv.Value.hasTower, tier = kv.Value.tier, hp = kv.Value.currentHp });
+            data.towers.Add(new TowerSave
+            {
+                id = kv.Key,
+                hasTower = kv.Value.hasTower,
+                tier = kv.Value.tier,
+                hp = kv.Value.currentHp,
+                placed = true,
+                position = kv.Value.position,
+                yaw = kv.Value.yaw
+            });
         }
 
         foreach (KeyValuePair<string, int> kv in checkpoint.depletedResourceNodes)
@@ -789,6 +785,7 @@ public class GameManager : MonoBehaviour
         DayCheckpoint checkpoint = new DayCheckpoint
         {
             baseCoreHp = data.baseCoreHp,
+            baseLevel = Mathf.Max(1, data.baseLevel),
             resourceState = new ResourceRuntimeState { wood = data.wood, scrap = data.scrap, food = data.food },
             playerHp = data.playerHp,
             playerHunger = data.playerHunger,
@@ -797,31 +794,45 @@ public class GameManager : MonoBehaviour
             playerYaw = data.playerYaw
         };
 
-        Dictionary<string, FenceSlot> fenceSlotsById = new Dictionary<string, FenceSlot>();
-        foreach (FenceSlot slot in FindObjectsByType<FenceSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-        {
-            if (!string.IsNullOrEmpty(slot.PersistentSlotId))
-            {
-                fenceSlotsById[slot.PersistentSlotId] = slot;
-            }
-        }
-
         foreach (FenceSave fence in data.fences)
         {
-            FenceData fenceData = fence.hasFence && fenceSlotsById.TryGetValue(fence.id, out FenceSlot slot)
-                ? slot.FenceDataForTier(fence.tier)
-                : null;
+            Vector3 position = fence.position;
+            float yaw = fence.yaw;
+            // Only built fences exist now. Older saves: keep them where their fixed slot stood.
+            FenceData fenceData = fence.hasFence && TowerPads != null ? TowerPads.FencePrefab.FenceDataForTier(fence.tier) : null;
+            if (fenceData == null || (!fence.placed && !TowerPads.TryGetLegacyPose(fence.id, out position, out yaw)))
+            {
+                continue;
+            }
+
             checkpoint.fenceSlots[fence.id] = new FenceCheckpoint
             {
-                hasFence = fenceData != null,
+                hasFence = true,
                 fenceData = fenceData,
-                currentHp = fence.hp
+                currentHp = fence.hp,
+                position = position,
+                yaw = yaw
             };
         }
 
         foreach (TowerSave tower in data.towers)
         {
-            checkpoint.towerSlots[tower.id] = new TowerCheckpoint { hasTower = tower.hasTower, tier = Mathf.Max(1, tower.tier), currentHp = tower.hp };
+            Vector3 position = tower.position;
+            float yaw = tower.yaw;
+            // Saves from before free placement: keep built towers where their fixed slot stood, drop empty slots.
+            if (!tower.placed && (!tower.hasTower || TowerPads == null || !TowerPads.TryGetLegacyPose(tower.id, out position, out yaw)))
+            {
+                continue;
+            }
+
+            checkpoint.towerSlots[tower.id] = new TowerCheckpoint
+            {
+                hasTower = tower.hasTower,
+                tier = Mathf.Max(1, tower.tier),
+                currentHp = tower.hp,
+                position = position,
+                yaw = yaw
+            };
         }
 
         foreach (NodeSave node in data.depletedNodes)
@@ -871,30 +882,9 @@ public class GameManager : MonoBehaviour
             hungerSystem.SetHunger(lastDayCheckpoint.playerHunger);
         }
 
-        FenceSlot[] fenceSlots = FindObjectsByType<FenceSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        for (int i = 0; i < fenceSlots.Length; i++)
+        if (TowerPads != null)
         {
-            FenceSlot slot = fenceSlots[i];
-            string id = slot.PersistentSlotId;
-            if (string.IsNullOrEmpty(id) || !lastDayCheckpoint.fenceSlots.TryGetValue(id, out FenceCheckpoint snapshot))
-            {
-                continue;
-            }
-
-            slot.RestoreFenceInternal(snapshot.hasFence ? snapshot.fenceData : null, snapshot.currentHp);
-        }
-
-        TowerSlot[] towerSlots = FindObjectsByType<TowerSlot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        for (int i = 0; i < towerSlots.Length; i++)
-        {
-            TowerSlot slot = towerSlots[i];
-            string id = slot.PersistentSlotId;
-            if (string.IsNullOrEmpty(id) || !lastDayCheckpoint.towerSlots.TryGetValue(id, out TowerCheckpoint snapshot))
-            {
-                continue;
-            }
-
-            slot.RestoreTowerInternal(snapshot.hasTower, snapshot.tier, snapshot.currentHp);
+            TowerPads.Restore(lastDayCheckpoint);
         }
 
         resourceNodeRegistry.RestoreState(lastDayCheckpoint.depletedResourceNodes, lastDayCheckpoint.partialResourceNodes);

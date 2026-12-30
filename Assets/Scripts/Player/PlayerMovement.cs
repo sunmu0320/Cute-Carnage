@@ -72,6 +72,12 @@ public class PlayerMovement : MonoBehaviour
             return;
         }
 
+        if (walkPath != null)
+        {
+            FollowPath();
+            return;
+        }
+
         // Read input axes.
         float inputX = Input.GetAxis("Horizontal");
         float inputY = Input.GetAxis("Vertical");
@@ -106,6 +112,84 @@ public class PlayerMovement : MonoBehaviour
         // With a target in range the body turns toward it (movement still follows input); otherwise it faces
         // the move direction.
         Rotate(autoCombat != null && autoCombat.TryGetFacingDirection(out Vector3 toTarget) ? toTarget : moveDir);
+    }
+
+    // ---------- walking on its own (building, carrying) ----------
+
+    const float CornerReach = 0.2f, StuckSeconds = 0.75f, StuckDistance = 0.2f;
+    Vector3[] walkPath;
+    int walkCorner;
+    bool walkRuns;
+    float stuckTimer;
+    Vector3 stuckFrom;
+    System.Action<bool> walkDone;
+
+    /// <summary>Walks along the corners. done(true) on arrival; done(false) if the player presses a move key or gets stuck.</summary>
+    public void WalkPath(Vector3[] corners, bool run, System.Action<bool> done)
+    {
+        walkPath = corners;
+        walkCorner = 0;
+        walkRuns = run;
+        walkDone = done;
+        stuckTimer = 0f;
+        stuckFrom = transform.position;
+    }
+
+    /// <summary>Stops without calling done.</summary>
+    public void StopWalk()
+    {
+        if (walkPath == null) return;
+        walkPath = null;
+        walkDone = null;
+        movementInput = Vector3.zero;
+        hasMovementInput = false;
+    }
+
+    void EndWalk(bool arrived)
+    {
+        System.Action<bool> done = walkDone;
+        StopWalk();
+        done?.Invoke(arrived);
+    }
+
+    void FollowPath()
+    {
+        if (Input.GetAxisRaw("Horizontal") != 0f || Input.GetAxisRaw("Vertical") != 0f)
+        {
+            EndWalk(false);
+            return;
+        }
+
+        Vector3 toCorner = walkPath[walkCorner] - transform.position;
+        toCorner.y = 0f;
+        while (toCorner.magnitude < CornerReach)
+        {
+            if (++walkCorner >= walkPath.Length)
+            {
+                EndWalk(true);
+                return;
+            }
+            toCorner = walkPath[walkCorner] - transform.position;
+            toCorner.y = 0f;
+        }
+
+        stuckTimer += Time.deltaTime;
+        if (stuckTimer >= StuckSeconds)
+        {
+            if ((transform.position - stuckFrom).magnitude < StuckDistance)
+            {
+                EndWalk(false);
+                return;
+            }
+            stuckTimer = 0f;
+            stuckFrom = transform.position;
+        }
+
+        movementInput = toCorner.normalized;
+        movementSpeed = walkRuns ? moveSpeed * sprintMultiplier : moveSpeed;
+        hasMovementInput = true;
+        UpdateAnimation(Vector2.up, true, true, walkRuns);
+        Rotate(movementInput);
     }
 
     void FixedUpdate()

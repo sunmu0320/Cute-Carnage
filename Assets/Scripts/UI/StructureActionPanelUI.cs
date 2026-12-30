@@ -3,6 +3,8 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
+// After CameraFollow.LateUpdate, so the panel does not trail one frame behind the camera.
+[DefaultExecutionOrder(100)]
 public class StructureActionPanelUI : MonoBehaviour
 {
     [SerializeField] private GameObject panelRoot;
@@ -36,6 +38,14 @@ public class StructureActionPanelUI : MonoBehaviour
     [SerializeField] private Button evolveButton;
     [SerializeField] private TextMeshProUGUI evolveButtonText;
 
+    [Header("Placed Tower (Move/Remove)")]
+    [SerializeField] private GameObject padActionsRoot;
+    [SerializeField] private Button moveButton;
+    [SerializeField] private Button removeButton;
+    [SerializeField] private GameObject removeRefundRoot;
+    [SerializeField] private TextMeshProUGUI removeWoodText;
+    [SerializeField] private TextMeshProUGUI removeScrapText;
+
     [Header("Background Sync")]
     [SerializeField] private RectTransform contentRoot;
     [SerializeField] private RectTransform background;
@@ -53,6 +63,8 @@ public class StructureActionPanelUI : MonoBehaviour
     [SerializeField] private KeyCode closeKey = KeyCode.Escape;
     [SerializeField] private KeyCode upgradeKey = KeyCode.E;
     [SerializeField] private KeyCode repairKey = KeyCode.R;
+    [SerializeField] private KeyCode moveKey = KeyCode.G;
+    [SerializeField] private KeyCode removeKey = KeyCode.X;
 
     // The E press that opened this panel (PlayerInteractor.Interact) is still
     // GetKeyDown this frame - ignore hotkeys on the open frame so it doesn't
@@ -61,7 +73,13 @@ public class StructureActionPanelUI : MonoBehaviour
 
     private TowerSlot selectedTowerSlot;
     private FenceSlot selectedFenceSlot;
+    private IPlacedSlot SelectedSlot => selectedTowerSlot != null ? selectedTowerSlot : (IPlacedSlot)selectedFenceSlot;
     private PlayerInteractor selectedInteractor;
+
+    // Placement: the panel opens to the right of the selected structure (screen pixels, scaled by the canvas).
+    private const float TargetGap = 24f;
+    private const float ScreenMargin = 24f;
+    private Bounds targetBounds;
 
     public bool IsOpen => panelRoot != null && panelRoot.activeSelf;
 
@@ -86,6 +104,9 @@ public class StructureActionPanelUI : MonoBehaviour
         {
             evolveButton.onClick.AddListener(HandleEvolveClicked);
         }
+
+        if (moveButton != null) moveButton.onClick.AddListener(HandleMoveClicked);
+        if (removeButton != null) removeButton.onClick.AddListener(HandleRemoveClicked);
 
         Close();
     }
@@ -140,6 +161,14 @@ public class StructureActionPanelUI : MonoBehaviour
         {
             HandleRepairClicked();
         }
+        else if (Input.GetKeyDown(moveKey) && IsButtonUsable(moveButton))
+        {
+            HandleMoveClicked();
+        }
+        else if (Input.GetKeyDown(removeKey) && IsButtonUsable(removeButton))
+        {
+            HandleRemoveClicked();
+        }
     }
 
     private static bool IsButtonUsable(Button button)
@@ -165,6 +194,7 @@ public class StructureActionPanelUI : MonoBehaviour
         }
 
         Refresh();
+        BeginFollow(towerSlot.CurrentTower != null ? towerSlot.CurrentTower : towerSlot);
     }
 
     public void Open(FenceSlot fenceSlot, PlayerInteractor interactor)
@@ -185,6 +215,60 @@ public class StructureActionPanelUI : MonoBehaviour
         }
 
         Refresh();
+        BeginFollow(fenceSlot.CurrentFence != null ? fenceSlot.CurrentFence : fenceSlot);
+    }
+
+    // Structures never move, so their size is measured once per open; only the camera moves after that.
+    private void BeginFollow(Component target)
+    {
+        targetBounds = new Bounds(target.transform.position, Vector3.zero);
+        foreach (Renderer r in target.GetComponentsInChildren<Renderer>())
+        {
+            if (r.enabled && (r is MeshRenderer || r is SkinnedMeshRenderer))
+                targetBounds.Encapsulate(r.bounds);
+        }
+        PlaceBesideTarget();
+    }
+
+    // Position only, no state is read here (rule 6): keeps the panel beside the structure while the camera moves.
+    private void LateUpdate()
+    {
+        if (IsOpen)
+            PlaceBesideTarget();
+    }
+
+    private void PlaceBesideTarget()
+    {
+        Camera cam = Camera.main;
+        if (cam == null || panelRoot == null)
+            return;
+
+        float minX = float.MaxValue, maxX = float.MinValue;
+        for (int i = 0; i < 8; i++)
+        {
+            Vector3 corner = targetBounds.center + Vector3.Scale(targetBounds.extents,
+                new Vector3((i & 1) * 2 - 1, (i & 2) - 1, (i & 4) / 2 - 1));
+            float x = cam.WorldToScreenPoint(corner).x;
+            minX = Mathf.Min(minX, x);
+            maxX = Mathf.Max(maxX, x);
+        }
+
+        var rect = (RectTransform)panelRoot.transform;
+        rect.position = PanelPosition(minX, maxX, cam.WorldToScreenPoint(targetBounds.center).y,
+            rect.rect.size * rect.lossyScale.x, rect.pivot, new Vector2(Screen.width, Screen.height), rect.lossyScale.x);
+    }
+
+    /// <summary>Pivot position that puts the panel right of [minX, maxX]; left of it when the right side has no room.
+    /// Always inside the screen.</summary>
+    private static Vector2 PanelPosition(float minX, float maxX, float centerY, Vector2 size, Vector2 pivot, Vector2 screen, float scale)
+    {
+        float gap = TargetGap * scale, margin = ScreenMargin * scale;
+        float left = maxX + gap;
+        if (left + size.x + margin > screen.x && minX - gap - size.x >= margin)
+            left = minX - gap - size.x;
+        left = Mathf.Clamp(left, margin, Mathf.Max(margin, screen.x - size.x - margin));
+        float bottom = Mathf.Clamp(centerY - size.y * 0.5f, margin, Mathf.Max(margin, screen.y - size.y - margin));
+        return new Vector2(left, bottom) + Vector2.Scale(pivot, size);
     }
 
     // Two separate causes pin a button's Color Tint on its Highlighted/
@@ -222,6 +306,8 @@ public class StructureActionPanelUI : MonoBehaviour
         if (upgradeButton != null) upgradeButton.OnPointerExit(pointerEventData);
         if (repairButton != null) repairButton.OnPointerExit(pointerEventData);
         if (evolveButton != null) evolveButton.OnPointerExit(pointerEventData);
+        if (moveButton != null) moveButton.OnPointerExit(pointerEventData);
+        if (removeButton != null) removeButton.OnPointerExit(pointerEventData);
         if (closeButton != null) closeButton.OnPointerExit(pointerEventData);
     }
 
@@ -276,6 +362,48 @@ public class StructureActionPanelUI : MonoBehaviour
         StartWork(true);
     }
 
+    private void HandleMoveClicked()
+    {
+        if (BuildModeController.Instance != null)
+        {
+            BuildModeController.Instance.BeginCarrying(SelectedSlot); // closes this panel
+        }
+    }
+
+    private void HandleRemoveClicked()
+    {
+        if (!IsSelectionValid())
+        {
+            Close();
+            return;
+        }
+
+        if (RemoveConfirmUI.Instance == null) return;
+        RemoveConfirmUI.Instance.Open(SelectedSlot, selectedInteractor); // asks again in the middle of the screen
+        Close();
+    }
+
+    private void RefreshPadActions()
+    {
+        if (padActionsRoot == null)
+        {
+            return;
+        }
+
+        IPlacedSlot slot = SelectedSlot;
+        bool isPad = TowerPadRegistry.Instance != null && TowerPadRegistry.Instance.Owns(slot);
+        padActionsRoot.SetActive(isPad);
+        if (!isPad)
+        {
+            return;
+        }
+
+        slot.GetRefund(out int wood, out int scrap);
+        removeRefundRoot.SetActive(slot.HasStructure);
+        removeWoodText.text = $"+{wood}";
+        removeScrapText.text = $"+{scrap}";
+    }
+
     private void HandleEvolveClicked()
     {
         // Evolution selection screen (8-way grid) is a separate session's
@@ -305,7 +433,9 @@ public class StructureActionPanelUI : MonoBehaviour
 
         if (titleText != null)
         {
-            titleText.text = "Arrow Tower";
+            titleText.text = tower != null && tower.Data != null && !string.IsNullOrEmpty(tower.Data.DisplayName)
+                ? tower.Data.DisplayName
+                : "Tower";
         }
 
         if (subtitleText != null)
@@ -327,7 +457,9 @@ public class StructureActionPanelUI : MonoBehaviour
 
             if (hpText != null)
             {
-                hpText.text = $"{Mathf.RoundToInt(tower.CurrentHp)} / {Mathf.RoundToInt(tower.MaxHp)}";
+                TowerData nextForHp = selectedTowerSlot.NextTierData;
+                hpText.text = $"{Mathf.RoundToInt(tower.CurrentHp)} / {Mathf.RoundToInt(tower.MaxHp)}"
+                    + Next(tower.MaxHp, nextForHp != null ? nextForHp.MaxHp : (float?)null, "0", "");
             }
         }
 
@@ -343,20 +475,21 @@ public class StructureActionPanelUI : MonoBehaviour
         TowerData towerData = hasValidTower ? tower.Data : null;
         if (towerData != null)
         {
+            TowerData next = selectedTowerSlot.NextTierData; // null at max tier: no arrows
             if (damageValueText != null)
             {
-                damageValueText.text = towerData.Damage.ToString("0.#");
+                damageValueText.text = towerData.Damage.ToString("0.#") + Next(towerData.Damage, next != null ? next.Damage : (float?)null, "0.#", "");
             }
 
             if (attackSpeedValueText != null)
             {
-                float attackInterval = Mathf.Max(0.05f, towerData.AttackInterval);
-                attackSpeedValueText.text = $"{1f / attackInterval:0.#}/s";
+                float perSecond = ShotsPerSecond(towerData);
+                attackSpeedValueText.text = $"{perSecond:0.#}/s" + Next(perSecond, next != null ? ShotsPerSecond(next) : (float?)null, "0.#", "/s");
             }
 
             if (rangeValueText != null)
             {
-                rangeValueText.text = $"{towerData.AttackRange:0.#}m";
+                rangeValueText.text = $"{towerData.AttackRange:0.#}m" + Next(towerData.AttackRange, next != null ? next.AttackRange : (float?)null, "0.#", "m");
             }
         }
         else
@@ -424,8 +557,19 @@ public class StructureActionPanelUI : MonoBehaviour
         if (repairWoodCountText != null) repairWoodCountText.text = repairWood.ToString();
         if (repairScrapCountText != null) repairScrapCountText.text = repairScrap.ToString();
 
+        RefreshPadActions();
         SyncBackgroundSize();
         ResetButtonHoverState();
+    }
+
+    private static float ShotsPerSecond(TowerData data) => 1f / Mathf.Max(0.05f, data.AttackInterval);
+
+    /// <summary>" → 10" in green when the next tier changes the shown value; empty at max tier or if it reads the same.</summary>
+    private static string Next(float current, float? next, string format, string unit)
+    {
+        if (next == null || next.Value.ToString(format) == current.ToString(format))
+            return "";
+        return $" <color=#1F4D17>→ {next.Value.ToString(format)}{unit}</color>";
     }
 
     // ContentRoot has a ContentSizeFitter (set by StructureActionPanelUIBuilder)
@@ -536,6 +680,7 @@ public class StructureActionPanelUI : MonoBehaviour
         if (repairWoodCountText != null) repairWoodCountText.text = selectedFenceSlot.WoodRepairCost.ToString();
         if (repairScrapCountText != null) repairScrapCountText.text = selectedFenceSlot.ScrapRepairCost.ToString();
 
+        RefreshPadActions();
         SyncBackgroundSize();
         ResetButtonHoverState();
     }

@@ -16,7 +16,7 @@ public class DayTimeTester : MonoBehaviour
     private KeyCode resumeKey = KeyCode.Y;
 
     [SerializeField, Tooltip("Free T1 fence/tower (full HP) in every empty unlocked slot. Testing only.")]
-    private KeyCode buildAllKey = KeyCode.B;
+    private KeyCode buildAllKey = KeyCode.F9;
 
     private void OnEnable()
     {
@@ -73,15 +73,11 @@ public class DayTimeTester : MonoBehaviour
     private static void BuildAllEmptySlots()
     {
         int fences = 0, towers = 0;
-        foreach (FenceSlot slot in FindObjectsByType<FenceSlot>(FindObjectsSortMode.None))
+        if (TowerPadRegistry.Instance != null)
         {
-            if (slot.CanInstallFence())
-            {
-                slot.RestoreFenceInternal(slot.FenceDataForTier(1), float.MaxValue);
-                fences++;
-            }
+            fences = TowerPadRegistry.Instance.FillWithTestFences();
+            TowerPadRegistry.Instance.FillWithTestPads();
         }
-
         foreach (TowerSlot slot in FindObjectsByType<TowerSlot>(FindObjectsSortMode.None))
         {
             if (!slot.HasTower)

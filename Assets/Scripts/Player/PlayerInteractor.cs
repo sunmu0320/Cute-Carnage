@@ -61,6 +61,16 @@ public class PlayerInteractor : MonoBehaviour
     public IInteractable CurrentInteractable => currentInteractable;
     public ResourceManager ResourceManager => resourceManager;
 
+    public bool IsStructurePanelOpen => structureActionPanelUI != null && structureActionPanelUI.IsOpen;
+    public bool IsAnyPanelOpen => IsStructurePanelOpen || (HomeBasePanelUI.Instance != null && HomeBasePanelUI.Instance.IsOpen)
+        || (RemoveConfirmUI.Instance != null && RemoveConfirmUI.Instance.IsOpen);
+
+    public void CloseStructureActionPanel()
+    {
+        if (structureActionPanelUI != null)
+            structureActionPanelUI.Close();
+    }
+
     public void OpenStructureActionPanel(TowerSlot towerSlot)
     {
         if (structureActionPanelUI != null)
@@ -148,6 +158,12 @@ public class PlayerInteractor : MonoBehaviour
             structures.TryStart(work, slot, isRepair, finish);
     }
 
+    /// <summary>Hammers on open ground; finish makes the thing on the last hit and returns it.</summary>
+    public bool StartSiteWork(BuildFX.Volume cover, System.Func<Transform> finish)
+    {
+        return isActiveAndEnabled && !IsBusy && structures != null && structures.TryStartSite(work, cover, finish);
+    }
+
     void Awake()
     {
         if (playerAnimator == null)
@@ -223,10 +239,18 @@ public class PlayerInteractor : MonoBehaviour
             return;
         }
 
+        if (BuildModeController.IsActive) // E and prompts are off while placing or carrying
+        {
+            currentInteractable = null;
+            work.Progress.UpdatePreview(null);
+            RefreshPrompt();
+            return;
+        }
+
         currentInteractable = FindNearestInteractable();
         // The gauge follows the [E] prompt range, not the shorter gather reach.
         var nearby = currentInteractable as ResourceNode;
-        if (nearby && structureActionPanelUI && structureActionPanelUI.IsOpen) nearby = null;
+        if (nearby && IsAnyPanelOpen) nearby = null;
         work.Progress.UpdatePreview(nearby);
 
         if (logRepairState
@@ -281,7 +305,7 @@ public class PlayerInteractor : MonoBehaviour
         if (interactionPromptUI == null)
             return;
 
-        if (structureActionPanelUI != null && structureActionPanelUI.IsOpen)
+        if (IsAnyPanelOpen)
         {
             interactionPromptUI.Hide();
             structures?.ShowRepairPreview(null, false);
@@ -310,8 +334,8 @@ public class PlayerInteractor : MonoBehaviour
         if (!Input.GetKeyDown(interactionKey))
             return;
 
-        // While StructureActionPanel is open, E is its Upgrade hotkey - don't re-open it.
-        if (structureActionPanelUI != null && structureActionPanelUI.IsOpen)
+        // While a structure or home base panel is open, E is its Upgrade hotkey - don't re-open it.
+        if (IsAnyPanelOpen)
             return;
 
         if (currentInteractable == null)

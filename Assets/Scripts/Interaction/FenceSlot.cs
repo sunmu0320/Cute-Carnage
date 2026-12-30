@@ -1,7 +1,8 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public class FenceSlot : MonoBehaviour, IInteractable
+public class FenceSlot : MonoBehaviour, IPlacedSlot
 {
     [Header("Slot State")]
     [SerializeField] private bool isUnlocked = true;
@@ -26,10 +27,15 @@ public class FenceSlot : MonoBehaviour, IInteractable
     private PersistentId persistentId;
     private FenceSegment installedFenceSegment;
     private bool hasWarnedFallbackSpawnPoint;
+    private readonly List<Collider> carriedColliders = new List<Collider>();
 
     public bool IsUnlocked => isUnlocked;
     public bool HasFence => installedFence != null;
+    public bool HasStructure => HasFence;
     public GameObject InstalledFence => installedFence;
+    public GameObject Model => installedFence;
+    /// <summary>Prefab an empty slot installs (used for the build preview).</summary>
+    public GameObject StartingFencePrefab => startingFenceData != null ? startingFenceData.FencePrefab : null;
     public FenceSegment CurrentFence => GetFenceSegmentOnInstalledFence();
     public float RepairAmount => CurrentFence != null ? CurrentFence.GetRepairAmount() : 0f;
 
@@ -449,6 +455,7 @@ public class FenceSlot : MonoBehaviour, IInteractable
     {
         if (installedFence != null)
         {
+            installedFence.SetActive(false); // Destroy waits for the end of the frame
             Destroy(installedFence);
             installedFence = null;
             installedFenceSegment = null;
@@ -472,6 +479,41 @@ public class FenceSlot : MonoBehaviour, IInteractable
         }
 
         RefreshSlotVisualState();
+    }
+
+    public void GetRefund(out int wood, out int scrap)
+    {
+        wood = scrap = 0;
+        if (!HasFence) return;
+        int spentWood = WoodBuildCost, spentScrap = ScrapBuildCost;
+        for (FenceData d = startingFenceData; d != null && d.TierNumber < CurrentTierNumber; d = d.NextFence)
+        {
+            spentWood += d.UpgradeWoodCost;
+            spentScrap += d.UpgradeScrapCost;
+        }
+        wood = Mathf.RoundToInt(spentWood * TowerSlot.RefundRate);
+        scrap = Mathf.RoundToInt(spentScrap * TowerSlot.RefundRate);
+    }
+
+    public void SetPose(Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+        if (installedFence != null)
+            installedFence.transform.SetPositionAndRotation(SpawnPoint.position, SpawnPoint.rotation);
+    }
+
+    public void SetCarried(bool carried)
+    {
+        if (carried)
+        {
+            carriedColliders.Clear();
+            carriedColliders.AddRange(GetComponentsInChildren<Collider>());
+            if (installedFence != null)
+                carriedColliders.AddRange(installedFence.GetComponentsInChildren<Collider>());
+            carriedColliders.RemoveAll(c => !c.enabled); // a destroyed fence's colliders must stay off
+        }
+        foreach (Collider c in carriedColliders)
+            if (c != null) c.enabled = !carried;
     }
 
     private int UpgradeWoodCostForInstalledFence()

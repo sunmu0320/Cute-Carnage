@@ -15,11 +15,11 @@ public class PlayerAutoCombat : MonoBehaviour
     [SerializeField] private float hitRadius = 0.25f;
     [SerializeField] private float missEndpointDistance = 0f;
 
-    [Header("Attack Feedback (Prototype)")]
-    [SerializeField] private Transform attackFeedbackRoot;
-    [SerializeField] private float feedbackDistance = 0.05f;
-    [SerializeField] private float feedbackDuration = 0.08f;
-    [SerializeField] private bool logAttacksWhenNoFeedbackRoot = true;
+    [Header("Shot Recoil")]
+    [Tooltip("Metres the held weapon jumps back, away from the target, on each shot.")]
+    [SerializeField, Min(0f)] private float recoilDistance = 0.15f;
+    [Tooltip("Seconds until the weapon is back in the hand.")]
+    [SerializeField, Min(0.02f)] private float recoilSeconds = 0.18f;
 
     [Header("Shooting Animation")]
     [Tooltip("Body Animator with the upper-body shoot layer. Auto-found in children if left empty.")]
@@ -35,10 +35,9 @@ public class PlayerAutoCombat : MonoBehaviour
 private float targetRefreshTimer;
     private float nextAttackTime;
 
-    private Vector3 feedbackStartLocalPosition;
-    private bool feedbackInitialized;
-    private bool isFeedbackAnimating;
-    private float feedbackTimer;
+    private Transform recoilWeapon; // set only while a recoil plays
+    private Vector3 recoilRestPosition;
+    private float recoilTimer;
     private readonly Collider[] hitBuffer = new Collider[64];
 
     private PlayerInteractor interactor;
@@ -51,12 +50,6 @@ private float targetRefreshTimer;
         if (weaponController == null)
         {
             weaponController = GetComponent<PlayerWeaponController>();
-        }
-
-        if (attackFeedbackRoot != null)
-        {
-            feedbackStartLocalPosition = attackFeedbackRoot.localPosition;
-            feedbackInitialized = true;
         }
 
         if (bodyAnimator == null)
@@ -72,6 +65,7 @@ private float targetRefreshTimer;
 
     private void OnDisable()
     {
+        EndRecoil();
         // GameOver / pause lock: drop the bow pose instead of freezing mid-draw.
         if (shootLayer >= 0 && bodyAnimator != null)
         {
@@ -115,14 +109,12 @@ private float targetRefreshTimer;
         {
             currentTarget = null;
             UpdateShootLayerWeight();
-            UpdateAttackFeedback();
             return;
         }
         WeaponData weaponData = GetCurrentWeaponData();
         if (weaponData == null)
         {
             currentTarget = null;
-            UpdateAttackFeedback();
             return;
         }
 
@@ -130,7 +122,11 @@ private float targetRefreshTimer;
         UpdateLookAtTarget();
         TryAttack(weaponData);
         UpdateShootLayerWeight();
-        UpdateAttackFeedback();
+    }
+
+    private void LateUpdate()
+    {
+        UpdateRecoil();
     }
 
     private WeaponData GetCurrentWeaponData()
@@ -217,12 +213,7 @@ private float targetRefreshTimer;
         }
 
         SfxPlayer.Play(SfxCategory.Combat, weaponData.releaseSounds, transform.position, weaponData.releaseVolume);
-        TriggerAttackFeedback();
-
-        if (!feedbackInitialized && logAttacksWhenNoFeedbackRoot)
-        {
-            Debug.Log($"[PlayerAutoCombat] Fired projectile at {currentTarget.name} for {weaponData.damage}", this);
-        }
+        StartRecoil();
     }
 
     private bool TrySpawnProjectileAttack(WeaponData weaponData)
@@ -299,7 +290,8 @@ private float targetRefreshTimer;
             projectileDistance,
             projectileEndPoint,
             deferredTarget,
-            deferredDamage);
+            deferredDamage,
+            weaponData.killPushDistance);
         return true;
     }
 
@@ -448,46 +440,46 @@ if (!IsValidTarget(zombie))
         combatLookRoot.rotation = Quaternion.LookRotation(toTarget.normalized, Vector3.up);
     }
 
-    private void TriggerAttackFeedback()
+    private void StartRecoil()
     {
-        if (attackFeedbackRoot == null)
+        EndRecoil(); // a shot during a recoil restarts it from the true rest position
+        recoilWeapon = weaponController.EquippedWeaponTransform;
+        if (recoilWeapon != null)
         {
-            return;
+            recoilRestPosition = recoilWeapon.localPosition;
+            recoilTimer = 0f;
         }
-
-        if (!feedbackInitialized)
-        {
-            feedbackStartLocalPosition = attackFeedbackRoot.localPosition;
-            feedbackInitialized = true;
-        }
-
-        isFeedbackAnimating = true;
-        feedbackTimer = 0f;
     }
 
-    private void UpdateAttackFeedback()
+    // Decorative, only while a recoil plays. After the Animator, so "back" follows this frame's hand pose.
+    private void UpdateRecoil()
     {
-        if (!isFeedbackAnimating || attackFeedbackRoot == null)
+        if (recoilWeapon == null)
         {
             return;
         }
 
-        float safeDuration = Mathf.Max(0.02f, feedbackDuration);
-        feedbackTimer += Time.deltaTime;
-
-        float normalizedTime = Mathf.Clamp01(feedbackTimer / safeDuration);
-        float punchCurve = normalizedTime < 0.5f
-            ? normalizedTime / 0.5f
-            : (1f - normalizedTime) / 0.5f;
-
-        Vector3 offset = Vector3.forward * Mathf.Max(0f, feedbackDistance) * punchCurve;
-        attackFeedbackRoot.localPosition = feedbackStartLocalPosition + offset;
-
-        if (normalizedTime >= 1f)
+        recoilTimer += Time.deltaTime;
+        float t = recoilTimer / recoilSeconds;
+        if (t >= 1f)
         {
-            attackFeedbackRoot.localPosition = feedbackStartLocalPosition;
-            isFeedbackAnimating = false;
+            EndRecoil();
+            return;
         }
+
+        float amount = t < 0.2f ? t / 0.2f : 1f - Mathf.SmoothStep(0f, 1f, (t - 0.2f) / 0.8f);
+        Vector3 back = transform.forward * (-recoilDistance * amount);
+        recoilWeapon.localPosition = recoilRestPosition + recoilWeapon.parent.InverseTransformVector(back);
+    }
+
+    private void EndRecoil()
+    {
+        if (recoilWeapon != null)
+        {
+            recoilWeapon.localPosition = recoilRestPosition;
+        }
+
+        recoilWeapon = null;
     }
 
     private float GetCurrentAttackRangeForDebug()

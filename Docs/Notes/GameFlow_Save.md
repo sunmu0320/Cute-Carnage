@@ -56,7 +56,8 @@ Day 씬의 GameManager만 캠페인 체크포인트를 읽고 쓰거나 승리 �
   원인별로 파괴/사망 직후 즉시 정지(플레이어 이동·상호작용·자동전투·
   음식섭취·Hunger 드레인 잠금, 좀비 `SetFrozen`으로 idle 정지,
   스포너/Day타이머 정지, Day/Night 패널 닫기) 후 2~2.5초 뒤에
-  `GameOverPanelUI`가 원인별 타이틀("BASE DESTROYED"/"YOU DIED")로 뜸 —
+  `GameOverPanelUI`가 원인별 타이틀("BASE DESTROYED"/"YOU DIED")로 뜸
+  (2026-12-29부터 사망은 전용 화면 + `PlayerDeathScene`, `UI_Skin.md`) —
   **Verified.** 베이스 파괴/플레이어 사망 둘 다 실제 플레이테스트로
   타이틀 정확히 뜨는 것 확인됨.
   - 재시도(`RetryCurrentDay()`)는 "Day 시작 시점으로 완전 복원" —

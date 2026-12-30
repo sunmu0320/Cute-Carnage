@@ -29439,7 +29439,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 4642415360610256783, guid: bd22b0a53a84ac8458d127b46cfda428, type: 3}
       propertyPath: maxHp
-      value: 999999
+      value: 100
       objectReference: {fileID: 0}
     - target: {fileID: 4771821850832515101, guid: bd22b0a53a84ac8458d127b46cfda428, type: 3}
       propertyPath: m_LocalPosition.x
@@ -522427,7 +522427,7 @@ MonoBehaviour:
   resetKey: 48
   pauseKey: 112
   resumeKey: 121
-  buildAllKey: 98
+  buildAllKey: 290
 --- !u!1001 &1577345294
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -696326,7 +696326,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3311263037659571044, guid: 502b787fc547c4a4ba4f5018bc64f3c7, type: 3}
       propertyPath: minSpawnRadius
-      value: 18.9
+      value: 21
       objectReference: {fileID: 0}
     - target: {fileID: 3311263037659571044, guid: 502b787fc547c4a4ba4f5018bc64f3c7, type: 3}
       propertyPath: postClearDelay

@@ -23,6 +23,7 @@ public class PlayerWeaponController : MonoBehaviour
     private GameObject equippedWeaponInstance;
 
     public WeaponData EquippedWeaponData => equippedWeaponData;
+    public Transform EquippedWeaponTransform => equippedWeaponInstance != null ? equippedWeaponInstance.transform : null;
 
     private void Start()
     {

@@ -67,6 +67,7 @@ public class SaveData
     public bool hasPlayerPose;
     public Vector3 playerPosition;
     public float playerYaw;
+    public int baseLevel; // 0 = save from before base levels = level 1
     public List<FenceSave> fences = new List<FenceSave>();
     public List<TowerSave> towers = new List<TowerSave>();
     public List<NodeSave> depletedNodes = new List<NodeSave>();
@@ -74,7 +75,25 @@ public class SaveData
     public List<PartialNodeSave> partialNodes = new List<PartialNodeSave>();
 }
 
-[Serializable] public class FenceSave { public string id; public bool hasFence; public int tier; public float hp; }
-[Serializable] public class TowerSave { public string id; public bool hasTower; public int tier; public float hp; } // tier 0 = old save = T1
+[Serializable] public class FenceSave
+{
+    public string id;
+    public bool hasFence;
+    public int tier;
+    public float hp;
+    public bool placed; // false = old save: a fixed slot, see TowerSave.placed
+    public Vector3 position;
+    public float yaw;
+}
+[Serializable] public class TowerSave
+{
+    public string id;
+    public bool hasTower;
+    public int tier; // 0 = old save = T1
+    public float hp;
+    public bool placed; // false = old save: a fixed slot, its position comes from TowerPadRegistry.TryGetLegacyPose
+    public Vector3 position;
+    public float yaw;
+}
 [Serializable] public class NodeSave { public string id; public int respawnDay; }
 [Serializable] public class PartialNodeSave { public string id; public int remaining; }

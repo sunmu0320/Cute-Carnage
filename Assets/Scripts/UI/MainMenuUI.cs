@@ -1,3 +1,4 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -20,6 +21,9 @@ public class MainMenuUI : MonoBehaviour
     [SerializeField] private Button newGameButton;
     [SerializeField] private Button settingsButton;
     [SerializeField] private Button quitButton;
+    [Tooltip("Line above the buttons: the saved day, or that there is no save.")]
+    [SerializeField] private TextMeshProUGUI saveText;
+    [SerializeField] private GameObject savedBadge;
 
     [Header("Settings")]
     [SerializeField] private Button settingsBackButton;
@@ -32,7 +36,10 @@ public class MainMenuUI : MonoBehaviour
     {
         SettingsPanelUI.ApplySaved();
 
-        continueButton.interactable = SaveSystem.HasSave;
+        bool hasSave = SaveSystem.TryRead(out SaveData save);
+        continueButton.interactable = hasSave;
+        saveText.text = hasSave ? $"Day {save.day}" : "No saved game";
+        savedBadge.SetActive(hasSave);
         continueButton.onClick.AddListener(() => StartGame(loadSave: true));
         newGameButton.onClick.AddListener(() =>
         {

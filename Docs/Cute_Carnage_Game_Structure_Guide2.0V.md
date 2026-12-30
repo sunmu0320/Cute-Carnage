@@ -72,6 +72,7 @@ This prevents premature day transitions while a later wave is still spawning or 
 
 - `TowerSlot.PersistentSlotId` and `FenceSlot.PersistentSlotId` resolve from a same-object `PersistentId` component.
 - An editor-only `PersistentSlotIdValidator` verifies slot ID validity and helps prevent duplicate/missing identities.
+- Tower slots are pads created at runtime by `TowerPadRegistry` (the only place that creates, removes, saves and restores them). Each gets a new ID once and keeps it. The nine old fixed tower slots stay inactive in `HomeBase.prefab` so older saves can find their positions; do not delete them or change their IDs.
 - Persistent IDs remain useful for addressing a specific slot even without cross-scene transfer — they are the stable handle other systems use to refer to "this fence" or "this tower slot."
 
 ### Open risk: `Day.unity` decorative fences
@@ -97,7 +98,7 @@ GameManager (owns phase transitions)
 | Component | Responsibility |
 | --- | --- |
 | `FenceData` | ID, display name, tier, prefab, max HP, install/repair/upgrade costs, repair amount, next fence, max-tier state |
-| `FenceSlot` | Permanent interaction owner and persistent identity anchor |
+| `FenceSlot` | Interaction owner and persistent identity anchor; made at runtime by `TowerPadRegistry` when the player builds a fence |
 | `FenceSegment` | Runtime HP, destruction state, visual toggling, barrier-collider behavior, repair interface |
 
 - Destroyed fences disable their barrier colliders and show destroyed visuals.
@@ -110,7 +111,7 @@ GameManager (owns phase transitions)
 
 | Component | Responsibility |
 | --- | --- |
-| `TowerSlot` | Permanent tower location, interaction owner, persistent identity |
+| `TowerSlot` | Player-placed tower pad (movable), interaction owner, persistent identity |
 | `Tower` / tower behavior | Target search, aiming, projectile attack, damage, destroyed-state shutdown |
 | Tower data | Type-specific configuration and upgrade/evolution identity |
 

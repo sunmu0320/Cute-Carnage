@@ -13,6 +13,10 @@ public sealed class PlayerStructureWork : MonoBehaviour
     float towerBuildSeconds = 3f;
     [SerializeField, Min(1), Tooltip("Hammer hits to install/upgrade a tower.")]
     int towerBuildHits = 4;
+    [SerializeField, Min(0.1f), Tooltip("Seconds to build a new tower pad.")]
+    float padBuildSeconds = 3f;
+    [SerializeField, Min(1), Tooltip("Hammer hits to build a new tower pad.")]
+    int padBuildHits = 4;
     [SerializeField, Min(0.1f), Tooltip("Seconds to repair a fence or tower (day panel and night repair). HP fills gradually over this time.")]
     float repairSeconds = 3f;
     [SerializeField, Min(1), Tooltip("Unused by effects: repairs show steady smoke, and tap sounds follow the animation.")]
@@ -83,6 +87,56 @@ public sealed class PlayerStructureWork : MonoBehaviour
         work.BeginStructure(HammerStructure(work.Progress, slot, isRepair, finish),
             slot.transform.position - transform.position, HammerClipSpeed(WorkSeconds(slot, isRepair)));
         return true;
+    }
+
+    /// <summary>Hammers a new tower pad or fence together where nothing stands yet. Stops without building if the phase changes.</summary>
+    internal bool TryStartSite(PlayerWorkSession work, BuildFX.Volume cover, System.Func<Transform> finish)
+    {
+        if (work.IsBusy || finish == null || !isActiveAndEnabled)
+            return false;
+        ShowRepairPreview(null, false);
+        work.BeginStructure(HammerSite(work.Progress, cover, finish), cover.bottom - transform.position,
+            HammerClipSpeed(cover.isTower ? padBuildSeconds : fenceBuildSeconds));
+        return true;
+    }
+
+    IEnumerator HammerSite(GatherProgressPresenter progress, BuildFX.Volume cover, System.Func<Transform> finish)
+    {
+        try
+        {
+            if (equipment) equipment.Equip(hammer);
+            progress.ShowBuild(cover.bottom + Vector3.up * buildBarHeight);
+            hammerPoint = cover.Center;
+            hammering = true;
+            GameManager gm = GameManager.Instance;
+            GameManager.GamePhase startPhase = gm != null ? gm.CurrentPhase : default;
+            int hits = 0, hitsNeeded = cover.isTower ? padBuildHits : fenceBuildHits;
+            float seconds = cover.isTower ? padBuildSeconds : fenceBuildSeconds;
+            for (float timer = 0f; timer < seconds; timer += Time.deltaTime)
+            {
+                if (!isActiveAndEnabled || (gm != null && gm.CurrentPhase != startPhase))
+                    yield break;
+                BuildFX.Tick(cover, Time.deltaTime);
+                progress.SetProgress(timer / seconds);
+                if (timer >= (hits + 1) * seconds / hitsNeeded)
+                {
+                    hits++;
+                    BuildFX.PlayHit(cover, null);
+                }
+                yield return null;
+            }
+
+            Transform built = finish();
+            if (built == null)
+                yield break;
+            BuildFX.PlayFinish(cover, built);
+            SfxPlayer.Play(SfxCategory.Player, buildCompleteSounds, cover.Center, buildCompleteVolume);
+        }
+        finally
+        {
+            hammering = false;
+            if (equipment) equipment.Unequip();
+        }
     }
 
     float WorkSeconds(Component slot, bool isRepair) =>

@@ -24,7 +24,7 @@
   스트림 꼬리), 웨이브마다 노란 마름모 마커(Tank/Boss 웨이브는 빨강), 텍스트 `WAVE n · m:ss` →
   마지막 웨이브 후 `ZOMBIES LEFT n`. 진행 아이콘 `DayNightRunner`(임시 그림 `RunnerPlaceholder.png`)는
   1초마다 목표를 받아 그 사이를 매 프레임 보간 — 구름과 같은 규칙 6 예외(장식, 상태 안 읽음).
-  — **Reported implemented** (Play Mode 자동 테스트 + 사용자가 HUD 가시성 OK).
+  — **Reported implemented** (Play Mode 자동 테스트 + 사용자가 HUD 가시성 OK). 배치·종이 판·밤 색은 2026-12-29 `UI_Skin.md`.
   **좀비 등장 연출 (2026-10-29, Night waves Phase 4):** 화면 안에서 스폰된 스트림 좀비만
   땅속 0.6m에서 1.2초간 솟으며 Getting Up(×1.8) → Scream(×1.4) → 걷기, 총 4.5초 이동·공격 불가
   (`Zombie.emergeDuration`). 흙 조각·먼지는 스포너 prefab 자식 `ZombieEmergeFX`가 공용 파티클에 Emit.
@@ -48,7 +48,7 @@
 
 - **좀비 피격 반응 (2026-11-02):** `Zombie.TakeDamage(amount, knockDirection)` — 방향이 있으면(돌멩이) 0.15초 동안
   `knockbackDistance`(0.3m) × `ZombieData.knockbackMultiplier`(Tank 0.3) 밀림, 그동안 이동·공격 안 함. 상체 젖히기는
-  애니메이션 클립/레이어 없이 LateUpdate에서 Spine/Chest/Neck/Head를 미는 방향으로 `hitLeanAngle`(20°) 기울였다
+  애니메이션 클립/레이어 없이 LateUpdate에서 Spine/Chest/Neck/Head를 미는 방향으로 `hitLeanAngle`(프리팹 값 50°) 기울였다
   `hitLeanSeconds`(0.5)에 걸쳐 복귀 (방향 없는 데미지는 앞에서 맞은 것처럼 뒤로). 휴머노이드 Override 레이어는 빈
   상태에서도 기본 포즈로 덮어써서 클립 방식은 폐기 — `Zombie Reaction Hit(_Simple).fbx`는 미사용. 등장 중/Frozen/
   죽는 타격은 넉백·젖히기 없음. — **Reported implemented** (Play Mode: 넉백 0.304m, 네 방향 젖힘 방향 확인; 사용자 직접 확인 전).

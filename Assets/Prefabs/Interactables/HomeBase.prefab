@@ -363,7 +363,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 2995948772756545309}
   slotMarker: {fileID: 9110384861005712525}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -1005,7 +1004,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 6937546517160114019}
   slotMarker: {fileID: 1831679984038022276}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -1405,7 +1403,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 8982338362165960668}
   slotMarker: {fileID: 2782086167923521169}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -1652,7 +1649,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 721888172413574448}
   slotMarker: {fileID: 8202031930138643680}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -1947,7 +1943,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &3693512338602067621
 Transform:
   m_ObjectHideFlags: 0
@@ -2745,6 +2741,8 @@ GameObject:
   - component: {fileID: 1993102315632055921}
   - component: {fileID: 8540525659585063794}
   - component: {fileID: 4642415360610256783}
+  - component: {fileID: 2369289004759585993}
+  - component: {fileID: 5168012036036872349}
   m_Layer: 0
   m_Name: HomeBase
   m_TagString: Untagged
@@ -2772,6 +2770,7 @@ Transform:
   - {fileID: 1012789427724130125}
   - {fileID: 6275406789117355337}
   - {fileID: 2483595129077549249}
+  - {fileID: 8022255224391947464}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &8540525659585063794
@@ -2801,6 +2800,90 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::BaseCore
   maxHp: 100
   attackCollider: {fileID: 926078343656182386}
+--- !u!114 &2369289004759585993
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3241423805075985632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6d7685baf0ff65b46bcfc604461874ad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::TowerPadRegistry
+  padPrefab: {fileID: 5022791328714822022, guid: 53d7ce070392674498ea644ee14c3b92, type: 3}
+  legacySlots: {fileID: 4593602144867191255}
+  fencePrefab: {fileID: 765623272870395820, guid: 1af84d21b2ae3e248b67bf2144b7f78e, type: 3}
+  legacyFences: {fileID: 3693512338602067621}
+  maxFences: 17
+  levels:
+  - maxTowers: 3
+    woodCost: 0
+    scrapCost: 0
+  - maxTowers: 4
+    woodCost: 6
+    scrapCost: 3
+  - maxTowers: 5
+    woodCost: 10
+    scrapCost: 5
+  - maxTowers: 6
+    woodCost: 14
+    scrapCost: 8
+  - maxTowers: 7
+    woodCost: 18
+    scrapCost: 12
+  - maxTowers: 8
+    woodCost: 24
+    scrapCost: 16
+  buildRadius: 18.1
+  minSpacing: 2.5
+  padSide: 2.4
+  clearSide: 2
+  maxGroundStep: 0.6
+  padHeight: 0.285
+  keepClear:
+  - {fileID: 6367273638937050248}
+  keepClearDistance: 3
+  fenceHeight: 0.14
+  snapDistance: 4.5
+  fenceEndOverlap: 0.6
+  fenceKeepClearDistance: 1
+--- !u!114 &5168012036036872349
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3241423805075985632}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 98483d1cdd077944fb4e307087fb8809, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BuildModeController
+  buildKey: 98
+  moveKey: 103
+  rotateKey: 114
+  towerKey: 49
+  fenceKey: 50
+  freeFenceKey: 306
+  exitKey: 27
+  previewMaterial: {fileID: 2100000, guid: f2b2d702a7db9ec459d67cd54b687e23, type: 2}
+  okColor: {r: 0.35, g: 1, b: 0.4, a: 0.45}
+  blockedColor: {r: 1, g: 0.25, b: 0.2, a: 0.45}
+  rotateStep: 45
+  fenceRotateStep: 15
+  blockedGround: {r: 0.9, g: 0.12, b: 0.08, a: 0.38}
+  towerGround: {r: 1, g: 0.6, b: 0.05, a: 0.42}
+  standOff: 2.2
+  fenceStandOff: 1.3
+  carryLift: 0.35
+  liftSeconds: 0.3
+  dropSeconds: 0.4
+  ringColor: {r: 1, g: 1, b: 1, a: 1}
+  ringWidth: 0.18
+  ringBlinkSpeed: 1.2
+  ringMinAlpha: 0.15
 --- !u!1 &3300433224850999867
 GameObject:
   m_ObjectHideFlags: 0
@@ -3940,7 +4023,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &4593602144867191255
 Transform:
   m_ObjectHideFlags: 0
@@ -4054,7 +4137,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 2454051725759148332}
   slotMarker: {fileID: 9169677220521370316}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -4823,7 +4905,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 7600880761629182826}
   slotMarker: {fileID: 892088722545794634}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -5406,6 +5487,77 @@ Transform:
   m_Children: []
   m_Father: {fileID: 7057985273112458646}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &7574826099965966466
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 8022255224391947464}
+  - component: {fileID: 7199377841143898327}
+  - component: {fileID: 6924895002477912719}
+  m_Layer: 6
+  m_Name: InteractZone
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &8022255224391947464
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7574826099965966466}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0, y: 0.7071068, z: 0.7071068, w: 0}
+  m_LocalPosition: {x: -0.07675557, y: 0.5671716, z: -0.14765358}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1993102315632055921}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &7199377841143898327
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7574826099965966466}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 1
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 11.835906, y: 10.735516, z: 6.677095}
+  m_Center: {x: 0, y: 0, z: 0}
+--- !u!114 &6924895002477912719
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7574826099965966466}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7471d51012e9ccf439e025a5f0dbdb5b, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::HomeBaseInteractable
+  interactName: Object
+  canUse: 1
+  oneTimeUse: 0
+  uiAnchor: {fileID: 0}
+  logUIAnchorResolution: 0
 --- !u!1 &7600880761629182826
 GameObject:
   m_ObjectHideFlags: 0
@@ -5959,7 +6111,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 7146328627055297665}
   slotMarker: {fileID: 5248100349203837102}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -6205,7 +6356,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 7382324968619418733}
   slotMarker: {fileID: 1342964757408109098}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0
@@ -6361,7 +6511,6 @@ MonoBehaviour:
   startingTowerData: {fileID: 11400000, guid: 6aea9e1138fb439d813921042e480c23, type: 2}
   slotVisualRoot: {fileID: 1545051615082265934}
   slotMarker: {fileID: 3038359701117796719}
-  towerReferenceSearchRadius: 2
   towerHpBarTemplate: {fileID: 92352056997406519, guid: 0858d2ec4fe3a034186a511c0fc7fc00, type: 3}
   towerHpBarParent: {fileID: 0}
   keepTowerHpBarAlwaysVisible: 0

@@ -77,6 +77,7 @@ public class BuildFX : MonoBehaviour
     private static readonly Color FinishSparkColor = new Color(1f, 0.88f, 0.3f);
     private const int FinishChips = 8;
     private const float PopSeconds = 0.3f;
+    private const int LandingPuffs = 26;
 
     private ParticleSystem cloud, pops;
     private float emitCarry;
@@ -216,6 +217,24 @@ public class BuildFX : MonoBehaviour
 
         if (built != null)
             instance.StartCoroutine(instance.PopRoutine(built, 0.7f, 1.12f, PopSeconds));
+    }
+
+    /// <summary>Something heavy hit the ground: a low ring of dust rolls outward and the thing squashes a little.</summary>
+    public static void PlayLanding(Vector3 ground, float radius, Transform landed)
+    {
+        if (!EnsureInstance())
+            return;
+
+        instance.StopBump();
+        for (int i = 0; i < LandingPuffs; i++)
+        {
+            float a = (i + Random.value) / LandingPuffs * Mathf.PI * 2f;
+            Vector3 outward = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            instance.EmitPuff(instance.cloud, ground + outward * radius + Vector3.up * 0.15f,
+                outward * Random.Range(2.5f, 4f) + Vector3.up * Random.Range(0.2f, 0.7f), Random.Range(0.6f, 1f), 0.7f);
+        }
+        if (landed != null)
+            instance.StartCoroutine(instance.PopRoutine(landed, 0.9f, 1.05f, 0.25f));
     }
 
     // Big enough to cover the structure's thickness and overlap the neighbours, about as tall as the structure.

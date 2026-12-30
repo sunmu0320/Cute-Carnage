@@ -33,6 +33,9 @@ public class TowerData : ScriptableObject
     [SerializeField, Min(0.01f), Tooltip("Attack range in world units.")]
     private float attackRange = 6f;
 
+    [SerializeField, Min(0f), Tooltip("Metres a killed zombie slides along the shot while it falls (x ZombieData.knockbackMultiplier). 0 = falls on the spot. Stronger towers: higher.")]
+    private float killPushDistance = 0.25f;
+
     [Header("Audio")]
     [SerializeField, Tooltip("Played once per shot at the fire point. Leave empty for silence.")]
     private AudioClip fireSound;
@@ -76,6 +79,7 @@ public class TowerData : ScriptableObject
     public float Damage => damage;
     public float AttackInterval => attackInterval;
     public float AttackRange => attackRange;
+    public float KillPushDistance => killPushDistance;
     public AudioClip FireSound => fireSound;
     public float FireVolume => fireVolume;
     public int InstallWoodCost => installWoodCost;

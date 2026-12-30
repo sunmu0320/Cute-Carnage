@@ -9,6 +9,9 @@ public class PersistentId : MonoBehaviour
 
     public string Id => persistentId;
 
+    /// <summary>For objects created during play (tower pads): a fresh id, or the saved one on restore.</summary>
+    public void AssignRuntimeId(string id) => persistentId = id;
+
     private void Reset()
     {
         TryAssignIdInEditor();

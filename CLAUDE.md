@@ -49,7 +49,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 - `Day.unity` 저장 시 UIRoot RectTransform 오버라이드 ~170개가 0으로 바뀌는 diff는 정상(LayoutGroup driven 속성) — 되돌리지 말 것.
 - 에디터에서 Day 씬을 직접 Play하면 새 게임 취급 → 기존 저장을 Day 1로 덮어씀 (저장 테스트는 MainMenu에서).
 - 규칙 6 예외(허용): 상태를 읽지 않는 장식 애니메이션만 매 프레임 갱신 가능 — 구름/러너, 화면 흔들림, 경고 UI 표시 중 LateUpdate,
-  망치질 연기, 수리 미리보기 깜빡임.
+  망치질 연기, 수리 미리보기 깜빡임, 건설 모드 중 미리보기·범위 원.
 - 자원 노드를 새로 배치하면 `Tools/Cute Carnage/Assign Resource Node PersistentIds` 실행. 식량 노드는 마트 프리팹/그룹 밖에 둘 것.
 - **Approved design, 미구현:** Tower T1→T2+ 업그레이드 전 `TowerUpgradeConfirmPanel` 확인 팝업 (지금은 바로 업그레이드됨).
 - Play Mode 테스트는 사용자가 함.
@@ -64,9 +64,10 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 |---|---|
 | GameManager, SaveSystem, DayCheckpoint, 메뉴/일시정지/GameOver UI, 설정 | `GameFlow_Save.md` |
 | 밤 조명·안개, DayNightHUD, SimpleZombieSpawner, Zombie, ZombieCrowd, 경고 UI, HomeFogZone | `Night_Zombies.md` |
-| PlayerAutoCombat, 사격 애니, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, Bloom | `Combat_VFX_Audio.md` |
+| PlayerAutoCombat, 사격 애니, Pebble, BloodHitFX, BloodGroundStains, SfxPlayer, Bloom | `Combat_VFX_Audio.md`, `Combat_HitFeel.md` |
 | ResourceNode(Registry), PlayerInteractor 채집, TreeChopFX/ScrapFX/FoodFX, ResourcePickupFX | `Gathering.md` |
 | FenceSlot, TowerSlot, PlayerInteractor 망치질/수리, BuildFX, StructureActionPanelUI, CameraFollow 흔들림, 타워 티어 | `Structures.md` |
+| 타워 설치·이동·철거, 기지 강화 | `Tower_Placement.md` |
 | 건설 망치, `Build_Hammer` 클립, 망치질 박자 | `Build_Hammer.md` |
 | PlayerConsume, 먹는 모션·소리, 체력 회복 | `Eating.md` |
 | CliffShape/CliffMeshBuilder, PerimeterCliffBuilder, 절벽 바위 | `Map_Tools.md` |
@@ -77,6 +78,7 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 | 빈 공간 채우기(지형·랜드마크·나무 군락·숨은 요소), 북/동 차단 | `Map_Fill_Plan.md` |
 | 덤불·꽃(`Art/Nature/Foliage/`) | `Map_Foliage.md` |
 | 마을 흙길·잔디·기지 바닥(`Art/Nature/Paths/`) | `Map_Village_Paths.md` |
+| UI 모양(종이 판·버튼·폰트·HUD 배치) | `UI_Skin.md` |
 | git 설정, 병합 드라이버, 하위 에이전트/Codex 분업 | `Agent_Workflow.md` |
 | 좀비 죽는 방식 쓰러짐/터짐(Planned, 센 타워 추가 때) | `Zombie_Death_Styles.md` |
 
@@ -116,7 +118,6 @@ Day/Night 분리 씬 → 단일 씬 마이그레이션은 **완료됨**. 코드 
 ## Backlog (정리 후보, 아직 미착수)
 
 - `HUDController` 폴링 제거 — **Reported implemented** (2026-12-23, 값 변경 이벤트로만 갱신. 플레이 확인 전).
-- 자원 노드 소진 + 재생성 — **Verified**. 확정 설계(1회 채집 소진, 3~5일 재생성, delta save)는 `Docs/Notes/Gathering.md` 끝.
 - 원거리 최적화 — **Planned**(데모 뒤), `Map_Foliage.md`.
 
 

@@ -8,6 +8,7 @@ using UnityEngine.UI;
 /// after a short delay so the key/click that caused GameOver can't also dismiss it. The "click to
 /// continue" hint only appears once that delay has passed, so it never invites a click that won't work.
 /// The title text reflects GameManager.LastGameOverCause (base destroyed vs. player died).
+/// Player death swaps the paper window for its own content (DeathScreenUI) and hides the HUD.
 /// Also shown on Victory (final night cleared) with its own title; continuing then returns to the main menu.</summary>
 public class GameOverPanelUI : MonoBehaviour
 {
@@ -20,11 +21,21 @@ public class GameOverPanelUI : MonoBehaviour
     [SerializeField] private string victoryTitle = "YOU SURVIVED 7 NIGHTS";
     [SerializeField] private Color victoryTitleColor = new Color(1f, 0.85f, 0.35f);
     [SerializeField] private string mainMenuSceneName = "MainMenu";
+
+    [Header("Player Death")]
+    [Tooltip("Paper window used by the other causes.")]
+    [SerializeField] private GameObject defaultWindow;
+    [SerializeField] private GameObject deathContent;
+    [SerializeField] private GameObject deathHint;
+    [SerializeField] private Canvas hudCanvas;
+
     [SerializeField, Min(0f)] private float continueDelaySeconds = 2f;
 
     private float shownAtUnscaledTime = -1f;
     private bool isVictory;
     private Color defaultTitleColor;
+    private Color defaultBackgroundColor;
+    private GameObject activeHint;
 
     private bool IsVisible => panelRoot != null && panelRoot.activeSelf;
     private bool CanContinueNow => IsVisible && Time.unscaledTime - shownAtUnscaledTime >= continueDelaySeconds;
@@ -36,8 +47,10 @@ public class GameOverPanelUI : MonoBehaviour
             defaultTitleColor = titleText.color;
         }
 
+        activeHint = continueHint;
         if (backgroundButton != null)
         {
+            defaultBackgroundColor = backgroundButton.image.color;
             backgroundButton.onClick.AddListener(HandleContinueClicked);
         }
 
@@ -76,9 +89,9 @@ public class GameOverPanelUI : MonoBehaviour
             return;
         }
 
-        if (continueHint != null && !continueHint.activeSelf && CanContinueNow)
+        if (activeHint != null && !activeHint.activeSelf && CanContinueNow)
         {
-            continueHint.SetActive(true);
+            activeHint.SetActive(true);
         }
 
         if (Input.anyKeyDown)
@@ -96,7 +109,24 @@ public class GameOverPanelUI : MonoBehaviour
             ApplyTitleForCause();
         }
 
+        ShowDeathContent(visible && !isVictory
+            && GameManager.Instance.LastGameOverCause == GameManager.GameOverCause.PlayerDied);
+
         SetVisible(visible);
+    }
+
+    private void ShowDeathContent(bool death)
+    {
+        if (deathContent == null)
+            return;
+
+        deathContent.SetActive(death);
+        deathHint.SetActive(false);
+        defaultWindow.SetActive(!death);
+        hudCanvas.enabled = !death;
+        activeHint = death ? deathHint : continueHint;
+        // The death scene brings its own shade; the clear image still catches the click.
+        backgroundButton.image.color = death ? Color.clear : defaultBackgroundColor;
     }
 
     private void ApplyTitleForCause()

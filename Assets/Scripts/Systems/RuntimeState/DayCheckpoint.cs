@@ -13,6 +13,7 @@ public class DayCheckpoint
     public bool hasPlayerPose;
     public UnityEngine.Vector3 playerPosition;
     public float playerYaw;
+    public int baseLevel = 1;
     public Dictionary<string, FenceCheckpoint> fenceSlots = new Dictionary<string, FenceCheckpoint>();
     public Dictionary<string, TowerCheckpoint> towerSlots = new Dictionary<string, TowerCheckpoint>();
     /// <summary>Depleted ResourceNodes (PersistentId -> respawnDay), captured after that Day's regrowth.</summary>
@@ -25,6 +26,8 @@ public class FenceCheckpoint
     public bool hasFence;
     public FenceData fenceData;
     public float currentHp;
+    public UnityEngine.Vector3 position;
+    public float yaw;
 }
 
 public class TowerCheckpoint
@@ -32,4 +35,6 @@ public class TowerCheckpoint
     public bool hasTower;
     public int tier = 1;
     public float currentHp;
+    public UnityEngine.Vector3 position;
+    public float yaw;
 }

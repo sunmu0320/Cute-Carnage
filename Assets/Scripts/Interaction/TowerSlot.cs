@@ -1,7 +1,7 @@
 using UnityEngine;
 
 [DisallowMultipleComponent]
-public class TowerSlot : MonoBehaviour, IInteractable
+public class TowerSlot : MonoBehaviour, IPlacedSlot
 {
     public const string ArrowTowerTowerId = "ArrowTower";
 
@@ -52,12 +52,17 @@ public class TowerSlot : MonoBehaviour, IInteractable
     private float lastTowerHpProgress;
 
     private const float TowerHpProgressEpsilon = 0.0001f;
+    public const float RefundRate = 0.75f;
+    private readonly System.Collections.Generic.List<Collider> carriedColliders = new System.Collections.Generic.List<Collider>();
 
     public bool HasTower => hasTower;
+    public bool HasStructure => hasTower;
     /// <summary>Prefab an empty slot installs (used to size the build smoke).</summary>
     public GameObject StartingTowerPrefab => startingTowerData != null ? startingTowerData.TowerPrefab : null;
     /// <summary>Where towers are placed (spawnPoint, or the slot itself).</summary>
     public Transform SpawnOrigin => spawnPoint != null ? spawnPoint : transform;
+    /// <summary>What stands here now: the tower, or the empty pad's stand.</summary>
+    public GameObject Model => currentTower != null ? currentTower : slotVisualRoot;
     public ArrowTower CurrentTower
     {
         get
@@ -397,6 +402,44 @@ public class TowerSlot : MonoBehaviour, IInteractable
         return null;
     }
 
+    /// <summary>75% of the install cost plus every upgrade paid so far (repairs not counted), rounded per resource.</summary>
+    public void GetRefund(out int wood, out int scrap)
+    {
+        wood = scrap = 0;
+        if (!hasTower) return;
+        int spentWood = WoodBuildCost, spentScrap = ScrapBuildCost;
+        for (TowerData d = startingTowerData; d != null && d.TierNumber < CurrentTierNumber; d = d.NextTower)
+        {
+            spentWood += d.UpgradeWoodCost;
+            spentScrap += d.UpgradeScrapCost;
+        }
+        wood = Mathf.RoundToInt(spentWood * RefundRate);
+        scrap = Mathf.RoundToInt(spentScrap * RefundRate);
+    }
+
+    /// <summary>Moves the slot and the tower on it (the tower is a separate scene object).</summary>
+    public void SetPose(Vector3 position, Quaternion rotation)
+    {
+        transform.SetPositionAndRotation(position, rotation);
+        if (currentTower != null)
+            currentTower.transform.SetPositionAndRotation(SpawnOrigin.position, SpawnOrigin.rotation);
+    }
+
+    /// <summary>While carried, nothing collides with the slot or its tower.</summary>
+    public void SetCarried(bool carried)
+    {
+        if (carried)
+        {
+            carriedColliders.Clear();
+            carriedColliders.AddRange(GetComponentsInChildren<Collider>());
+            if (currentTower != null)
+                carriedColliders.AddRange(currentTower.GetComponentsInChildren<Collider>());
+            carriedColliders.RemoveAll(c => !c.enabled); // a destroyed tower's colliders must stay off
+        }
+        foreach (Collider c in carriedColliders)
+            if (c != null) c.enabled = !carried;
+    }
+
     // Replaces whatever stands on the slot with a fresh instance of prefab (HP bar re-bound to the new tower).
     private void SpawnTower(GameObject prefab)
     {
@@ -530,6 +573,7 @@ public class TowerSlot : MonoBehaviour, IInteractable
         {
             if (currentTower != null)
             {
+                currentTower.SetActive(false); // Destroy waits for the end of the frame
                 Destroy(currentTower);
             }
 

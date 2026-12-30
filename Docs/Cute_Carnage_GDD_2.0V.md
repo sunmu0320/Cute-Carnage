@@ -89,7 +89,7 @@ The world is a ruined village being reclaimed by nature: damaged buildings, aban
 - Top-down player movement with follow camera.
 - Contextual nearby interaction prompt using **E**.
 - Resource gathering is day-only.
-- Structure actions are accessed through their permanent interaction owners/slots.
+- Structure actions are accessed through their interaction owners/slots. The player places both: tower pads and finished T1 fences (up to 17), inside the build area.
 
 ### Health and hunger
 
@@ -146,7 +146,8 @@ Early balancing baseline:
 
 ### Towers
 
-- Towers are placed through persistent tower slots and automatically attack enemies.
+- By day, players place, move and remove tower pads anywhere inside the build area around the home base; each pad holds one tower, which automatically attacks enemies.
+- The home base level (upgraded at the base) sets the tower limit: 3 at level 1, up to 8 at level 6. Moving is free; removing refunds 75% of build and upgrade costs.
 - Towers can be damaged, repaired, and destroyed.
 - Current defense identity includes the Arrow Tower / Ballista direction; future branches include Flamethrower, Shotgun, Catapult, Sniper, Laser, and Machine Gun towers.
 

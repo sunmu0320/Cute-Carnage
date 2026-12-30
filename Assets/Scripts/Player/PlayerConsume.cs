@@ -135,7 +135,7 @@ public class PlayerConsume : MonoBehaviour
     private void StartEating()
     {
         // Hands are busy with a tool: the food still counts, only without the motion.
-        if (eatLayer < 0 || (interactor != null && interactor.IsBusy))
+        if (eatLayer < 0 || ((interactor != null && interactor.IsBusy) || BuildModeController.IsCarrying))
         {
             PlayEatSound();
             return;
@@ -152,7 +152,7 @@ public class PlayerConsume : MonoBehaviour
     private void TickEating()
     {
         // Starting to gather or build takes the hands over.
-        if (interactor != null && interactor.IsBusy)
+        if ((interactor != null && interactor.IsBusy) || BuildModeController.IsCarrying)
         {
             StopEating();
             return;

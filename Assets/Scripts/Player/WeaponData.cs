@@ -24,6 +24,9 @@ public class WeaponData : ScriptableObject
     [Tooltip("Base damage per hit.")]
     public float damage = 10f;
 
+    [Min(0f), Tooltip("Metres a killed zombie slides along the shot while it falls (x ZombieData.knockbackMultiplier). 0 = falls on the spot. Stronger weapons: higher.")]
+    public float killPushDistance = 0.25f;
+
     [Header("Sounds (empty = silent)")]
     [Tooltip("A random one plays on each shot.")]
     public AudioClip[] releaseSounds;

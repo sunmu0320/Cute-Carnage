@@ -77,6 +77,10 @@ public class Zombie : MonoBehaviour
     [SerializeField, Min(0.01f)] private float knockbackSeconds = 0.15f;
     private Vector3 knockbackVelocity;
     private float knockbackTimer;
+    [Tooltip("Seconds a killed zombie slides while falling; the distance is killPushDistance on WeaponData / TowerData.")]
+    [SerializeField, Min(0.05f)] private float killPushSeconds = 0.25f;
+    private Vector3 killPushVelocity; // starting speed; eases to 0 over killPushSeconds
+    private float killPushTimer;
 
     [Header("Hit Reaction")]
     [Tooltip("Total upper-body tilt (degrees, split over spine/chest/neck/head) toward where the hit pushes.")]
@@ -361,6 +365,7 @@ public class Zombie : MonoBehaviour
     {
         if (IsDead)
         {
+            UpdateKillPush();
             return;
         }
 
@@ -1319,8 +1324,9 @@ public class Zombie : MonoBehaviour
     }
 
     /// <summary>knockDirection (flattened) pushes the zombie back knockbackDistance; zero = no knockback.
-    /// A directional hit also bursts blood at hitPoint and stains the ground.</summary>
-    public void TakeDamage(float amount, Vector3 knockDirection, Vector3 hitPoint)
+    /// A directional hit also bursts blood at hitPoint and stains the ground. killPushDistance only matters on the
+    /// killing hit: how far the body slides along knockDirection while it falls.</summary>
+    public void TakeDamage(float amount, Vector3 knockDirection, Vector3 hitPoint, float killPushDistance = 0f)
     {
         if (amount <= 0f || IsDead)
         {
@@ -1347,6 +1353,7 @@ public class Zombie : MonoBehaviour
         if (currentHp <= 0f)
         {
             Die();
+            StartKillPush(knockDirection, killPushDistance);
             return;
         }
 
@@ -1365,6 +1372,33 @@ public class Zombie : MonoBehaviour
             knockbackVelocity = knockDirection.normalized * (distance / knockbackSeconds);
             knockbackTimer = distance > 0f ? knockbackSeconds : 0f;
         }
+    }
+
+    private void StartKillPush(Vector3 direction, float distance)
+    {
+        direction.y = 0f;
+        distance *= zombieData != null ? zombieData.knockbackMultiplier : 1f;
+        if (direction.sqrMagnitude < 0.0001f || distance <= 0f)
+        {
+            return;
+        }
+
+        // Speed falls linearly to 0, so the average is half the starting speed.
+        killPushVelocity = direction.normalized * (2f * distance / killPushSeconds);
+        killPushTimer = killPushSeconds;
+    }
+
+    private void UpdateKillPush()
+    {
+        if (killPushTimer <= 0f)
+        {
+            return;
+        }
+
+        // Midpoint speed of this step, so the total distance is the same at any frame rate.
+        float dt = Mathf.Min(Time.deltaTime, killPushTimer);
+        transform.position += killPushVelocity * ((killPushTimer - dt * 0.5f) / killPushSeconds * dt);
+        killPushTimer -= dt;
     }
 
     /// <summary>Tilt the upper body the way the hit pushes (no direction = from the front). Done on top of the

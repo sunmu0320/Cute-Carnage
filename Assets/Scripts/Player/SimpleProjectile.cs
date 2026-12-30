@@ -17,6 +17,7 @@ public class SimpleProjectile : MonoBehaviour
     private bool hasResolvedArrival;
     private Zombie deferredTarget;
     private float deferredDamage;
+    private float killPushDistance;
 
     // Backward-compatible overload: damage now stays projectile-owned.
     public void Initialize(Vector3 direction, float _unusedDamageAmount, float travelDistance)
@@ -37,12 +38,14 @@ public class SimpleProjectile : MonoBehaviour
         float travelDistance,
         Vector3 destination,
         Zombie resolvedTarget,
-        float damageAmount)
+        float damageAmount,
+        float killPush)
     {
         InitializeMovement(direction, travelDistance);
         destinationPoint = destination;
         deferredTarget = resolvedTarget;
         deferredDamage = Mathf.Max(0f, damageAmount);
+        killPushDistance = killPush;
     }
 
     private void InitializeMovement(Vector3 direction, float travelDistance)
@@ -96,7 +99,7 @@ public class SimpleProjectile : MonoBehaviour
 
         if (canApplyDamage)
         {
-            deferredTarget.TakeDamage(deferredDamage, moveDirection, transform.position);
+            deferredTarget.TakeDamage(deferredDamage, moveDirection, transform.position, killPushDistance);
         }
 
         if (trail != null)

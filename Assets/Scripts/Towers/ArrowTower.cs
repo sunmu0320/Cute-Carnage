@@ -22,6 +22,12 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
     [SerializeField] private GameObject projectileVisualPrefab;
     [SerializeField] private LayerMask targetLayerMask;
 
+    [Header("Shot Recoil")]
+    [SerializeField, Min(0f), Tooltip("Metres the turning head slides back on each shot.")]
+    private float recoilDistance = 0.15f;
+    [SerializeField, Min(0.02f), Tooltip("Seconds until the head is back in place. Keep below the attack interval.")]
+    private float recoilSeconds = 0.25f;
+
     [Header("Destroyed State Visuals")]
     [SerializeField] private GameObject activeVisualRoot;
     [SerializeField] private GameObject destroyedVisualRoot;
@@ -32,6 +38,8 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
     private Transform currentTarget;
     private Collider[] cachedColliders;
     private bool isDestroyed;
+    private Vector3 headRestPosition;
+    private Coroutine recoil;
 
     public float CurrentHp => currentHp;
     public float MaxHp => towerData != null ? Mathf.Max(1f, towerData.MaxHp) : 1f;
@@ -47,6 +55,11 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
 
     private void Awake()
     {
+        if (aimYawPivot != null)
+        {
+            headRestPosition = aimYawPivot.localPosition;
+        }
+
         ClampHealthSettings(resetCurrentToMaxIfNeeded: true);
         isDestroyed = currentHp <= 0f;
         ResolveTowerColliders();
@@ -63,6 +76,16 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
         if (towerData == null)
         {
             Debug.LogWarning($"[ArrowTower] '{name}' has no TowerData assigned. Stats will fall back to minimal defaults.", this);
+        }
+    }
+
+    private void OnDisable()
+    {
+        // Disabling stops the coroutine mid-recoil; don't leave the head pushed back.
+        if (recoil != null)
+        {
+            aimYawPivot.localPosition = headRestPosition;
+            recoil = null;
         }
     }
 
@@ -432,14 +455,39 @@ public class ArrowTower : MonoBehaviour, IStructureHpSource
             projectileDistance,
             projectileEndPoint,
             deferredTarget,
-            deferredDamage);
+            deferredDamage,
+            towerData != null ? towerData.KillPushDistance : 0f);
 
         Fired?.Invoke();
+        if (aimYawPivot != null && recoilDistance > 0f)
+        {
+            if (recoil != null)
+            {
+                StopCoroutine(recoil);
+            }
+
+            recoil = StartCoroutine(Recoil());
+        }
 
         if (towerData != null)
         {
             SfxPlayer.Play(SfxCategory.Combat, towerData.FireSound, firePoint.position, towerData.FireVolume);
         }
+    }
+
+    /// <summary>Head snaps back along its own aim, then eases home. Visual only: the projectile has already left.</summary>
+    private System.Collections.IEnumerator Recoil()
+    {
+        for (float t = 0f; t < 1f; t += Time.deltaTime / recoilSeconds)
+        {
+            float amount = t < 0.2f ? t / 0.2f : 1f - Mathf.SmoothStep(0f, 1f, (t - 0.2f) / 0.8f);
+            Vector3 back = aimYawPivot.forward * (-recoilDistance * amount);
+            aimYawPivot.localPosition = headRestPosition + aimYawPivot.parent.InverseTransformVector(back);
+            yield return null;
+        }
+
+        aimYawPivot.localPosition = headRestPosition;
+        recoil = null;
     }
 
     private bool TryResolveHitAtFireTime(

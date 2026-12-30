@@ -7,6 +7,7 @@ using UnityEngine.UI;
 /// <summary>
 /// Idempotent setup for the Vitals (HP/Hunger) + Resources HUD.
 /// 1) Import settings + one cropped sprite per PNG in Assets/Art/UI/HUD.
+/// SUPERSEDED (2026-12-29) by PaperUISkin: running steps 2 or 3 puts the old HUD look back. See Docs/Notes/UI_Skin.md.
 /// 2) Builds/updates the hierarchy inside HUDCanvas.prefab, reusing the existing TMP texts
 ///    so HUDController references stay intact. Re-running finds objects by name, never duplicates.
 /// </summary>

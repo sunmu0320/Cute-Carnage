@@ -59,6 +59,14 @@ public sealed class PlayerGatherEquipment : MonoBehaviour
         activeModel.SetActive(true);
     }
 
+    /// <summary>Puts the weapon away without taking a tool (both hands needed). Unequip brings it back.</summary>
+    internal void EmptyHands()
+    {
+        Unequip();
+        restoreHeldItem = heldItemRoot && heldItemRoot.activeSelf;
+        if (restoreHeldItem) heldItemRoot.SetActive(false);
+    }
+
     internal void Unequip()
     {
         if (activeModel) activeModel.SetActive(false);

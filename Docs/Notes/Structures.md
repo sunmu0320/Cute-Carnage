@@ -68,18 +68,15 @@
   R=Repair (패널 연 프레임은 무시) — **Verified.** (2026-12-02부터 설치/업그레이드/수리는 즉시가 아니라 망치질 —
   아래 "펜스·타워 망치질" 참고.) Tower T1→T2+는 `TowerUpgradeConfirmPanel` 확인 팝업을 거쳐야
   함 — **Approved design, 미구현** (지금은 확인 없이 바로 업그레이드됨 — 아래 "타워 T1~T4"). `DayTimeTester.resetKey`는 R 충돌을
-  피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **B**: 빈(잠기지 않은) 펜스/타워 칸
+  피해 `0`(Alpha0)으로 변경됨. 테스트 키 `DayTimeTester.buildAllKey` = **F9**: (펜스가 하나도 없으면 옛 자리 17곳에 펜스, 타워 받침대는 최대 개수까지) 빈 타워 칸
   전부에 T1을 무료·풀 HP로 설치 (복원 경로 사용, 다음 Day 시작 전 재시도하면 되돌아감).
-  **패널 레이아웃 (2026-12-03, 나무/양피지 목업 기준):** `StructureActionPanelUIBuilder`(Tools/UI Builders/Build Structure Action Panel)를
-  새로 씀 — 폭 420, 짙은 갈색 테두리(`BackgroundBorder`, 10px) + 자식 `FrameLine`(Kenney CC0 `Double/Border/panel-border-014`, 9-slice 24px,
-  ×2 축소) + 크림 본문, 헤더 띠 `HeaderBG`(아이콘 64 | 제목 24 | 티어 배지), `StatsCard`(HP + 타워 스탯, 둘 다 숨으면 카드도 숨음 —
-  새 필드 `statsCard`), Evolve 띠(`EVOLVE · REQUIRES T3`), Upgrade/Repair 반반(키 배지 + 비용 홈 `CostRoot`), ESC 태그. 부제(`SubtitleText`)는 꺼짐.
-  색은 전부 임시 단색(빌더 상단 const) — 아트(아이콘·버튼·바·폰트)는 사용자가 제작 예정, 이름 붙은 Image에 스프라이트만 넣으면 됨.
-  레이아웃을 바꿀 땐 프리팹 대신 빌더를 고쳐 다시 실행. HP 바는 내장 `Background` 스프라이트를 Filled로 써서 왼쪽 끝이 어둡게 보임(아트 오면 해결).
+  **패널 레이아웃 (2026-12-29, 종이 스킨 — `UI_Skin.md`):** `StructureActionPanelUIBuilder`(Tools/UI Builders/Build Structure Action Panel)가
+  만듦 — 폭 420, 제목 + 티어 배지, `StatsCard`(HP + 타워 스탯, 다음 티어 수치 `→`, 둘 다 숨으면 카드도 숨음), Evolve 띠, Upgrade/Repair 반반
+  (키 배지 + 비용), ESC 태그. `SubtitleText`·`HeaderBG`·`IconRoot`·`FrameLine`은 꺼짐. 프리팹 대신 빌더를 고쳐 다시 실행. — **Reported implemented**.
   테두리 여백 = `BackgroundBorderExtraHeight`(20) = 빌더 `Frame`×2. 모든 레이아웃 그룹이 자식 높이를 LayoutElement로 직접 정함(섹션별
   ContentSizeFitter 없음 — 중첩 fitter는 처음 열 때 높이가 한 박자 늦어 패널이 잘렸음). 같은 날 Day.unity의 패널 자식 오버라이드 223개
   (예전 손 배치의 앵커/크기/글자색 — 헤더 띠가 16px로 눌렸던 원인) 전부 되돌리고 씬 저장. — **Verified** (2026-12-03 사용자 Play Mode 확인:
-  헤더 띠·첫 열림 잘림 해결). 배경/버튼 이미지는 사용자가 나중에 추가 — **Planned**.
+  헤더 띠·첫 열림 잘림 해결).
 
 **타워 T1~T4 (2026-12-03):** `TowerSlot.TryUpgradeTower` = 설치(빈 칸) 또는 현재 티어의 업그레이드 비용을 내고 `NextTower` 프리팹으로 교체, HP 비율 유지(펜스와 같은 방식, `SpawnTower`가 HP 바도 새 타워에 다시 연결). 티어는 `DayCheckpoint`(`TowerCheckpoint.tier`)와 저장 파일(`TowerSave.tier`, 예전 저장의 0 = T1)에 들어가고 `RestoreTowerInternal(has, tier, hp)`가 `TowerDataForTier`로 그 티어 프리팹을 놓음. 아트가 없어 임시로 기존 타워에 색만 입힘: `Art/Materials/Towers/ArrowTower_T1~4.mat`(원본 Image_0 복사 + Base Color 노랑/초록/파랑/보라), T1 = 기존 `ArrowTower.prefab`, T2~4 = 그 Prefab Variant `ArrowTower_T2~4.prefab`(머티리얼·숫자·towerData만 오버라이드), 머리 위 숫자 `TierLabel`(TextMeshPro 3D, 시작할 때 한 번 카메라를 향함). 데이터 `Data/Towers/ArrowTower_T1~4_Data`(임시 수치 — HP 80/120/170/230, 데미지 7/10/14/19, 간격 1.5/1.3/1.1/0.9초, 사거리 12/13/14/15, 수리 +20/30/40/50 · 비용 W1/W1S1/W2S1/W2S2, 업그레이드 T1→2 W4S2, T2→3 W6S4, T3→4 W8S6). T3부터 Evolve 버튼이 눌리지만 아직 아무것도 안 함(로그만). — **Reported implemented** (컴파일 + 데이터 체인/프리팹 렌더 확인, Play Mode 미확인).
 

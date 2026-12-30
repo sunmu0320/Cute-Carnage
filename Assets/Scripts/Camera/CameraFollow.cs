@@ -74,6 +74,12 @@ public class CameraFollow : MonoBehaviour
     private float kickStartTime = float.NegativeInfinity, nextGlobalKickTime;
     private readonly System.Collections.Generic.Dictionary<int, float> nextShakeTime = new System.Collections.Generic.Dictionary<int, float>();
 
+    // Cinematic focus (end-of-game scenes): eases from the player's view to a fixed spot until ClearFocus().
+    private bool focused;
+    private Vector3 focusPoint;
+    private Vector2 focusRig;
+    private float focusBelowCenter, focusSeconds, focusStartTime;
+
     private float fixedYaw;
     private Camera cam;
     private float zoom = 1f, targetZoom = 1f, zoomStepVelocity;
@@ -134,6 +140,27 @@ public class CameraFollow : MonoBehaviour
             return;
 
         active.Kick(Vector3.down, strength * active.DistanceFade(worldPosition));
+    }
+
+    /// <summary>Moves the view to a fixed spot and rig (x = distance, y = elevation) over the given seconds.</summary>
+    public static void Focus(Vector3 point, Vector2 rig, float belowCenter, float seconds)
+    {
+        if (active == null)
+            return;
+
+        active.focused = true;
+        active.focusPoint = point;
+        active.focusRig = rig;
+        active.focusBelowCenter = belowCenter;
+        active.focusSeconds = Mathf.Max(0.01f, seconds);
+        active.focusStartTime = Time.unscaledTime;
+    }
+
+    /// <summary>Back to following the target at once (the retry teleports the player anyway).</summary>
+    public static void ClearFocus()
+    {
+        if (active != null)
+            active.focused = false;
     }
 
     private void OnStructureDamaged(Component structure, Vector3 hitDirection)
@@ -231,13 +258,23 @@ public class CameraFollow : MonoBehaviour
         }
         lastTargetPosition = target.position;
 
+        Vector3 center = target.position + lookAheadOffset;
+        float below = screenBelowCenter;
+        if (focused)
+        {
+            float k = Mathf.SmoothStep(0f, 1f, (Time.unscaledTime - focusStartTime) / focusSeconds);
+            center = Vector3.Lerp(center, focusPoint, k);
+            rig = Vector2.Lerp(rig, focusRig, k);
+            below = Mathf.Lerp(below, focusBelowCenter, k);
+        }
+
         // Sit back along the elevation ray, then tilt up so the feet land screenBelowCenter under the center.
         Vector3 back = Quaternion.Euler(rig.y, fixedYaw, 0f) * Vector3.back;
         float halfFov = (cam != null ? cam.fieldOfView : 60f) * 0.5f * Mathf.Deg2Rad;
-        float tiltUp = Mathf.Atan(2f * screenBelowCenter * Mathf.Tan(halfFov)) * Mathf.Rad2Deg;
+        float tiltUp = Mathf.Atan(2f * below * Mathf.Tan(halfFov)) * Mathf.Rad2Deg;
         Quaternion rotation = Quaternion.Euler(rig.y - tiltUp, fixedYaw, 0f);
 
-        transform.SetPositionAndRotation(target.position + lookAheadOffset + back * rig.x + KickOffset(), rotation);
+        transform.SetPositionAndRotation(center + back * rig.x + KickOffset(), rotation);
     }
 
     private void ToggleFreeCam()

@@ -70,7 +70,8 @@ public class PauseMenuUI : MonoBehaviour
     {
         foreach (StructureActionPanelUI p in FindObjectsByType<StructureActionPanelUI>(FindObjectsSortMode.None))
             if (p.IsOpen) return true;
-        return false;
+        return BuildModeController.UsesEscape || (RemoveConfirmUI.Instance != null && RemoveConfirmUI.Instance.IsOpen)
+            || (HomeBasePanelUI.Instance != null && HomeBasePanelUI.Instance.IsOpen);
     }
 
     private void Pause()
